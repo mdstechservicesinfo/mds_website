@@ -107,12 +107,11 @@ function MobileEffect() {
 }
 
 // ─────────────────────────────────────────────
-//  DESKTOP CURSOR  (mouse)
+//  DESKTOP EFFECTS  (mouse, normal system pointer)
 // ─────────────────────────────────────────────
 function DesktopCursor() {
   const ambientRef   = useRef(null);
   const trailRef     = useRef(null);
-  const reticleRef   = useRef(null);
 
   const particles    = useRef([]);
   const columns      = useRef([]);
@@ -124,10 +123,6 @@ function DesktopCursor() {
   const idleTimer    = useRef(null);
   const idleAlpha    = useRef(0);
   const targetIdle   = useRef(0);
-
-  const [visible,  setVisible]  = useState(false);
-  const [clicking, setClicking] = useState(false);
-  const [isHover,  setIsHover]  = useState(false);
 
   useEffect(() => {
     const ambCanvas   = ambientRef.current;
@@ -168,7 +163,6 @@ function DesktopCursor() {
     const onMove = (e) => {
       prevMouse.current = { ...mouse.current };
       mouse.current     = { x: e.clientX, y: e.clientY };
-      setVisible(true);
       resetIdle();
 
       const lx   = lastSpawnPos.current.x;
@@ -187,20 +181,10 @@ function DesktopCursor() {
       }
     };
 
-    const onLeave = () => setVisible(false);
-    const onEnter = () => setVisible(true);
-    const onDown  = () => { setClicking(true); spawnBurst(); };
-    const onUp    = () => setClicking(false);
-    const onOver  = (e) => {
-      setIsHover(!!e.target.closest('a, button, [role="button"], input, textarea'));
-    };
+    const onDown  = () => spawnBurst();
 
     document.addEventListener('mousemove',  onMove);
-    document.addEventListener('mouseleave', onLeave);
-    document.addEventListener('mouseenter', onEnter);
     document.addEventListener('mousedown',  onDown);
-    document.addEventListener('mouseup',    onUp);
-    document.addEventListener('mouseover',  onOver);
 
     resetIdle();
 
@@ -307,11 +291,6 @@ function DesktopCursor() {
 
       particles.current = particles.current.filter(p => p.life > 0);
 
-      if (reticleRef.current) {
-        reticleRef.current.style.transform =
-          `translate(${mouse.current.x}px, ${mouse.current.y}px) translate(-50%,-50%)`;
-      }
-
       raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
@@ -320,11 +299,7 @@ function DesktopCursor() {
       clearTimeout(idleTimer.current);
       window.removeEventListener('resize', resize);
       document.removeEventListener('mousemove',  onMove);
-      document.removeEventListener('mouseleave', onLeave);
-      document.removeEventListener('mouseenter', onEnter);
       document.removeEventListener('mousedown',  onDown);
-      document.removeEventListener('mouseup',    onUp);
-      document.removeEventListener('mouseover',  onOver);
       cancelAnimationFrame(raf.current);
     };
   }, []);
@@ -332,8 +307,6 @@ function DesktopCursor() {
   return (
     <>
       <style>{`
-        *, *::before, *::after { cursor: none !important; }
-
         .cc-ambient {
           position: fixed; inset: 0;
           pointer-events: none;
@@ -344,127 +317,10 @@ function DesktopCursor() {
           pointer-events: none;
           z-index: 2;
         }
-        .cc-reticle {
-          position: fixed;
-          top: 0; left: 0;
-          pointer-events: none;
-          z-index: 99999;
-          will-change: transform;
-          transition: opacity 0.15s ease;
-        }
-        .cc-reticle.hidden { opacity: 0; }
-        .cc-outer {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          animation: reticle-spin 4s linear infinite;
-        }
-        .cc-outer-ring {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          border: 1.5px solid transparent;
-          border-top-color:   rgba(6,182,212,0.9);
-          border-right-color: rgba(6,182,212,0.9);
-          box-shadow: 0 0 8px rgba(6,182,212,0.4);
-        }
-        .cc-outer-ring-2 {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          border: 1.5px solid transparent;
-          border-bottom-color: rgba(37,99,235,0.8);
-          border-left-color:   rgba(37,99,235,0.8);
-        }
-        .cc-inner {
-          position: absolute; inset: 7px;
-          border-radius: 50%;
-          animation: reticle-spin-reverse 2.5s linear infinite;
-        }
-        .cc-inner-ring {
-          position: absolute; inset: 0;
-          border-radius: 50%;
-          border: 1px solid transparent;
-          border-top-color:    rgba(6,182,212,0.7);
-          border-bottom-color: rgba(6,182,212,0.7);
-        }
-        .cc-cross {
-          position: absolute; inset: 0;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .cc-cross::before, .cc-cross::after {
-          content: '';
-          position: absolute;
-          background: rgba(6,182,212,0.5);
-          border-radius: 1px;
-        }
-        .cc-cross::before { width: 1px; height: 100%; }
-        .cc-cross::after  { width: 100%; height: 1px; }
-        .cc-center {
-          position: absolute;
-          top: 50%; left: 50%;
-          width: 4px; height: 4px;
-          margin: -2px 0 0 -2px;
-          border-radius: 50%;
-          background: #fff;
-          box-shadow:
-            0 0 4px  rgba(6,182,212,1),
-            0 0 10px rgba(6,182,212,0.7),
-            0 0 20px rgba(37,99,235,0.5);
-        }
-        .cc-corners { position: absolute; inset: -6px; }
-        .cc-corner {
-          position: absolute;
-          width: 8px; height: 8px;
-          border-color: rgba(6,182,212,0.8);
-          border-style: solid;
-        }
-        .cc-corner.tl { top:0;    left:0;  border-width: 1.5px 0 0 1.5px; }
-        .cc-corner.tr { top:0;    right:0; border-width: 1.5px 1.5px 0 0; }
-        .cc-corner.bl { bottom:0; left:0;  border-width: 0 0 1.5px 1.5px; }
-        .cc-corner.br { bottom:0; right:0; border-width: 0 1.5px 1.5px 0; }
-
-        .cc-reticle.hovering .cc-outer-ring  { border-top-color: rgba(6,182,212,1); border-right-color: rgba(6,182,212,1); box-shadow: 0 0 14px rgba(6,182,212,0.8); }
-        .cc-reticle.hovering .cc-inner-ring  { border-top-color: rgba(6,182,212,1); border-bottom-color: rgba(6,182,212,1); }
-        .cc-reticle.hovering .cc-center      { box-shadow: 0 0 6px rgba(6,182,212,1), 0 0 18px rgba(6,182,212,0.9), 0 0 32px rgba(37,99,235,0.7); }
-        .cc-reticle.hovering .cc-corner      { border-color: rgba(6,182,212,1); }
-        .cc-reticle.clicking .cc-outer       { animation-play-state: paused; }
-        .cc-reticle.clicking .cc-center      { background: #06b6d4; width: 6px; height: 6px; margin: -3px 0 0 -3px; }
-
-        @keyframes reticle-spin         { to { transform: rotate(360deg);  } }
-        @keyframes reticle-spin-reverse { to { transform: rotate(-360deg); } }
       `}</style>
 
       <canvas ref={ambientRef} className="cc-ambient" />
       <canvas ref={trailRef}   className="cc-trail" />
-
-      <div
-        ref={reticleRef}
-        className={[
-          'cc-reticle',
-          !visible  ? 'hidden'   : '',
-          isHover   ? 'hovering' : '',
-          clicking  ? 'clicking' : '',
-        ].join(' ')}
-        style={{
-          width:  isHover ? '44px' : '32px',
-          height: isHover ? '44px' : '32px',
-          transition: 'width 0.2s ease, height 0.2s ease, opacity 0.15s ease',
-        }}
-      >
-        <div className="cc-outer">
-          <div className="cc-outer-ring" />
-          <div className="cc-outer-ring-2" />
-        </div>
-        <div className="cc-inner">
-          <div className="cc-inner-ring" />
-        </div>
-        <div className="cc-cross" />
-        <div className="cc-center" />
-        <div className="cc-corners">
-          <div className="cc-corner tl" />
-          <div className="cc-corner tr" />
-          <div className="cc-corner bl" />
-          <div className="cc-corner br" />
-        </div>
-      </div>
     </>
   );
 }
@@ -484,7 +340,7 @@ function CustomCursor() {
   // Render nothing until we know which device type we're on
   if (isTouch === null) return null;
 
-  // Touch devices get matrix rain only — no cursor
+  // Touch devices get matrix rain only
   return isTouch ? <MobileEffect /> : <DesktopCursor />;
 }
 
