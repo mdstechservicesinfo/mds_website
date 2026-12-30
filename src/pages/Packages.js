@@ -3748,7 +3748,7 @@ export default function Packages() {
               <a href="mailto:mdstechservices.info@gmail.com">
                 mdstechservices.info@gmail.com
               </a>{" "}
-              · © 2025 All rights reserved.
+              · © {new Date().getFullYear()} All rights reserved.
             </div>
           </div>
         </footer>

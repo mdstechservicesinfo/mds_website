@@ -475,32 +475,18 @@ function Projects() {
                 <a href="https://armsolutionenterprises.com/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
               </div>
 
-              {/* Bloodline */}
+              {/* 3drPrototyping */}
               <div className="project-card reveal reveal-d2">
-                <span className="project-type">🔬 Personal Project</span>
-                <h3>Bloodline Tracker System</h3>
-                <p>A web-based management system for tracking and monitoring bloodlines and breeding records with a modern, user-friendly interface.</p>
-                <div className="project-features">
-                  <h4>Key Features</h4>
-                  {['Bloodline record management', 'Structured data tracking', 'Secure web-based access', 'Responsive design'].map((f, i) => (
-                    <div className="feature-item" key={i}><div className="feature-dot" />{f}</div>
-                  ))}
-                </div>
-                <a href="https://default-bloodline-tracker.web.app/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
-              </div>
-
-              {/* E-Commerce */}
-              <div className="project-card reveal reveal-d1">
                 <span className="project-type">🛒 Personal Project</span>
-                <h3>E-Commerce Web Application</h3>
-                <p>A fully functional e-commerce platform supporting online product selling, digital transactions, and an organized user experience.</p>
+                <h3>3drPrototyping</h3>
+                <p>An online store for our own 3D-printed products, with guest checkout and order tracking.</p>
                 <div className="project-features">
                   <h4>Key Features</h4>
-                  {['Product catalog', 'Shopping cart system', 'User-friendly UI', 'Responsive design', 'Scalable structure'].map((f, i) => (
+                  {['Guest checkout', 'Order tracking with status history', 'Email order updates', 'Admin order management', 'Mobile-friendly design'].map((f, i) => (
                     <div className="feature-item" key={i}><div className="feature-dot" />{f}</div>
                   ))}
                 </div>
-                <a href="https://default-e-commerce-shop.web.app/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
+                <a href="https://www.3drprototyping.com/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
               </div>
 
             </div>
@@ -544,7 +530,7 @@ function Projects() {
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">
-              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © 2025 All rights reserved.
+              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved.
             </div>
           </div>
         </footer>
