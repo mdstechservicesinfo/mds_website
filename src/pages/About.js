@@ -266,15 +266,15 @@ function About() {
 
         <Helmet>
           <title>About Us | MDS Software Development Services</title>
-          <meta name="description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, dedicated to delivering innovative digital solutions." />
+          <meta name="description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, focused on websites, web applications, mobile applications, and desktop or locally deployed systems." />
           <meta property="og:type" content="website" />
           <meta property="og:url" content="https://mdstechservices-ph.online/about" />
           <meta property="og:title" content="About Us | MDS Software Development Services" />
-          <meta property="og:description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, dedicated to delivering innovative digital solutions." />
+          <meta property="og:description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, focused on websites, web applications, mobile applications, and desktop or locally deployed systems." />
           <meta property="og:image" content="https://mdstechservices-ph.online/logo.png" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="About Us | MDS Software Development Services" />
-          <meta name="twitter:description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, dedicated to delivering innovative digital solutions." />
+          <meta name="twitter:description" content="Learn about MDS Software Development Services — a Philippine-based startup founded by Arem Jay Mendoza, focused on websites, web applications, mobile applications, and desktop or locally deployed systems." />
           <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
           <link rel="canonical" href="https://mdstechservices-ph.online/about" />
         </Helmet>
@@ -330,12 +330,12 @@ function About() {
             </h2>
             <div className="values-grid">
               {[
-                { num: '01', title: 'Quality & Excellence', desc: 'We hold every project to the highest standards of engineering and design.' },
+                { num: '01', title: 'Quality & Excellence', desc: 'We work toward dependable engineering and thoughtful design on every project.' },
                 { num: '02', title: 'Integrity & Transparency', desc: 'Honest communication and clear documentation at every stage.' },
                 { num: '03', title: 'Client Satisfaction', desc: 'Your success is our success. We go above and beyond for every client.' },
-                { num: '04', title: 'Continuous Learning', desc: 'We stay ahead by constantly improving our skills and adopting new technologies.' },
+                { num: '04', title: 'Continuous Learning', desc: 'We continually improve our skills and apply technologies that fit each project’s requirements.' },
                 { num: '05', title: 'Innovation', desc: 'We bring creative, forward-thinking solutions to every challenge.' },
-                { num: '06', title: 'Long-Term Support', desc: 'We build lasting partnerships and support clients well beyond project completion.' },
+                { num: '06', title: 'Long-Term Support', desc: 'We discuss post-launch support and maintenance as part of each project agreement.' },
               ].map((v, i) => (
                 <div className={`value-card reveal reveal-d${(i % 3) + 1}`} key={i}>
                   <div className="value-num">{v.num}</div>
@@ -358,7 +358,7 @@ function About() {
               'Continuously improve technical expertise and adopt modern technologies.',
               'Establish long-term partnerships through dependable service and support.',
               'Contribute to the digital transformation of organizations and businesses.',
-              'Expand services in web, mobile, and automation-based solutions.',
+              'Expand capabilities in website, web application, mobile application, and desktop or locally deployed system development.',
               'Build enterprise-level software solutions and partner with institutions.',
             ].map((obj, i) => (
               <div className={`obj-item reveal reveal-d${(i % 2) + 1}`} key={i}>

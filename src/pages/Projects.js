@@ -413,6 +413,16 @@ function Projects() {
         <Helmet>
           <title>Projects | MDS Software Development Services</title>
           <meta name="description" content="View MDS Software Development Services deployed projects including web apps, business systems, and e-commerce platforms built for real clients." />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="https://mdstechservices-ph.online/projects" />
+          <meta property="og:title" content="Projects | MDS Software Development Services" />
+          <meta property="og:description" content="View MDS Software Development Services deployed projects including web apps, business systems, and e-commerce platforms built for real clients." />
+          <meta property="og:image" content="https://mdstechservices-ph.online/logo.png" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="Projects | MDS Software Development Services" />
+          <meta name="twitter:description" content="View MDS Software Development Services deployed projects including web apps, business systems, and e-commerce platforms built for real clients." />
+          <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
+          <link rel="canonical" href="https://mdstechservices-ph.online/projects" />
         </Helmet>
 
         {/* PAGE HERO */}
@@ -434,7 +444,7 @@ function Projects() {
         {/* PROJECTS */}
         <div className="projects-section">
           <div className="projects-inner">
-            <span className="section-tag reveal">// deployed projects</span>
+            <span className="section-tag reveal">{'// deployed projects'}</span>
             <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
               Live & <span style={{ color: '#d3d3d3' }}>Deployed</span>
             </h2>
@@ -495,7 +505,7 @@ function Projects() {
 
         {/* EXPERIENCE HIGHLIGHTS */}
         <div className="exp-section">
-          <span className="section-tag reveal">// expertise</span>
+          <span className="section-tag reveal">{'// expertise'}</span>
           <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
             What We've <span style={{ color: '#d3d3d3' }}>Mastered</span>
           </h2>

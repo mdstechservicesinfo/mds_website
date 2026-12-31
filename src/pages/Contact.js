@@ -5,31 +5,36 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import emailjs from '@emailjs/browser';
 import { Helmet } from 'react-helmet-async';
 import PageTransition from '../components/PageTransition';
-
-const EMAILJS_SERVICE_ID = 'service_kporv3e';
-const EMAILJS_TEMPLATE_ID = 'template_gxllwch';
-const EMAILJS_PUBLIC_KEY = '1ya1P7Zs3dwMpoZ8k';
+import { EMAILJS_SERVICE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_TEMPLATE_IDS } from '../config/emailjs';
 
 // ─── Validation rules ───────────────────────────────────────────────────────
 const validators = {
   name: (v) => {
-    if (!v.trim()) return 'Name is required';
-    if (v.trim().length < 2) return 'Name must be at least 2 characters';
+    const value = v.trim();
+    if (!value) return 'Name is required';
+    if (value.length < 2) return 'Name must be at least 2 characters';
+    if (value.length > 100) return 'Name must be 100 characters or fewer';
     return '';
   },
   email: (v) => {
-    if (!v.trim()) return 'Email is required';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address';
+    const value = v.trim();
+    if (!value) return 'Email is required';
+    if (value.length > 254) return 'Email must be 254 characters or fewer';
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$/.test(value)) return 'Enter a valid email address';
     return '';
   },
   subject: (v) => {
-    if (!v.trim()) return 'Subject is required';
-    if (v.trim().length < 3) return 'Subject must be at least 3 characters';
+    const value = v.trim();
+    if (!value) return 'Subject is required';
+    if (value.length < 3) return 'Subject must be at least 3 characters';
+    if (value.length > 150) return 'Subject must be 150 characters or fewer';
     return '';
   },
   message: (v) => {
-    if (!v.trim()) return 'Message is required';
-    if (v.trim().length < 20) return `At least 20 characters needed (${v.trim().length}/20)`;
+    const value = v.trim();
+    if (!value) return 'Message is required';
+    if (value.length < 20) return `At least 20 characters needed (${value.length}/20)`;
+    if (value.length > 3000) return 'Message must be 3,000 characters or fewer';
     return '';
   },
 };
@@ -87,7 +92,7 @@ function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateAll()) return;
+    if (loading || !validateAll()) return;
 
     setLoading(true);
     setStatus('');
@@ -98,30 +103,71 @@ function Contact() {
       timeStyle: 'short',
     });
 
+    const submittedForm = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
+
+    // Store the enquiry first so an email-service outage does not lose the lead.
+    let firestoreSaved = false;
+    let emailSent = false;
+
+    try {
+      await addDoc(collection(db, 'contacts'), {
+        ...submittedForm,
+        createdAt: serverTimestamp(),
+      });
+      firestoreSaved = true;
+    } catch (firestoreError) {
+      console.error('Firestore contact save failed:', firestoreError);
+    }
+
     try {
       await emailjs.send(
         EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        { name: form.name, email: form.email, title: form.subject, message: form.message, time },
+        EMAILJS_TEMPLATE_IDS.contact,
+        {
+          // Keep the contact form parameters aligned with the EmailJS
+          // template payload used by the Packages quotation form.
+          to_email: 'mdstechservices.info@gmail.com',
+          from_name: submittedForm.name,
+          reply_to: submittedForm.email,
+          name: submittedForm.name,
+          email: submittedForm.email,
+          company: 'Not provided',
+          title: submittedForm.subject,
+          message: submittedForm.message,
+          notes: `Contact form message: ${submittedForm.message}`,
+          time,
+        },
         EMAILJS_PUBLIC_KEY
       );
+      emailSent = true;
     } catch (emailError) {
-      console.error('EmailJS error:', emailError);
+      console.error('EmailJS contact notification failed:', {
+        status: emailError?.status,
+        text: emailError?.text,
+        error: emailError,
+      });
+    }
+
+    if (firestoreSaved || emailSent) {
+      if (firestoreSaved && emailSent) {
+        setStatus('success');
+      } else if (firestoreSaved) {
+        setStatus('saved_email_warning');
+      } else {
+        setStatus('email_only');
+      }
+      setForm({ name: '', email: '', subject: '', message: '' });
+      setErrors({ name: '', email: '', subject: '', message: '' });
+      setTouched({ name: false, email: false, subject: false, message: false });
+    } else {
       setStatus('error');
-      setLoading(false);
-      return;
     }
 
-    try {
-      await addDoc(collection(db, 'contacts'), { ...form, createdAt: serverTimestamp() });
-    } catch (firestoreError) {
-      console.warn('Firestore save failed (email still sent):', firestoreError);
-    }
-
-    setStatus('success');
-    setForm({ name: '', email: '', subject: '', message: '' });
-    setErrors({ name: '', email: '', subject: '', message: '' });
-    setTouched({ name: false, email: false, subject: false, message: false });
     setLoading(false);
   };
 
@@ -571,6 +617,17 @@ function Contact() {
             text-align: center;
             animation: successSlide 0.4s ease both;
           }
+          .warning-msg {
+            padding: 14px 18px;
+            margin-top: 16px;
+            border: 1px solid rgba(210,180,120,0.35);
+            border-radius: 10px;
+            background: rgba(210,180,120,0.08);
+            color: #d6c5a4;
+            font-size: 13px;
+            line-height: 1.7;
+          }
+
           .error-msg {
             padding: 16px 20px;
             background: rgba(190,190,190,0.1);
@@ -628,22 +685,22 @@ function Contact() {
 
         <Helmet>
           <title>Contact Us | MDS Software Development Services</title>
-          <meta name="description" content="Get in touch with MDS Software Development Services. Send us a message and we'll respond within 24 hours." />
+          <meta name="description" content="Contact MDS Software Development Services about website development, web applications, mobile applications, and desktop or local systems." />
           <meta property="og:type" content="website" />
           <meta property="og:url" content="https://mdstechservices-ph.online/contact" />
           <meta property="og:title" content="Contact Us | MDS Software Development Services" />
-          <meta property="og:description" content="Get in touch with MDS Software Development Services. Send us a message and we'll respond within 24 hours." />
+          <meta property="og:description" content="Contact MDS Software Development Services about website development, web applications, mobile applications, and desktop or local systems." />
           <meta property="og:image" content="https://mdstechservices-ph.online/logo.png" />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content="Contact Us | MDS Software Development Services" />
-          <meta name="twitter:description" content="Get in touch with MDS Software Development Services. Send us a message and we'll respond within 24 hours." />
+          <meta name="twitter:description" content="Contact MDS Software Development Services about website development, web applications, mobile applications, and desktop or local systems." />
           <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
           <link rel="canonical" href="https://mdstechservices-ph.online/contact" />
         </Helmet>
 
         <section className="page-hero">
           <div className="page-hero-glow" />
-          <span className="section-tag" style={{ animation: 'fadeUp 0.5s ease both' }}>// contact us</span>
+          <span className="section-tag" style={{ animation: 'fadeUp 0.5s ease both' }}>{'// contact us'}</span>
           <h1 className="page-title">
             Let's Build Something<br />
             <span>Together</span>
@@ -662,10 +719,10 @@ function Contact() {
             </div>
             {[
               { icon: '📧', label: 'Email', value: 'mdstechservices.info@gmail.com' },
-              { icon: '📍', label: 'Location', value: 'Philippines' },
+              { icon: '📍', label: 'Location', value: 'Malvar, Batangas, Philippines' },
               { icon: '🏢', label: 'Company', value: 'MDS Software Development Services' },
               { icon: '👤', label: 'Founder', value: 'Arem Jay Mendoza' },
-              { icon: '⏰', label: 'Response Time', value: 'Within 24 hours' },
+              { icon: '✉️', label: 'Enquiries', value: 'Every message is reviewed individually' },
             ].map((d, i) => (
               <div className={`contact-detail reveal reveal-d${Math.min(i + 1, 5)}`} key={i}>
                 <div className="contact-detail-icon">{d.icon}</div>
@@ -678,19 +735,26 @@ function Contact() {
           </div>
 
           {/* ── Right: form ── */}
-          <div className="contact-form-wrap reveal reveal-d2">
+          <form className="contact-form-wrap reveal reveal-d2" onSubmit={handleSubmit} noValidate>
             <h3 className="form-title">Send Us a Message</h3>
-            <p className="form-subtitle">Fill out the form below and we'll respond within 24 hours.</p>
+            <p className="form-subtitle">Fill out the form below and we'll review your enquiry and get back to you as soon as we can.</p>
 
             {/* Name + Email row */}
             <div className="form-row">
               <div className={`form-group ${touched.name ? (errors.name ? 'is-error' : 'is-valid') : ''}`}>
-                <label>Your Name</label>
+                <label htmlFor="contact-name">Your Name</label>
                 <div className="input-wrap">
                   <input
                     className={inputClass('name')}
+                    id="contact-name"
                     type="text"
                     name="name"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                    aria-invalid={touched.name && Boolean(errors.name)}
+                    aria-describedby={touched.name && errors.name ? "contact-name-error" : undefined}
                     placeholder="Juan dela Cruz"
                     value={form.name}
                     onChange={handleChange}
@@ -702,16 +766,22 @@ function Contact() {
                     </span>
                   )}
                 </div>
-                {touched.name && errors.name && <span className="field-error">{errors.name}</span>}
+                {touched.name && errors.name && <span id="contact-name-error" className="field-error" role="alert">{errors.name}</span>}
               </div>
 
               <div className={`form-group ${touched.email ? (errors.email ? 'is-error' : 'is-valid') : ''}`}>
-                <label>Email Address</label>
+                <label htmlFor="contact-email">Email Address</label>
                 <div className="input-wrap">
                   <input
                     className={inputClass('email')}
+                    id="contact-email"
                     type="email"
                     name="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    aria-invalid={touched.email && Boolean(errors.email)}
+                    aria-describedby={touched.email && errors.email ? "contact-email-error" : undefined}
                     placeholder="juan@email.com"
                     value={form.email}
                     onChange={handleChange}
@@ -723,18 +793,24 @@ function Contact() {
                     </span>
                   )}
                 </div>
-                {touched.email && errors.email && <span className="field-error">{errors.email}</span>}
+                {touched.email && errors.email && <span id="contact-email-error" className="field-error" role="alert">{errors.email}</span>}
               </div>
             </div>
 
             {/* Subject */}
             <div className={`form-group ${touched.subject ? (errors.subject ? 'is-error' : 'is-valid') : ''}`}>
-              <label>Subject</label>
+              <label htmlFor="contact-subject">Subject</label>
               <div className="input-wrap">
                 <input
                   className={inputClass('subject')}
+                  id="contact-subject"
                   type="text"
                   name="subject"
+                  required
+                  minLength={3}
+                  maxLength={150}
+                  aria-invalid={touched.subject && Boolean(errors.subject)}
+                  aria-describedby={touched.subject && errors.subject ? "contact-subject-error" : undefined}
                   placeholder="Web App Development Project"
                   value={form.subject}
                   onChange={handleChange}
@@ -746,16 +822,22 @@ function Contact() {
                   </span>
                 )}
               </div>
-              {touched.subject && errors.subject && <span className="field-error">{errors.subject}</span>}
+              {touched.subject && errors.subject && <span id="contact-subject-error" className="field-error" role="alert">{errors.subject}</span>}
             </div>
 
             {/* Message */}
             <div className={`form-group ${touched.message ? (errors.message ? 'is-error' : 'is-valid') : ''}`}>
-              <label>Message</label>
+              <label htmlFor="contact-message">Message</label>
               <div className="input-wrap" style={{ alignItems: 'flex-start' }}>
                 <textarea
+                  id="contact-message"
                   className={textareaClass()}
                   name="message"
+                  required
+                  minLength={20}
+                  maxLength={3000}
+                  aria-invalid={touched.message && Boolean(errors.message)}
+                  aria-describedby={touched.message && errors.message ? "contact-message-error" : "contact-message-count"}
                   placeholder="Tell us about your project, goals, and timeline..."
                   value={form.message}
                   onChange={handleChange}
@@ -769,26 +851,32 @@ function Contact() {
               </div>
               <div className="textarea-footer">
                 {touched.message && errors.message
-                  ? <span className="field-error">{errors.message}</span>
+                  ? <span id="contact-message-error" className="field-error" role="alert">{errors.message}</span>
                   : <span />
                 }
-                <span className={`char-count ${msgLen === 0 ? 'insufficient' : msgLen < 20 ? 'reaching' : 'sufficient'}`}>
+                <span id="contact-message-count" className={`char-count ${msgLen === 0 ? 'insufficient' : msgLen < 20 ? 'reaching' : 'sufficient'}`}>
                   {msgLen}/20 min
                 </span>
               </div>
             </div>
 
-            <button className="btn-submit" onClick={handleSubmit} disabled={loading}>
+            <button className="btn-submit" type="submit" disabled={loading} aria-busy={loading}>
               {loading ? 'Sending...' : 'Send Message →'}
             </button>
 
             {status === 'success' && (
-              <div className="success-msg">✅ Message sent successfully! We'll get back to you within 24 hours.</div>
+              <div className="success-msg" role="status" aria-live="polite">Your enquiry has been received and recorded. Thank you for contacting MDS. We'll review your message and get back to you.</div>
+            )}
+            {status === 'saved_email_warning' && (
+              <div className="warning-msg" role="status" aria-live="polite">Your enquiry has been safely recorded. Our email notification could not be sent automatically, but you do not need to submit again.</div>
+            )}
+            {status === 'email_only' && (
+              <div className="warning-msg" role="status" aria-live="polite">Your message was emailed to MDS, but the website could not save a database copy. MDS has received your message; please do not submit it again.</div>
             )}
             {status === 'error' && (
-              <div className="error-msg">❌ Something went wrong. Please try again or email us directly.</div>
+              <div className="error-msg" role="alert">Something went wrong. Please try again or email us directly.</div>
             )}
-          </div>
+          </form>
         </div>
 
         <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>

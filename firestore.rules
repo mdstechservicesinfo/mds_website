@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validEmail(value) {
+      return value is string
+        && value.size() <= 254
+        && value.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$');
+    }
+
+    function validContact(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'subject', 'message', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'subject', 'message', 'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && validEmail(data.email)
+        && data.subject is string
+        && data.subject.size() >= 3
+        && data.subject.size() <= 150
+        && data.message is string
+        && data.message.size() >= 20
+        && data.message.size() <= 3000
+        && data.createdAt == request.time;
+    }
+
+    function validPackageInquiry(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'company', 'message', 'projectType',
+          'features', 'scale', 'timeline', 'addons', 'grandTotal',
+          'pdfExported', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'company', 'message', 'projectType',
+          'features', 'scale', 'timeline', 'addons', 'grandTotal',
+          'pdfExported', 'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && validEmail(data.email)
+        && data.company is string
+        && data.company.size() <= 150
+        && data.message is string
+        && data.message.size() <= 3000
+        && data.projectType is string
+        && data.projectType.size() >= 1
+        && data.projectType.size() <= 150
+        && data.features is string
+        && data.features.size() <= 10000
+        && data.scale is string
+        && data.scale.size() >= 1
+        && data.scale.size() <= 100
+        && data.timeline is string
+        && data.timeline.size() >= 1
+        && data.timeline.size() <= 200
+        && data.addons is string
+        && data.addons.size() <= 5000
+        && data.grandTotal is number
+        && data.grandTotal >= 0
+        && data.grandTotal <= 100000000
+        && data.pdfExported is bool
+        && data.createdAt == request.time;
+    }
+
+    match /contacts/{documentId} {
+      allow create: if validContact(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    match /package_inquiries/{documentId} {
+      allow create: if validPackageInquiry(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    // Public users cannot access any other collection.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

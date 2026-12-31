@@ -9,12 +9,10 @@ import { db } from "../firebase/config";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import emailjs from "@emailjs/browser";
 import PageTransition from "../components/PageTransition";
+import { EMAILJS_SERVICE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_TEMPLATE_IDS } from "../config/emailjs";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-const EMAILJS_SERVICE_ID = "service_kporv3e";
-const EMAILJS_TEMPLATE_ID = "template_gxllwch";
-const EMAILJS_PUBLIC_KEY = "1ya1P7Zs3dwMpoZ8k";
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function php(n) {
@@ -47,7 +45,7 @@ function getIncludedFeatureIds(projectId) {
 }
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$/.test(email);
 }
 
 // ─── MUTEX GROUPS ─────────────────────────────────────────────────────────────
@@ -66,12 +64,12 @@ const PROJECT_TYPES = [
     icon: "🌐",
     label: "Website",
     base: 60000,
-    desc: "Business websites with content management",
+    desc: "Business websites with static content; CMS is available as an optional add-on.",
     disabled: false,
     includes: [
-      "Up to 3 pages (Home, About, Contact)",
+      "Up to 5 pages for the core business website",
       "Basic responsive layout",
-      "Simple contact form",
+      "Basic contact form with standard fields",
       "Static content only (no CMS)",
       "Source code turnover",
     ],
@@ -81,7 +79,7 @@ const PROJECT_TYPES = [
     icon: "🛒",
     label: "E-Commerce Store",
     base: 100000,
-    desc: "Online store with payment integrations",
+    desc: "Basic online store with a cash-on-delivery checkout",
     disabled: false,
     includes: [
       "Up to 10 product listings",
@@ -157,10 +155,10 @@ const PROJECT_TYPES = [
     icon: "📱",
     label: "Mobile App",
     base: 150000,
-    desc: "Android / cross-platform mobile app",
+    desc: "Mobile app projects scoped through direct consultation",
     disabled: true,
     disabledNote:
-      "Coming Soon — We're currently not accepting mobile app projects.",
+      "Mobile app projects are reviewed individually and quoted after a requirements consultation. They are not included in the instant estimate builder.",
     includes: [],
   },
   {
@@ -214,9 +212,9 @@ const FEATURES = {
     {
       id: "responsive",
       group: "Design & Pages",
-      label: "Mobile & Tablet Responsive",
+      label: "Enhanced Mobile & Tablet Optimization",
       cost: 8000,
-      desc: "Your website automatically adapts its layout for all screen sizes — desktop, tablet, and mobile — ensuring a seamless experience for every visitor.",
+      desc: "Adds tailored layout refinement and testing for tablet and mobile screens beyond the basic responsive layout included in the base package.",
     },
     {
       id: "darkmode",
@@ -298,9 +296,9 @@ const FEATURES = {
     {
       id: "contact",
       group: "Communications",
-      label: "Contact / Inquiry Form",
+      label: "Advanced Contact / Inquiry Form",
       cost: 5000,
-      desc: "A form that allows site visitors to send inquiries directly to your team with automatic email delivery upon submission.",
+      desc: "An enhanced enquiry form with tailored fields, validation, and email delivery. The base package includes a simple contact form.",
     },
     {
       id: "emailNotif",
@@ -1547,13 +1545,6 @@ const FEATURES = {
       desc: "Mark records as archived to remove them from active views while preserving their data integrity and historical accessibility.",
     },
     {
-      id: "workflow",
-      group: "Workflow",
-      label: "Custom Workflow Automation",
-      cost: 30000,
-      desc: "Fully custom-built workflow automation tailored to your exact business processes, routing, triggers, and approval chains.",
-    },
-    {
       id: "approval",
       group: "Workflow",
       label: "Multi-Level Approval System",
@@ -1565,14 +1556,7 @@ const FEATURES = {
       group: "Workflow",
       label: "Task & Assignment Management",
       cost: 18000,
-      desc: "A task management module for assigning work items, setting deadlines, tracking progress, and sending automated reminders.",
-    },
-    {
-      id: "scheduler",
-      group: "Workflow",
-      label: "Automated Job Scheduler",
-      cost: 15000,
-      desc: "Automated background job scheduler for running reports, database cleanups, or notification triggers at set intervals without manual effort.",
+      desc: "A task management module for assigning work items, setting deadlines, and tracking progress.",
     },
     {
       id: "reports",
@@ -1712,27 +1696,27 @@ const FEATURES = {
 
 // ─── SCALE ────────────────────────────────────────────────────────────────────
 const SCALES = [
-  { id: "small", label: "Small", sub: "1–10 users", add: 0, color: "#3b82f6" },
+  { id: "small", label: "Small", sub: "1–9 users", add: 0, color: "#bdbdbd" },
   {
     id: "medium",
     label: "Medium",
-    sub: "10–100 users",
+    sub: "10–99 users",
     add: 50000,
     color: "#858585",
   },
   {
     id: "large",
     label: "Large",
-    sub: "100–1000 users",
+    sub: "100–999 users",
     add: 150000,
-    color: "#8b5cf6",
+    color: "#777777",
   },
   {
     id: "enterprise",
     label: "Enterprise",
     sub: "1000+ users",
     add: 400000,
-    color: "#a9a9a9",
+    color: "#555555",
   },
 ];
 
@@ -1847,15 +1831,15 @@ const ADDONS = [
   },
   {
     id: "warranty",
-    label: "3-Month Post-Launch Warranty Support",
+    label: "3-Month Post-Launch Support Option",
     cost: 15000,
-    desc: "Priority bug-fix support for three months after launch — any issues found are resolved at no additional charge.",
+    desc: "A defined post-launch support period. Coverage, response targets, exclusions, and included work are stated in the approved proposal.",
   },
   {
     id: "support1yr",
-    label: "1-Year Priority Support Plan",
+    label: "1-Year Maintenance & Support Plan",
     cost: 60000,
-    desc: "Full one-year priority support plan covering bug fixes, minor enhancements, and regular maintenance checks.",
+    desc: "A year-long support arrangement with scope, service hours, response targets, maintenance tasks, and exclusions defined in the approved proposal.",
   },
 ];
 
@@ -1903,14 +1887,14 @@ async function generatePDF({
   const CW = pageW - ML - MR;
   let y = 0;
 
-  const BLUE = [30, 86, 210];
-  const DARK = [20, 28, 48];
-  const GRAY = [90, 100, 120];
-  const LGRAY = [245, 246, 250];
-  const BORDER = [220, 224, 234];
+  const BLUE = [112, 112, 112];
+  const DARK = [26, 26, 26];
+  const GRAY = [96, 96, 96];
+  const LGRAY = [244, 244, 244];
+  const BORDER = [218, 218, 218];
   const WHITE = [255, 255, 255];
-  const GREEN = [22, 163, 74];
-  const TEAL = [13, 148, 136];
+  const GREEN = [112, 112, 112];
+  const TEAL = [76, 76, 76];
 
   const checkPage = (needed) => {
     if (y + needed > pageH - 18) {
@@ -1952,7 +1936,7 @@ async function generatePDF({
   };
 
   const HDR_H = 65;
-  doc.setFillColor(248, 249, 252);
+  doc.setFillColor(248, 248, 248);
   doc.rect(0, 0, pageW, HDR_H, "F");
 
   if (logoDataUrl) {
@@ -1995,7 +1979,7 @@ async function generatePDF({
   doc.rect(0, HDR_H, pageW, 1.5, "F");
   y = HDR_H + 10;
 
-  doc.setFillColor(232, 240, 254);
+  doc.setFillColor(240, 240, 240);
   doc.roundedRect(ML, y, CW, 28, 3, 3, "F");
   doc.setDrawColor(...BLUE);
   doc.setLineWidth(0.4);
@@ -2012,10 +1996,10 @@ async function generatePDF({
   doc.setFontSize(7.5);
   doc.setTextColor(...GRAY);
   doc.text(
-    `50% downpayment to start: ${php(grandTotal / 2)}   -   Balance upon completion: ${php(grandTotal / 2)}`,
+    "Final scope and payment milestones are confirmed in the approved proposal and service agreement.",
     pageW / 2,
     y + 24.5,
-    { align: "center" },
+    { align: "center", maxWidth: CW - 12 },
   );
   y += 36;
 
@@ -2157,7 +2141,7 @@ async function generatePDF({
   autoTable(doc, {
     startY: y,
     margin: { left: ML, right: MR },
-    body: [["GRAND TOTAL", php(grandTotal)]],
+    body: [["ESTIMATED TOTAL", php(grandTotal)]],
     styles: {
       font: "helvetica",
       fontStyle: "bold",
@@ -2168,47 +2152,38 @@ async function generatePDF({
     },
     columnStyles: {
       0: { cellWidth: "auto" },
-      1: { cellWidth: 52, halign: "right", textColor: [100, 180, 255] },
+      1: { cellWidth: 52, halign: "right", textColor: [235, 235, 235] },
     },
   });
   y = doc.lastAutoTable.finalY + 10;
 
   checkPage(30);
-  const halfW = (CW - 6) / 2;
-  doc.setFillColor(...BLUE);
-  doc.roundedRect(ML, y, halfW, 18, 2, 2, "F");
+  doc.setFillColor(242, 242, 242);
+  doc.setDrawColor(...BORDER);
+  doc.roundedRect(ML, y, CW, 22, 2, 2, "FD");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
-  doc.setTextColor(180, 210, 255);
-  doc.text("50% DOWNPAYMENT TO START", ML + halfW / 2, y + 6.5, {
-    align: "center",
-  });
-  doc.setFontSize(12);
-  doc.setTextColor(...WHITE);
-  doc.text(php(grandTotal / 2), ML + halfW / 2, y + 13.5, { align: "center" });
-
-  const rx = ML + halfW + 6;
-  doc.setFillColor(...TEAL);
-  doc.roundedRect(rx, y, halfW, 18, 2, 2, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.setTextColor(180, 240, 220);
-  doc.text("BALANCE UPON COMPLETION", rx + halfW / 2, y + 6.5, {
-    align: "center",
-  });
-  doc.setFontSize(12);
-  doc.setTextColor(...WHITE);
-  doc.text(php(grandTotal / 2), rx + halfW / 2, y + 13.5, { align: "center" });
-  y += 26;
+  doc.setTextColor(...BLUE);
+  doc.text("PAYMENT TERMS", ML + 5, y + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...GRAY);
+  doc.text(
+    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+    ML + 5,
+    y + 14,
+    { maxWidth: CW - 10 },
+  );
+  y += 29;
 
   sectionTitle("Terms & Notes");
   const notes = [
-    "Prices are exact based on your selections. Final confirmation happens after a free consultation.",
-    "Domain registration and web hosting fees are not included and are paid directly by the client.",
-    "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-    "Source code and all project files are fully turned over upon complete payment.",
+    "This is an indicative estimate based on your selections, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+    "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+    "Source code and project files are turned over in accordance with the payment and handover terms in the signed agreement.",
     "Changes to scope or features after project kick-off may require additional costing.",
-    "This quote is valid for 30 days from the date of generation.",
+    "Any quotation validity period is stated in the formal proposal.",
   ];
   notes.forEach((note, i) => {
     const lines = doc.splitTextToSize(`${i + 1}.  ${note}`, CW - 4);
@@ -2266,6 +2241,7 @@ export default function Packages() {
   const [quoteIncludesOpen, setQuoteIncludesOpen] = useState(false);
   const [pdfExported, setPdfExported] = useState(false);
   const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
   const [scaleExplainerOpen, setScaleExplainerOpen] = useState(false);
   const [timelineExplainerOpen, setTimelineExplainerOpen] = useState(false);
 
@@ -2298,6 +2274,7 @@ export default function Packages() {
 
   useEffect(() => {
     if (step !== 3) setStatus("");
+    if (step !== 3) setPdfError(false);
   }, [step]);
 
   useEffect(() => {
@@ -2315,7 +2292,7 @@ export default function Packages() {
   }, [expandedCard]);
 
   useEffect(() => {
-    if (status === "success" && stepperRef.current) {
+    if (["success", "saved_email_warning", "email_only"].includes(status) && stepperRef.current) {
       stepperRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [status]);
@@ -2364,6 +2341,7 @@ export default function Packages() {
 
   const handleExportPDF = () => {
     setPdfGenerating(true);
+    setPdfError(false);
     generatePDF({
       project,
       features,
@@ -2380,23 +2358,37 @@ export default function Packages() {
       grandTotal,
     })
       .then(() => setPdfExported(true))
-      .catch((e) => console.error("PDF error:", e))
+      .catch((e) => {
+        console.error("PDF error:", e);
+        setPdfError(true);
+      })
       .finally(() => setPdfGenerating(false));
   };
 
   // ─── SUBMIT ───────────────────────────────────────────────────────────────
-  const handleSubmit = async () => {
+  const handleSubmit = async (event) => {
+    event?.preventDefault();
     const trimmedName = form.name.trim();
     const trimmedEmail = form.email.trim();
     const trimmedCompany = form.company.trim();
     const trimmedMessage = form.message.trim();
 
-    if (!trimmedName) {
+    if (loading) return;
+    if (trimmedName.length < 2) {
       setStatus("missing");
       return;
     }
     if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       setStatus("invalidemail");
+      return;
+    }
+    if (
+      trimmedName.length > 100 ||
+      trimmedEmail.length > 254 ||
+      trimmedCompany.length > 150 ||
+      trimmedMessage.length > 3000
+    ) {
+      setStatus("tooLong");
       return;
     }
 
@@ -2446,7 +2438,7 @@ export default function Packages() {
 <div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f4f6fb;padding:0;">
 
   <!-- HEADER -->
-  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #c9c9c9;">
+  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #4b5563;">
     <table style="width:100%;border-collapse:collapse;">
       <tr>
         <td style="vertical-align:top;">
@@ -2465,40 +2457,38 @@ export default function Packages() {
 
   <!-- ESTIMATED TOTAL BANNER -->
   <div style="background:#ffffff;padding:28px 36px;">
-    <div style="border:1.5px solid #c9c9c9;border-radius:8px;padding:22px;text-align:center;background:#f0f4ff;">
-      <div style="font-size:11px;color:#c9c9c9;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
+    <div style="border:1.5px solid #4b5563;border-radius:8px;padding:22px;text-align:center;background:#f3f3f3;">
+      <div style="font-size:11px;color:#4b5563;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
       <div style="font-size:36px;font-weight:900;color:#121212;letter-spacing:-1px;">${php(grandTotal)}</div>
       <div style="font-size:12px;color:#666;margin-top:8px;">
-        50% downpayment to start: <strong style="color:#c9c9c9;">${php(grandTotal / 2)}</strong>
-        &nbsp; - &nbsp;
-        Balance upon completion: <strong style="color:#c9c9c9;">${php(grandTotal / 2)}</strong>
+        Final project scope and payment milestones are confirmed in the approved proposal and service agreement.
       </div>
     </div>
   </div>
 
   <!-- PROJECT OVERVIEW -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Project Overview</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Project Overview</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Field</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Detail</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Cost</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Field</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Detail</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Cost</th>
       </tr>
       <tr style="background:#e7e7e7;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Project Type</td>
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${stripEmoji(project?.label)}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#c9c9c9;text-align:right;font-weight:700;">${php(basePrice)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#4b5563;text-align:right;font-weight:700;">${php(basePrice)}</td>
       </tr>
       <tr style="background:#ffffff;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">User Scale</td>
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${scale.label} — ${scale.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scale.add === 0 ? "#bdbdbd" : "#c9c9c9"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scale.add === 0 ? "#6b7280" : "#4b5563"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
       </tr>
       <tr style="background:#e7e7e7;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Timeline</td>
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#bdbdbd" : "#c9c9c9"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#6b7280" : "#4b5563"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
       </tr>
     </table>
   </div>
@@ -2508,10 +2498,10 @@ export default function Packages() {
       ? `
   <!-- BASE PACKAGE -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#999999;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #999999;">Base Package — Included in ${php(basePrice)}</div>
+    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Base Package — Included in ${php(basePrice)}</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#999999;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0f766e;">Included in Base Price</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #6b7280;">Included in Base Price</th>
       </tr>
       ${baseIncludesRows}
     </table>
@@ -2524,13 +2514,13 @@ export default function Packages() {
       ? `
   <!-- SELECTED FEATURES -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Selected Features</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Selected Features</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:16%;">Category</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:20%;">Feature</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Description</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;width:14%;">Cost</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:16%;">Category</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:20%;">Feature</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Description</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;width:14%;">Cost</th>
       </tr>
       ${featureRows}
     </table>
@@ -2543,12 +2533,12 @@ export default function Packages() {
       ? `
   <!-- ADD-ONS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#858585;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #858585;">Optional Add-Ons</div>
+    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Optional Add-Ons</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;width:28%;">Add-On</th>
-        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;">Description</th>
-        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #777777;width:14%;">Cost</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;width:28%;">Add-On</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;">Description</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #777777;width:14%;">Cost</th>
       </tr>
       ${addonRows}
     </table>
@@ -2558,11 +2548,11 @@ export default function Packages() {
 
   <!-- PRICE BREAKDOWN -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Price Breakdown</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Price Breakdown</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Component</th>
-        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Amount</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Component</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Amount</th>
       </tr>
       <tr style="background:#e7e7e7;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Base Package</td>
@@ -2570,66 +2560,56 @@ export default function Packages() {
       </tr>
       <tr style="background:#ffffff;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Selected Features</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#c9c9c9;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#4b5563;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
       </tr>
       <tr style="background:#e7e7e7;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#c9c9c9" : "#bdbdbd"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#4b5563" : "#6b7280"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
       </tr>
       <tr style="background:#ffffff;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#c9c9c9" : "#bdbdbd"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#4b5563" : "#6b7280"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
       </tr>
       <tr style="background:#e7e7e7;">
         <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Add-Ons</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#c9c9c9" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#4b5563" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
       </tr>
       <tr>
-        <td style="padding:13px 12px;background:#121212;color:#ffffff;font-size:14px;font-weight:800;">GRAND TOTAL</td>
-        <td style="padding:13px 12px;background:#121212;color:#64b0ff;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
+        <td style="padding:13px 12px;background:#121212;color:#ffffff;font-size:14px;font-weight:800;">ESTIMATED TOTAL</td>
+        <td style="padding:13px 12px;background:#121212;color:#e2e2e2;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
       </tr>
     </table>
   </div>
 
-  <!-- PAYMENT SPLIT -->
+  <!-- SCOPE & PAYMENT TERMS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <table style="width:100%;border-collapse:collapse;">
-      <tr>
-        <td style="width:50%;padding-right:8px;">
-          <div style="background:#c9c9c9;border-radius:8px;padding:16px;text-align:center;">
-            <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">50% Downpayment to Start</div>
-            <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
-          </div>
-        </td>
-        <td style="width:50%;padding-left:8px;">
-          <div style="background:#999999;border-radius:8px;padding:16px;text-align:center;">
-            <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Balance upon Completion</div>
-            <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
-          </div>
-        </td>
-      </tr>
-    </table>
+    <div style="border:1px solid #d0d0d0;border-radius:8px;padding:16px;background:#f3f3f3;">
+      <div style="font-size:10px;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-weight:700;">Scope &amp; Payment Terms</div>
+      <div style="font-size:12px;color:#555;line-height:1.6;">Final project scope, schedule, payment milestones, and due dates will be stated in the approved proposal and service agreement.</div>
+    </div>
   </div>
 
   <!-- TERMS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Terms &amp; Notes</div>
-    ${[
-      "Prices are exact based on your selections. Final confirmation happens after a free consultation.",
-      "Domain registration and web hosting fees are not included and are paid directly by the client.",
-      "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-      "Source code and all project files are fully turned over upon complete payment.",
-      "Changes to scope or features after project kick-off may require additional costing.",
-      "This quote is valid for 30 days from the date of generation.",
-    ]
-      .map(
-        (note, i) => `
-      <div style="display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:#555;line-height:1.6;">
-        <span style="font-weight:700;color:#c9c9c9;flex-shrink:0;">${i + 1}.</span>
-        <span>${note}</span>
-      </div>`,
-      )
-      .join("")}
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Terms &amp; Notes</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+      ${[
+        "This is an indicative estimate based on the selections provided, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+        "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+        "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+        "Source code and project-file handover follow the terms stated in the approved project proposal and service agreement.",
+        "Changes to scope or features after project kick-off may require additional costing.",
+        "Any quotation validity period is stated in the formal proposal.",
+      ]
+        .map(
+          (note, i) => `
+      <tr>
+        <td width="28" valign="top" style="padding:0 8px 8px 0;font-size:12px;font-weight:700;color:#4b5563;line-height:1.6;">${i + 1}.</td>
+        <td valign="top" style="padding:0 0 8px;font-size:12px;color:#555555;line-height:1.6;">${note}</td>
+      </tr>`,
+        )
+        .join("")}
+    </table>
   </div>
 
   <!-- FOOTER -->
@@ -2640,30 +2620,6 @@ export default function Packages() {
 
 </div>`;
 
-    try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: "mdstechservices.info@gmail.com",
-          from_name: trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
-          reply_to: trimmedEmail,
-          name: trimmedName,
-          email: trimmedEmail,
-          company: trimmedCompany || "Not provided",
-          title: `Quote Request: ${stripEmoji(project?.label).replace(/\//g, "-")}`,
-          message: msg,
-          notes: trimmedMessage ? `Note from client: ${trimmedMessage}` : "",
-          time,
-        },
-        EMAILJS_PUBLIC_KEY,
-      );
-    } catch {
-      setStatus("error");
-      setLoading(false);
-      return;
-    }
-
     const featureList = features
       .filter((f) => selectedFeatures.includes(f.id))
       .map((f) => f.label)
@@ -2672,13 +2628,18 @@ export default function Packages() {
       .map((a) => a.label)
       .join(", ");
 
+    // Save the lead before sending the email notification. This ensures that
+    // an EmailJS outage does not discard a quotation request.
+    let firestoreSaved = false;
+    let emailSent = false;
+
     try {
       await addDoc(collection(db, "package_inquiries"), {
         name: trimmedName,
         email: trimmedEmail,
         company: trimmedCompany,
         message: trimmedMessage,
-        projectType: project?.label,
+        projectType: project?.label || "Unspecified project",
         features: featureList,
         scale: scale.label,
         timeline: `${timeline.label} (${timeline.weeks})`,
@@ -2687,11 +2648,61 @@ export default function Packages() {
         pdfExported,
         createdAt: serverTimestamp(),
       });
-    } catch (e) {
-      console.warn("Firestore:", e);
+      firestoreSaved = true;
+    } catch (firestoreError) {
+      console.error("Firestore package inquiry save failed:", firestoreError);
     }
 
-    setStatus("success");
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_IDS.packageInquiry,
+        {
+          to_email: "mdstechservices.info@gmail.com",
+          from_name: trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
+          reply_to: trimmedEmail,
+          name: trimmedName,
+          email: trimmedEmail,
+          company: trimmedCompany || "Not provided",
+          title: `Quote Request: ${stripEmoji(project?.label || "Project").replace(/\//g, "-")}`,
+          project_type: stripEmoji(project?.label || "Unspecified project"),
+          features: featureList || "No additional features selected",
+          scale: scale.label,
+          timeline: `${timeline.label} (${timeline.weeks})`,
+          addons: addonList || "None",
+          grand_total: php(grandTotal),
+          pdf_exported: pdfExported ? "Yes" : "No",
+          // Keep the customer message as plain text. The complete, preformatted
+          // quote is passed separately so the EmailJS HTML template can render it
+          // without mixing a long HTML document into the message field.
+          message: trimmedMessage || "No additional notes provided.",
+          quotation_html: msg,
+          notes: trimmedMessage ? `Note from client: ${trimmedMessage}` : "No additional notes provided.",
+          time,
+        },
+        EMAILJS_PUBLIC_KEY,
+      );
+      emailSent = true;
+    } catch (emailError) {
+      console.error("EmailJS package inquiry notification failed:", {
+        status: emailError?.status,
+        text: emailError?.text,
+        error: emailError,
+      });
+    }
+
+    if (firestoreSaved && emailSent) {
+      setStatus("success");
+    } else if (firestoreSaved) {
+      setStatus("saved_email_warning");
+    } else if (emailSent) {
+      setStatus("email_only");
+    } else {
+      setStatus("error");
+      setLoading(false);
+      return;
+    }
+
     setForm({ name: "", email: "", company: "", message: "" });
     setLoading(false);
   };
@@ -2907,7 +2918,7 @@ export default function Packages() {
 
           .msg-success{padding:12px 16px;background:rgba(195,195,195,.1);border:1px solid rgba(195,195,195,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#d2d2d2;margin-top:12px;text-align:center;animation:successIn .35s ease}
           .msg-error{padding:12px 16px;background:rgba(190,190,190,.1);border:1px solid rgba(190,190,190,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#c8c8c8;margin-top:12px;text-align:center}
-          .msg-missing{padding:12px 16px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#bcbcbc;margin-top:12px;text-align:center}
+          .msg-missing{padding:12px 16px;background:rgba(180,180,180,.08);border:1px solid rgba(180,180,180,.24);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#c8c8c8;margin-top:12px;text-align:center}
 
           .notes-wrap{max-width:960px;margin:0 auto 80px;padding:0 40px}
           .notes-inner{padding:22px 28px;background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden}
@@ -2950,15 +2961,41 @@ export default function Packages() {
           <title>Build Your Quote | MDS Software Development Services</title>
           <meta
             name="description"
-            content="Select exactly what you need and get a real-time exact price — no ranges, no guessing. MDS custom software quote builder."
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta property="og:type" content="website" />
+          <meta
+            property="og:url"
+            content="https://mdstechservices-ph.online/packages"
           />
           <meta
             property="og:title"
             content="Build Your Quote | MDS Software Development Services"
           />
           <meta
-            property="og:url"
-            content="https://mdstechservices-ph.online/packages"
+            property="og:description"
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta
+            property="og:image"
+            content="https://mdstechservices-ph.online/logo.png"
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta
+            name="twitter:title"
+            content="Build Your Quote | MDS Software Development Services"
+          />
+          <meta
+            name="twitter:description"
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta
+            name="twitter:image"
+            content="https://mdstechservices-ph.online/logo.png"
+          />
+          <link
+            rel="canonical"
+            href="https://mdstechservices-ph.online/packages"
           />
         </Helmet>
 
@@ -2966,15 +3003,14 @@ export default function Packages() {
         <section className="pkg-hero">
           <div className="pkg-glow" />
           <div className="pkg-eyebrow">
-            <span className="pkg-dot" /> Exact Pricing · You Choose What You
-            Need
+            <span className="pkg-dot" /> Project Estimate · Configure Your Scope
           </div>
           <h1 className="pkg-title">
-            Build Your <span>Exact Quote</span>
+            Build Your <span>Project Estimate</span>
           </h1>
           <p className="pkg-sub">
             Pick your project type, select the features you need, choose your
-            scale — and get your exact total price instantly.
+            scale — and see an estimated project total based on your selections.
           </p>
         </section>
 
@@ -3041,8 +3077,24 @@ export default function Packages() {
                   <div
                     key={p.id}
                     className={`project-card ${projectId === p.id ? "selected" : ""} ${p.disabled ? "disabled" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={projectId === p.id}
+                    aria-disabled={p.disabled}
+                    aria-label={`${p.disabled ? "Custom consultation required for" : "Select"} ${p.label}`}
                     onClick={() => {
                       if (!p.disabled) {
+                        setProjectId(p.id);
+                        setExpandedCard(null);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === " " && p.disabled) {
+                        event.preventDefault();
+                        return;
+                      }
+                      if (!p.disabled && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
                         setProjectId(p.id);
                         setExpandedCard(null);
                       }
@@ -3054,7 +3106,7 @@ export default function Packages() {
                     <div className="project-label">{p.label}</div>
                     <div className="project-desc">{p.desc}</div>
                     {p.disabled ? (
-                      <div className="disabled-badge">🔒 Coming Soon</div>
+                      <div className="disabled-badge">Custom Consultation</div>
                     ) : (
                       <>
                         <div className="project-base">Base: {php(p.base)}</div>
@@ -3064,11 +3116,21 @@ export default function Packages() {
                         >
                           <div
                             className="card-includes-toggle"
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={expandedCard === p.id}
                             onClick={(e) => {
                               e.stopPropagation();
                               setExpandedCard(
                                 expandedCard === p.id ? null : p.id,
                               );
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                setExpandedCard(expandedCard === p.id ? null : p.id);
+                              }
                             }}
                           >
                             {expandedCard === p.id ? "▴" : "▾"} What's Included
@@ -3141,7 +3203,7 @@ export default function Packages() {
                 Items marked{" "}
                 <strong style={{ color: "#eeeeee" }}>Base Included</strong> are
                 already covered in the base price and cannot be removed. Check
-                any additional features you want — prices shown are exact.
+                any additional features you want — prices shown are estimates for planning.
               </div>
               {Object.entries(groupFeatures(features)).map(([grp, fList]) => (
                 <div key={grp}>
@@ -3199,8 +3261,7 @@ export default function Packages() {
             <div className="step-card-inner">
               <div className="step-heading">Scale, Timeline & Add-ons</div>
               <div className="step-hint">
-                These affect your final price. All values are exact — no
-                multipliers, just fixed add-ons.
+                These options affect the estimate. Timeline ranges are planning targets, not delivery guarantees; actual schedules and pricing are confirmed after MDS reviews the project scope and availability.
               </div>
 
               <span className="section-tag">User Scale</span>
@@ -3406,7 +3467,7 @@ export default function Packages() {
                   ← Back
                 </button>
                 <button className="btn-next" onClick={() => setStep(3)}>
-                  View My Exact Quote →
+                  Review My Estimate →
                 </button>
               </div>
             </div>
@@ -3417,7 +3478,7 @@ export default function Packages() {
         {step === 3 && (
           <div className="step-card" key="s3">
             <div className="step-card-inner">
-              {status === "success" ? (
+              {["success", "saved_email_warning", "email_only"].includes(status) ? (
                 <div
                   style={{
                     textAlign: "center",
@@ -3435,7 +3496,7 @@ export default function Packages() {
                       marginBottom: 10,
                     }}
                   >
-                    Quote Submitted!
+                    {status === "success" ? "Quote Submitted!" : "Quote Received"}
                   </div>
                   <div
                     style={{
@@ -3444,10 +3505,18 @@ export default function Packages() {
                       color: "var(--muted)",
                       lineHeight: 1.7,
                     }}
+                    role="status"
+                    aria-live="polite"
                   >
-                    We've received your exact requirements and pricing.
-                    <br />
-                    We'll reach out within 24 hours to confirm and proceed.
+                    {status === "success" && (
+                      <>We've received and recorded your project requirements and estimated budget. We'll review your request and contact you to discuss the next steps.</>
+                    )}
+                    {status === "saved_email_warning" && (
+                      <>Your quotation request has been recorded. Our email notification could not be sent automatically, but your request is safe and you do not need to submit it again.</>
+                    )}
+                    {status === "email_only" && (
+                      <>Your quotation request was emailed to MDS, but the website could not save its database copy. MDS has received your request; please do not submit it again.</>
+                    )}
                   </div>
                   <button
                     className="btn-next"
@@ -3472,10 +3541,9 @@ export default function Packages() {
                 </div>
               ) : (
                 <>
-                  <div className="step-heading">Your Exact Quote</div>
+                  <div className="step-heading">Your Project Estimate</div>
                   <div className="step-hint">
-                    This is your exact price based on everything you selected —
-                    no surprises.
+                    This estimate is based on your current selections. Final scope, schedule, and pricing will be confirmed after a requirements review.
                   </div>
 
                   <div className="pdf-export-banner">
@@ -3497,8 +3565,9 @@ export default function Packages() {
                         <button
                           className="btn-export-pdf-success"
                           onClick={handleExportPDF}
+                          disabled={pdfGenerating}
                         >
-                          ↓ Download Again
+                          {pdfGenerating ? "Generating..." : "↓ Download Again"}
                         </button>
                       ) : (
                         <button
@@ -3610,20 +3679,29 @@ export default function Packages() {
                       ),
                     )}
                     <div className="quote-total-box">
-                      <div className="qt-label">Your Exact Total</div>
+                      <div className="qt-label">Estimated Project Total</div>
                       <div className="qt-value">{php(grandTotal)}</div>
                       <div className="qt-note">
-                        50% downpayment ({php(grandTotal / 2)}) to start ·
-                        Balance upon completion
+                        Final scope, schedule, and payment milestones are confirmed in the approved proposal and service agreement.
                       </div>
                     </div>
                   </div>
 
+                  <form className="quote-contact-form" onSubmit={handleSubmit} noValidate>
                   <span className="section-tag">Your Contact Details</span>
                   <div className="form-row">
                     <div className="form-group">
-                      <label className="form-label">Full Name *</label>
+                      <label className="form-label" htmlFor="quote-full-name">Full Name *</label>
                       <input
+                        id="quote-full-name"
+                        name="name"
+                        autoComplete="name"
+                        aria-required="true"
+                        aria-invalid={status === "missing" && form.name.trim().length < 2}
+                        aria-describedby={status === "missing" && form.name.trim().length < 2 ? "quote-name-error" : undefined}
+                        required
+                        minLength={2}
+                        maxLength={100}
                         className={`form-input${status === "missing" && !form.name.trim() ? " error" : ""}`}
                         type="text"
                         placeholder="Juan dela Cruz"
@@ -3634,8 +3712,16 @@ export default function Packages() {
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Email Address *</label>
+                      <label className="form-label" htmlFor="quote-email">Email Address *</label>
                       <input
+                        id="quote-email"
+                        name="email"
+                        autoComplete="email"
+                        aria-required="true"
+                        aria-invalid={status === "invalidemail"}
+                        aria-describedby={status === "invalidemail" ? "quote-email-error" : undefined}
+                        required
+                        maxLength={254}
                         className={`form-input${status === "invalidemail" ? " error" : ""}`}
                         type="email"
                         placeholder="juan@email.com"
@@ -3647,10 +3733,14 @@ export default function Packages() {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Company / Organization</label>
+                    <label className="form-label" htmlFor="quote-company">Company / Organization</label>
                     <input
+                      id="quote-company"
+                      name="company"
+                      autoComplete="organization"
                       className="form-input"
                       type="text"
+                      maxLength={150}
                       placeholder="Optional"
                       value={form.company}
                       onChange={(e) =>
@@ -3659,8 +3749,11 @@ export default function Packages() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Additional Notes</label>
+                    <label className="form-label" htmlFor="quote-notes">Additional Notes</label>
                     <textarea
+                      id="quote-notes"
+                      name="message"
+                      maxLength={3000}
                       className="form-textarea"
                       placeholder="Anything else we should know?"
                       value={form.message}
@@ -3671,34 +3764,42 @@ export default function Packages() {
                   </div>
                   <button
                     className="btn-submit"
-                    onClick={handleSubmit}
-                    disabled={
-                      loading ||
-                      !form.name.trim() ||
-                      !form.email.trim() ||
-                      !isValidEmail(form.email.trim())
-                    }
+                    type="submit"
+                    disabled={loading}
+                    aria-busy={loading}
                   >
                     {loading ? "Sending..." : "Submit My Quote →"}
                   </button>
                   {status === "error" && (
-                    <div className="msg-error">
-                      Something went wrong. Please try again.
+                    <div className="msg-error" role="alert">
+                      Something went wrong while sending your request. Please try again or email MDS directly.
                     </div>
                   )}
                   {status === "missing" && (
-                    <div className="msg-missing">
-                      Please fill in your full name.
+                    <div className="msg-missing" id="quote-name-error" role="alert">
+                                            Please enter your full name using at least 2 characters.
                     </div>
                   )}
                   {status === "invalidemail" && (
-                    <div className="msg-missing">
+                    <div className="msg-missing" id="quote-email-error" role="alert">
                       Please enter a valid email address (e.g. juan@email.com).
+                    </div>
+                  )}
+                  {status === "tooLong" && (
+                    <div className="msg-missing" role="alert">
+                      Please shorten your details: name (100 characters), email (254), company (150), and additional notes (3,000 maximum).
+                    </div>
+                  )}
+
+                  {pdfError && (
+                    <div className="msg-error" role="alert">
+                      The PDF could not be generated. Please try again or contact MDS if the issue continues.
                     </div>
                   )}
 
                   <div className="btn-row" style={{ marginTop: 14 }}>
                     <button
+                      type="button"
                       className="btn-back"
                       onClick={() => {
                         setStatus("");
@@ -3708,6 +3809,7 @@ export default function Packages() {
                       ← Adjust Selections
                     </button>
                   </div>
+                  </form>
                 </>
               )}
             </div>
@@ -3719,10 +3821,10 @@ export default function Packages() {
           <div className="notes-inner">
             <div className="notes-title">{"// important notes"}</div>
             {[
-              "All prices shown are exact based on your selections. Final confirmation happens after a free consultation.",
-              "Domain registration and web hosting fees are not included and are paid directly by the client.",
-              "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-              "Source code and all project files are fully turned over upon complete payment.",
+              "This is an indicative estimate based on your selections, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+              "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+              "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+              "Source code and project files are turned over in accordance with the payment and handover terms in the signed agreement.",
               "Changes to scope or features after project kick-off may require additional costing.",
             ].map((n, i) => (
               <div key={i} className="note-item">

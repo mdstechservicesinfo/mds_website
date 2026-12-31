@@ -656,7 +656,7 @@ function Home() {
           </title>
           <meta
             name="description"
-            content="MDS Software Development Services designs and builds high-quality web, mobile, and custom software solutions for businesses across the Philippines and beyond."
+            content="MDS Software Development Services builds websites, web applications, mobile applications, and desktop or locally deployed systems for businesses in the Philippines."
           />
           <meta property="og:type" content="website" />
           <meta
@@ -669,7 +669,7 @@ function Home() {
           />
           <meta
             property="og:description"
-            content="MDS Software Development Services designs and builds high-quality web, mobile, and custom software solutions for businesses across the Philippines and beyond."
+            content="MDS Software Development Services builds websites, web applications, mobile applications, and desktop or locally deployed systems for businesses in the Philippines."
           />
           <meta
             property="og:image"
@@ -682,7 +682,7 @@ function Home() {
           />
           <meta
             name="twitter:description"
-            content="MDS Software Development Services designs and builds high-quality web, mobile, and custom software solutions for businesses across the Philippines and beyond."
+            content="MDS Software Development Services builds websites, web applications, mobile applications, and desktop or locally deployed systems for businesses in the Philippines."
           />
           <meta
             name="twitter:image"
@@ -708,9 +708,9 @@ function Home() {
               <span className="line2">Scale Faster.</span>
             </h1>
             <p className="hero-desc">
-              MDS Software Development Services designs and builds high-quality
-              web, mobile, and custom software solutions for businesses across
-              the Philippines and beyond.
+              MDS Software Development Services builds websites, web applications,
+              mobile applications, and desktop or locally deployed systems for
+              businesses in the Philippines.
             </p>
             <div className="hero-actions">
               <Link to="/services" className="btn-main">
@@ -728,14 +728,16 @@ function Home() {
           <div className="trusted-inner">
             <span className="trusted-label">Built with</span>
             {[
-              "React.js",
-              "Node.js",
-              "Firebase",
-              "MongoDB",
+              "C#",
               ".NET",
-              "MySQL",
-              "Flutter",
-              "REST API",
+              "ReactJS",
+              "JavaScript",
+              "HTML",
+              "CSS",
+              "Firebase",
+              "SQL Server Management Studio",
+              "Bootstrap",
+              "GitHub",
             ].map((t) => (
               <span key={t} className="tech-pill">
                 {t}
@@ -748,15 +750,10 @@ function Home() {
         <div style={{ padding: "0 24px" }} ref={statsRef}>
           <div className="stats">
             {[
-              { num: "9+", label: "Services Offered", count: "9", suffix: "+" },
-              { num: "10+", label: "Technologies", count: "10", suffix: "+" },
-              {
-                num: "100%",
-                label: "Client Focused",
-                count: "100",
-                suffix: "%",
-              },
-              { num: "24/7", label: "Support", count: null },
+              { num: "04", label: "Core Solution Areas", count: null },
+              { num: "10", label: "Tools & Technologies", count: null },
+              { num: "Custom", label: "Project Scope", count: null },
+              { num: "Direct", label: "Client Communication", count: null },
             ].map((s, i) => (
               <div
                 className="stat-box reveal"
@@ -792,38 +789,26 @@ function Home() {
                 {
                   icon: "🌐",
                   num: "01",
-                  title: "Web App Development",
-                  desc: "Modern, responsive web applications built with cutting-edge frameworks and best practices.",
+                  title: "Website Development",
+                  desc: "Responsive business websites and digital experiences built around your brand and goals.",
+                },
+                {
+                  icon: "🧩",
+                  num: "02",
+                  title: "Web Application Development",
+                  desc: "Custom browser-based applications, portals, and management platforms for business needs.",
                 },
                 {
                   icon: "📱",
-                  num: "02",
-                  title: "Mobile Development",
-                  desc: "Android and cross-platform mobile apps tailored precisely to your business needs.",
-                },
-                {
-                  icon: "⚙️",
                   num: "03",
-                  title: "Custom Software",
-                  desc: "Fully customized software solutions designed around your specific operational workflow.",
+                  title: "Mobile Application Development",
+                  desc: "Mobile app projects are reviewed individually and scoped through a direct consultation.",
                 },
                 {
-                  icon: "🎨",
+                  icon: "🖥️",
                   num: "04",
-                  title: "UI/UX Design",
-                  desc: "Beautiful, intuitive interfaces that users love — designed with purpose and precision.",
-                },
-                {
-                  icon: "🗄️",
-                  num: "05",
-                  title: "Database Management",
-                  desc: "Structured, secure, and optimized database design, management, and administration.",
-                },
-                {
-                  icon: "🤖",
-                  num: "06",
-                  title: "Automation Solutions",
-                  desc: "Digital workflow automation that boosts efficiency and eliminates manual bottlenecks.",
+                  title: "Desktop & Local Systems",
+                  desc: "Purpose-built desktop and locally deployed systems for records, operations, and daily workflows.",
                 },
               ].map((s, i) => (
                 <div
@@ -851,17 +836,17 @@ function Home() {
                 <span style={{ color: "#d3d3d3" }}>We Partner.</span>
               </h2>
               <p>
-                Every project gets our full dedication — from first meeting to
-                post-launch support. We treat your business goals as our own.
+                Every project receives focused attention from the first discussion through delivery.
+                Any post-launch support is defined and agreed as part of the project scope.
               </p>
               <ul className="check-list">
                 {[
                   "Professional & dedicated development team",
                   "Client-centered approach on every project",
-                  "Secure, scalable, and future-proof systems",
-                  "Affordable and flexible service packages",
+                  "Security- and scalability-minded development",
+                  "Project scopes shaped around client requirements",
                   "Transparent communication at every stage",
-                  "Long-term technical support & maintenance",
+                  "Support and maintenance options based on the agreed project scope",
                 ].map((item, i) => (
                   <li key={i}>
                     <span className="check-icon">✓</span>
@@ -878,16 +863,16 @@ function Home() {
                   span: true,
                 },
                 {
-                  title: "Full-Stack Team",
-                  desc: "React, Node, Firebase, MongoDB, .NET and more.",
+                  title: "Technology Stack",
+                  desc: "C#, .NET, ReactJS, JavaScript, Firebase, SQL Server, HTML, CSS, Bootstrap, and GitHub.",
                 },
                 {
-                  title: "Deployed Projects",
-                  desc: "Real clients, real results, real satisfaction.",
+                  title: "Selected Projects",
+                  desc: "A portfolio of website, e-commerce, and custom software work.",
                 },
                 {
                   title: "Always Learning",
-                  desc: "We adopt the latest technologies constantly.",
+                  desc: "We keep improving our skills and choose technologies that fit the project.",
                 },
               ].map((c, i) => (
                 <div className={`why-card ${c.span ? "span2" : ""}`} key={i}>

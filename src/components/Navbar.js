@@ -16,6 +16,15 @@ function Navbar() {
     setIsOpen(false);
   }, [location]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   const links = ["Home", "About", "Services", "Projects", "Packages"];
 
   const getPath = (link) => (link === "Home" ? "/" : `/${link.toLowerCase()}`);
@@ -24,9 +33,7 @@ function Navbar() {
   const handleNavClick = (e, link) => {
     if (isActive(link)) {
       e.preventDefault();
-      window.history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
-      window.location.reload();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -290,11 +297,11 @@ function Navbar() {
           font-family: 'Manrope', sans-serif;
           font-size: 15px;
           font-weight: 700;
-          color: #fff !important;
+          color: #0a0a0a !important;
           text-decoration: none;
           text-align: center;
           display: block;
-          border: none !important;
+          border: 1px solid rgba(255,255,255,0.18) !important;
         }
 
         /* ── RESPONSIVE ── */
@@ -306,7 +313,14 @@ function Navbar() {
           .nav-wrap { padding: 0 20px; }
           .brand-mds { font-size: ${scrolled ? "22px" : "26px"} !important; }
           .brand-text-top { font-size: 11px !important; }
-          .brand-text-bottom { display: none; }
+          .brand-text-bottom {
+            display: block;
+            font-size: 7px;
+            line-height: 1.2;
+            letter-spacing: 0.06em;
+            max-height: 14px;
+            opacity: 1;
+          }
         }
         @media (max-width: 480px) {
           .nav-wrap { padding: 0 16px; }
@@ -317,7 +331,7 @@ function Navbar() {
 
       <ScrollProgress />
 
-      <nav className="nav-wrap">
+      <nav className="nav-wrap" aria-label="Primary navigation">
         <div className="nav-progress" />
         <div className="nav-inner">
           <Link to="/" className="nav-brand">
@@ -328,7 +342,7 @@ function Navbar() {
                 Software Development Services
               </span>
               <span className="brand-text-bottom">
-                Build · Innovate · Beyond
+                BUILD • INNOVATE • BEYOND
               </span>
             </div>
           </Link>
@@ -339,6 +353,7 @@ function Navbar() {
                 <Link
                   to={getPath(link)}
                   className={isActive(link) ? "active" : ""}
+                  aria-current={isActive(link) ? "page" : undefined}
                   onClick={(e) => handleNavClick(e, link)}
                 >
                   {link}
@@ -352,9 +367,12 @@ function Navbar() {
           </Link>
 
           <button
+            type="button"
             className={`hamburger ${isOpen ? "open" : ""}`}
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             <span />
             <span />
@@ -362,12 +380,17 @@ function Navbar() {
           </button>
         </div>
 
-        <div className={`mobile-nav ${isOpen ? "open" : ""}`}>
+        <div
+          id="mobile-navigation"
+          className={`mobile-nav ${isOpen ? "open" : ""}`}
+          aria-hidden={!isOpen}
+        >
           {links.map((link) => (
             <Link
               key={link}
               to={getPath(link)}
               className={isActive(link) ? "active" : ""}
+              aria-current={isActive(link) ? "page" : undefined}
               onClick={(e) => {
                 handleNavClick(e, link);
                 setIsOpen(false);

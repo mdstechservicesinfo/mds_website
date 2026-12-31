@@ -130,6 +130,7 @@ function NotFound() {
           <title>
             404 — Page Not Found | MDS Software Development Services
           </title>
+          <meta name="robots" content="noindex, nofollow" />
         </Helmet>
 
         <style>{`

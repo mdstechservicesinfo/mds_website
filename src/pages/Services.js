@@ -379,7 +379,17 @@ function Services() {
 
         <Helmet>
           <title>Services | MDS Software Development Services</title>
-          <meta name="description" content="Explore MDS services including web development, mobile apps, custom software, UI/UX design, database management, and automation solutions." />
+          <meta name="description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="https://mdstechservices-ph.online/services" />
+          <meta property="og:title" content="Services | MDS Software Development Services" />
+          <meta property="og:description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta property="og:image" content="https://mdstechservices-ph.online/logo.png" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="Services | MDS Software Development Services" />
+          <meta name="twitter:description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
+          <link rel="canonical" href="https://mdstechservices-ph.online/services" />
         </Helmet>
 
         {/* PAGE HERO */}
@@ -394,28 +404,23 @@ function Services() {
             <span>How We Do It</span>
           </h1>
           <p className="page-desc">
-            From web applications to mobile apps and custom software, we deliver end-to-end digital solutions tailored to your business needs.
+            We build websites, web applications, mobile applications, and desktop or locally deployed systems around your business requirements.
           </p>
         </section>
 
         {/* SERVICES LIST */}
         <div className="main-services">
           <div className="main-services-inner">
-            <span className="section-tag reveal">// service offerings</span>
+            <span className="section-tag reveal">{'// service offerings'}</span>
             <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
               Everything You Need to <span style={{ color: '#d3d3d3' }}>Go Digital</span>
             </h2>
             <div className="services-list">
               {[
-                { num: '01', icon: '🌐', title: 'Web Application Development', desc: 'Modern, responsive web apps built with React, Angular, and more.', tags: ['React.js', 'Angular', 'Node.js'] },
-                { num: '02', icon: '📱', title: 'Mobile App Development', desc: 'Android and cross-platform mobile applications.', tags: ['Android', 'Flutter', 'Cross-Platform'] },
-                { num: '03', icon: '⚙️', title: 'Custom Software Development', desc: 'Fully tailored software solutions for your specific workflow.', tags: ['Custom', '.NET', 'PHP'] },
-                { num: '04', icon: '🏢', title: 'Business Management Systems', desc: 'Complete business systems to streamline your operations.', tags: ['ERP', 'CRM', 'Systems'] },
-                { num: '05', icon: '📦', title: 'Inventory & Tracking Systems', desc: 'Smart tracking and inventory management solutions.', tags: ['Tracking', 'Database', 'Reports'] },
-                { num: '06', icon: '🎨', title: 'UI/UX Design', desc: 'Beautiful, intuitive interfaces designed for real users.', tags: ['Figma', 'Prototyping', 'Design'] },
-                { num: '07', icon: '🛠️', title: 'System Maintenance & Support', desc: 'Ongoing technical support and system improvements.', tags: ['Support', 'Maintenance', '24/7'] },
-                { num: '08', icon: '🗄️', title: 'Database Design & Management', desc: 'Structured, secure, and optimized database solutions.', tags: ['MySQL', 'MongoDB', 'SQL Server'] },
-                { num: '09', icon: '🤖', title: 'Automation & Digital Workflow', desc: 'Smart automation to boost efficiency and reduce manual work.', tags: ['Automation', 'REST API', 'Integration'] },
+                { num: '01', icon: '🌐', title: 'Website Development', desc: 'Responsive business websites and digital experiences shaped around your brand and goals.', tags: ['HTML', 'CSS', 'JavaScript', 'Bootstrap'] },
+                { num: '02', icon: '🧩', title: 'Web Application Development', desc: 'Custom browser-based applications, portals, and management platforms for business needs.', tags: ['ReactJS', 'C#', '.NET', 'Firebase'] },
+                { num: '03', icon: '📱', title: 'Mobile Application Development', desc: 'Mobile app projects are reviewed individually and scoped through a direct consultation; they are not available through the instant quote builder.', tags: ['Mobile', 'Custom Scope', 'Consultation'] },
+                { num: '04', icon: '🖥️', title: 'Desktop & Local System Development', desc: 'Purpose-built desktop and locally deployed systems for records, operations, and everyday business processes.', tags: ['C#', '.NET', 'SQL Server', 'Local Deployment'] },
               ].map((s, i) => (
                 <div className="service-row reveal-left" key={i} style={{ transitionDelay: `${i * 0.07}s` }}>
                   <div className="service-row-num">{s.num}</div>
@@ -435,12 +440,12 @@ function Services() {
 
         {/* TECH STACK */}
         <div className="tech-section">
-          <span className="section-tag reveal">// technologies</span>
+          <span className="section-tag reveal">{'// technologies'}</span>
           <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
             Tools & Technologies <span style={{ color: '#d3d3d3' }}>We Use</span>
           </h2>
           <div className="tech-grid">
-            {['HTML/CSS', 'JavaScript', 'React.js', 'Angular', 'Express.js', 'Node.js', 'PHP', '.NET', 'MongoDB', 'MySQL', 'SQL Server', 'Firebase', 'Bootstrap', 'REST API', 'Unity'].map((t, i) => (
+            {['C#', '.NET', 'ReactJS', 'JavaScript', 'HTML', 'CSS', 'Firebase', 'SQL Server Management Studio', 'Bootstrap', 'GitHub'].map((t, i) => (
               <div className="tech-card reveal" key={t} style={{ transitionDelay: `${(i % 5) * 0.08}s` }}>
                 <span>{t}</span>
               </div>
@@ -451,7 +456,7 @@ function Services() {
         {/* PROCESS */}
         <div className="process-section">
           <div className="process-inner">
-            <span className="section-tag reveal">// our process</span>
+            <span className="section-tag reveal">{'// our process'}</span>
             <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
               How We <span style={{ color: '#d3d3d3' }}>Deliver</span>
             </h2>
@@ -461,8 +466,8 @@ function Services() {
                 { step: 'Step 02', title: 'System Design', desc: 'We design the architecture, database structure, and user interface before development begins.' },
                 { step: 'Step 03', title: 'Development', desc: 'We implement the system using industry-standard programming practices and modern frameworks.' },
                 { step: 'Step 04', title: 'Testing & QA', desc: 'We perform thorough testing to ensure stability, security, and performance across all devices.' },
-                { step: 'Step 05', title: 'Deployment', desc: 'We install and configure the system for live usage with zero disruption to your operations.' },
-                { step: 'Step 06', title: 'Maintenance & Support', desc: 'We provide continuous support, updates, and system improvements long after launch.' },
+                { step: 'Step 05', title: 'Deployment', desc: 'We prepare and carry out deployment based on the agreed hosting or local environment and rollout requirements.' },
+                { step: 'Step 06', title: 'Maintenance & Support', desc: 'Post-launch support and maintenance can be included or scoped separately in the project agreement.' },
               ].map((p, i) => (
                 <div className={`process-card reveal reveal-d${(i % 3) + 1}`} key={i}>
                   <div className="process-step">{p.step}</div>
