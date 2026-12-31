@@ -7,9 +7,9 @@ import Navbar from "../components/Navbar";
 import { Helmet } from "react-helmet-async";
 import { db } from "../firebase/config";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import emailjs from "@emailjs/browser";
 import PageTransition from "../components/PageTransition";
-import { EMAILJS_SERVICE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_TEMPLATE_IDS } from "../config/emailjs";
+import { EMAILJS_TEMPLATE_IDS } from "../config/emailjs";
+import { isEmailTemplateConfigured, sendMdsEmail } from "../utils/emailjsClient";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -2654,33 +2654,29 @@ export default function Packages() {
     }
 
     try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_IDS.packageInquiry,
+      await sendMdsEmail(
+        EMAILJS_TEMPLATE_IDS.internalNotification,
         {
-          to_email: "mdstechservices.info@gmail.com",
+          // Shared internal-notification template for Contact and Packages leads.
           from_name: trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
           reply_to: trimmedEmail,
           name: trimmedName,
           email: trimmedEmail,
           company: trimmedCompany || "Not provided",
+          inquiry_type: "Quotation request",
           title: `Quote Request: ${stripEmoji(project?.label || "Project").replace(/\//g, "-")}`,
-          project_type: stripEmoji(project?.label || "Unspecified project"),
-          features: featureList || "No additional features selected",
-          scale: scale.label,
-          timeline: `${timeline.label} (${timeline.weeks})`,
-          addons: addonList || "None",
-          grand_total: php(grandTotal),
-          pdf_exported: pdfExported ? "Yes" : "No",
-          // Keep the customer message as plain text. The complete, preformatted
-          // quote is passed separately so the EmailJS HTML template can render it
-          // without mixing a long HTML document into the message field.
-          message: trimmedMessage || "No additional notes provided.",
-          quotation_html: msg,
-          notes: trimmedMessage ? `Note from client: ${trimmedMessage}` : "No additional notes provided.",
+          details: [
+            `Project type: ${stripEmoji(project?.label || "Unspecified project")}`,
+            `Features: ${featureList || "No additional features selected"}`,
+            `Scale: ${scale.label}`,
+            `Timeline: ${timeline.label} (${timeline.weeks})`,
+            `Add-ons: ${addonList || "None"}`,
+            `Estimated package total: ${php(grandTotal)}`,
+            `PDF exported by customer: ${pdfExported ? "Yes" : "No"}`,
+            `Customer message: ${trimmedMessage || "No additional notes provided."}`,
+          ].join("\n"),
           time,
         },
-        EMAILJS_PUBLIC_KEY,
       );
       emailSent = true;
     } catch (emailError) {
@@ -2689,6 +2685,41 @@ export default function Packages() {
         text: emailError?.text,
         error: emailError,
       });
+    }
+
+    // Automatically acknowledge the customer after the quotation request is
+    // persisted. This is separate from the existing internal MDS notification.
+    if (firestoreSaved && isEmailTemplateConfigured(EMAILJS_TEMPLATE_IDS.customerCommunication)) {
+      try {
+        await sendMdsEmail(EMAILJS_TEMPLATE_IDS.customerCommunication, {
+          to_email: trimmedEmail,
+          reply_to: "mdstechservices.info@gmail.com",
+          email_subject: "We received your quotation request — MDS Software Development Services",
+          customer_name: trimmedName,
+          is_acknowledgement: true,
+          is_quotation: false,
+          is_follow_up: false,
+          inquiry_type: "Quotation request",
+          inquiry_title: stripEmoji(project?.label || "Project quotation"),
+          request_summary: [
+            `Company: ${trimmedCompany || "Not provided"}`,
+            `Project type: ${stripEmoji(project?.label || "Unspecified project")}`,
+            `Features: ${featureList || "None specified"}`,
+            `Scale: ${scale.label}`,
+            `Timeline: ${timeline.label} (${timeline.weeks})`,
+            `Add-ons: ${addonList || "None"}`,
+            `Estimated package total: ${php(grandTotal)}`,
+            `Message: ${trimmedMessage || "No additional notes provided."}`,
+          ].join("\n"),
+          submitted_at: time,
+        });
+      } catch (acknowledgementError) {
+        console.error("Customer package acknowledgement failed:", {
+          status: acknowledgementError?.status,
+          text: acknowledgementError?.text,
+          error: acknowledgementError,
+        });
+      }
     }
 
     if (firestoreSaved && emailSent) {

@@ -126,8 +126,15 @@ The following checks still require a browser session or access to the live MDS a
 - Hands-on visual and interaction checks on physical desktop and mobile devices.
 - Final approval of advertised services, technology claims, and all package prices by MDS. The website's displayed totals are internally calculated from the same project/feature/scale/timeline data, but their commercial correctness cannot be established from source code alone.
 
-**Phase 2 dependency:** the current public rules intentionally deny all reads, updates, and deletes. Before building the Phase 2 lead dashboard, add administrator-only access using Firebase Authentication and a trusted role/custom claim; do not make either collection publicly readable.
+**Phase 2 security:** the updated rules now preserve public create-only form submissions and grant lead reads/management only to Firebase users with the trusted `admin: true` custom claim. Complete the Firebase setup in [PHASE_2_SETUP.md](./PHASE_2_SETUP.md) before using the dashboard; do not make either lead collection publicly readable.
 
 ## EmailJS template setup
 
 See [EMAILJS_TEMPLATE_SETUP.md](./EMAILJS_TEMPLATE_SETUP.md) for the current service IDs, template IDs, and required HTML body for the Contact and Package Inquiry notifications. The Package Inquiry template must render `{{{quotation_html}}}` as HTML.
+
+
+## Phase 2 — MDS Lead Management System
+
+The private administrator dashboard is implemented at `/secretlogin` and `/secretlogin/dashboard`. It reuses the existing `contacts` and `package_inquiries` records and adds lead statuses, editable customer details, private internal notes, follow-up reminders, quotation history with generated PDF downloads, search/filtering, and CSV exports.
+
+**Firebase configuration is required before the dashboard can be used.** Enable Email/Password Authentication, create an administrator user, grant that user the trusted `admin: true` custom claim through the Firebase Admin SDK, and deploy the updated `firestore.rules`. Detailed setup, security behavior, data model, and verification steps are in [PHASE_2_SETUP.md](./PHASE_2_SETUP.md). Do not make the lead collections publicly readable or store a Firebase service-account key in the website source.

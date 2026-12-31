@@ -1,0 +1,11 @@
+MDS PHASE 2 - ADMIN DASHBOARD FIX
+
+Fixed ESLint no-undef error in src/pages/AdminDashboard.js.
+The LeadDetail component now receives showNotice from AdminDashboard as a prop,
+so the quotation PDF download error handler can display its status message.
+
+No Firebase rules, EmailJS template IDs, Firebase project settings, or customer
+records were changed by this fix.
+
+Install dependencies with: npm install
+Start locally with: npm start

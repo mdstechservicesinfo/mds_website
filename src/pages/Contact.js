@@ -2,10 +2,10 @@ import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import { db } from '../firebase/config';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import emailjs from '@emailjs/browser';
 import { Helmet } from 'react-helmet-async';
 import PageTransition from '../components/PageTransition';
-import { EMAILJS_SERVICE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_TEMPLATE_IDS } from '../config/emailjs';
+import { EMAILJS_TEMPLATE_IDS } from '../config/emailjs';
+import { isEmailTemplateConfigured, sendMdsEmail } from '../utils/emailjsClient';
 
 // ─── Validation rules ───────────────────────────────────────────────────────
 const validators = {
@@ -125,24 +125,20 @@ function Contact() {
     }
 
     try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_IDS.contact,
+      await sendMdsEmail(
+        EMAILJS_TEMPLATE_IDS.internalNotification,
         {
-          // Keep the contact form parameters aligned with the EmailJS
-          // template payload used by the Packages quotation form.
-          to_email: 'mdstechservices.info@gmail.com',
+          // Shared internal-notification template for Contact and Packages leads.
           from_name: submittedForm.name,
           reply_to: submittedForm.email,
           name: submittedForm.name,
           email: submittedForm.email,
           company: 'Not provided',
+          inquiry_type: 'Contact inquiry',
           title: submittedForm.subject,
-          message: submittedForm.message,
-          notes: `Contact form message: ${submittedForm.message}`,
+          details: submittedForm.message,
           time,
-        },
-        EMAILJS_PUBLIC_KEY
+        }
       );
       emailSent = true;
     } catch (emailError) {
@@ -151,6 +147,33 @@ function Contact() {
         text: emailError?.text,
         error: emailError,
       });
+    }
+
+    // Send a customer-facing receipt only after Firestore has safely stored the
+    // inquiry. If the receipt template has not been configured yet, keep the
+    // existing contact form flow working and report the skipped email in logs.
+    if (firestoreSaved && isEmailTemplateConfigured(EMAILJS_TEMPLATE_IDS.customerCommunication)) {
+      try {
+        await sendMdsEmail(EMAILJS_TEMPLATE_IDS.customerCommunication, {
+          to_email: submittedForm.email,
+          reply_to: 'mdstechservices.info@gmail.com',
+          email_subject: 'We received your inquiry — MDS Software Development Services',
+          customer_name: submittedForm.name,
+          is_acknowledgement: true,
+          is_quotation: false,
+          is_follow_up: false,
+          inquiry_type: 'Contact inquiry',
+          inquiry_title: submittedForm.subject,
+          request_summary: submittedForm.message,
+          submitted_at: time,
+        });
+      } catch (acknowledgementError) {
+        console.error('Customer contact acknowledgement failed:', {
+          status: acknowledgementError?.status,
+          text: acknowledgementError?.text,
+          error: acknowledgementError,
+        });
+      }
     }
 
     if (firestoreSaved || emailSent) {
