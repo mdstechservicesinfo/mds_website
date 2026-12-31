@@ -16,6 +16,15 @@ function Navbar() {
     setIsOpen(false);
   }, [location]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   const links = ["Home", "About", "Services", "Projects", "Packages"];
 
   const getPath = (link) => (link === "Home" ? "/" : `/${link.toLowerCase()}`);
@@ -24,16 +33,14 @@ function Navbar() {
   const handleNavClick = (e, link) => {
     if (isActive(link)) {
       e.preventDefault();
-      window.history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
-      window.location.reload();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
         @keyframes navSlideDown {
           from { opacity: 0; transform: translateY(-100%); }
@@ -44,8 +51,8 @@ function Navbar() {
           to { opacity: 1; transform: translateY(0); }
         }
         @keyframes brandGlow {
-          0%, 100% { filter: drop-shadow(0 0 12px rgba(37,99,235,0.5)); }
-          50% { filter: drop-shadow(0 0 22px rgba(6,182,212,0.8)); }
+          0%, 100% { filter: drop-shadow(0 0 12px rgba(210,210,210,0.5)); }
+          50% { filter: drop-shadow(0 0 22px rgba(132,132,132,0.8)); }
         }
         @keyframes mobileNavSlide {
           from { opacity: 0; transform: translateY(-10px); }
@@ -58,11 +65,11 @@ function Navbar() {
           top: 0; left: 0; right: 0;
           z-index: 1000;
           padding: 0 40px;
-          background: ${scrolled ? "rgba(4,6,16,0.97)" : "rgba(4,6,16,0.4)"};
+          background: ${scrolled ? "rgba(8,8,8,0.97)" : "rgba(8,8,8,0.4)"};
           backdrop-filter: ${scrolled ? "blur(32px) saturate(1.8)" : "blur(12px)"};
           -webkit-backdrop-filter: ${scrolled ? "blur(32px) saturate(1.8)" : "blur(12px)"};
           border-bottom: 1px solid ${scrolled ? "rgba(255,255,255,0.07)" : "transparent"};
-          box-shadow: ${scrolled ? "0 4px 32px rgba(0,0,0,0.4), 0 1px 0 rgba(37,99,235,0.08)" : "none"};
+          box-shadow: ${scrolled ? "0 4px 32px rgba(0,0,0,0.4), 0 1px 0 rgba(210,210,210,0.08)" : "none"};
           transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
           animation: navSlideDown 0.6s cubic-bezier(0.4,0,0.2,1) both;
         }
@@ -87,26 +94,26 @@ function Navbar() {
           animation: navLinkFadeIn 0.6s ease 0.1s both;
         }
         .brand-mds {
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-weight: 900;
           font-size: ${scrolled ? "28px" : "36px"};
           letter-spacing: -0.04em;
-          background: linear-gradient(135deg, #2563eb 0%, #06b6d4 60%, #22d3ee 100%);
+          background: linear-gradient(135deg, #c9c9c9 0%, #858585 60%, #eeeeee 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
           line-height: 1;
-          filter: drop-shadow(0 0 12px rgba(37,99,235,0.5));
+          filter: drop-shadow(0 0 12px rgba(210,210,210,0.5));
           animation: brandGlow 4s ease-in-out infinite;
           transition: font-size 0.4s cubic-bezier(0.4,0,0.2,1);
         }
         .nav-brand:hover .brand-mds {
-          filter: drop-shadow(0 0 20px rgba(6,182,212,0.7));
+          filter: drop-shadow(0 0 20px rgba(132,132,132,0.7));
         }
         .brand-divider {
           width: 1px;
           height: ${scrolled ? "24px" : "34px"};
-          background: linear-gradient(to bottom, transparent, rgba(37,99,235,0.4), transparent);
+          background: linear-gradient(to bottom, transparent, rgba(210,210,210,0.4), transparent);
           transition: height 0.4s cubic-bezier(0.4,0,0.2,1);
         }
         .brand-text-group {
@@ -116,7 +123,7 @@ function Navbar() {
           overflow: hidden;
         }
         .brand-text-top {
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-weight: 700;
           font-size: ${scrolled ? "13px" : "15px"};
           color: rgba(255,255,255,0.9);
@@ -125,9 +132,9 @@ function Navbar() {
         }
         /* Hide subtitle when scrolled */
         .brand-text-bottom {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: 'DM Mono', monospace;
           font-size: 10px;
-          color: rgba(6,182,212,0.7);
+          color: rgba(132,132,132,0.7);
           letter-spacing: 0.1em;
           text-transform: uppercase;
           max-height: ${scrolled ? "0px" : "20px"};
@@ -151,7 +158,7 @@ function Navbar() {
         .nav-links li:nth-child(5) { animation: navLinkFadeIn 0.6s ease 0.6s both; }
         .nav-links a {
           padding: 8px 18px;
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 14px;
           font-weight: 500;
           color: rgba(255,255,255,0.5);
@@ -166,7 +173,7 @@ function Navbar() {
           position: absolute;
           bottom: 3px; left: 50%; right: 50%;
           height: 1.5px;
-          background: linear-gradient(90deg, #2563eb, #06b6d4);
+          background: linear-gradient(90deg, #c9c9c9, #858585);
           transition: left 0.3s ease, right 0.3s ease;
           border-radius: 1px;
         }
@@ -178,15 +185,15 @@ function Navbar() {
         /* ── CTA BUTTON ── */
         .nav-cta {
           padding: ${scrolled ? "9px 22px" : "11px 26px"};
-          background: linear-gradient(135deg, #2563eb, #06b6d4);
+          background: linear-gradient(135deg, #c9c9c9, #858585);
           border-radius: 10px;
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 14px;
           font-weight: 600;
           color: #fff;
           text-decoration: none;
           margin-left: 12px;
-          box-shadow: 0 0 24px rgba(37,99,235,0.3);
+          box-shadow: 0 0 24px rgba(210,210,210,0.3);
           transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
           animation: navLinkFadeIn 0.6s ease 0.65s both;
           position: relative;
@@ -202,7 +209,7 @@ function Navbar() {
         }
         .nav-cta:hover::before { opacity: 1; }
         .nav-cta:hover {
-          box-shadow: 0 0 40px rgba(37,99,235,0.6);
+          box-shadow: 0 0 40px rgba(210,210,210,0.6);
           transform: translateY(-1px);
         }
 
@@ -211,7 +218,7 @@ function Navbar() {
           position: absolute;
           bottom: -1px; left: 0;
           height: 2px;
-          background: linear-gradient(90deg, #2563eb, #06b6d4, #22d3ee);
+          background: linear-gradient(90deg, #c9c9c9, #858585, #eeeeee);
           width: var(--scroll-progress, 0%);
           opacity: ${scrolled ? "1" : "0"};
           transition: opacity 0.4s ease;
@@ -257,7 +264,7 @@ function Navbar() {
         }
         .mobile-nav a {
           padding: 11px 14px;
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 15px;
           font-weight: 500;
           color: rgba(255,255,255,0.6);
@@ -273,28 +280,28 @@ function Navbar() {
           color: #fff;
         }
         .mobile-nav a.active {
-          background: rgba(37,99,235,0.1);
-          color: #60a5fa;
-          border: 1px solid rgba(37,99,235,0.2);
+          background: rgba(210,210,210,0.1);
+          color: #d3d3d3;
+          border: 1px solid rgba(210,210,210,0.2);
         }
         .mobile-nav a.active::after {
           content: '●';
           font-size: 6px;
-          color: #06b6d4;
+          color: #858585;
         }
         .mobile-cta {
           margin: 8px 0 0;
           padding: 13px 14px;
-          background: linear-gradient(135deg, #2563eb, #06b6d4);
+          background: linear-gradient(135deg, #c9c9c9, #858585);
           border-radius: 10px;
-          font-family: 'Outfit', sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 15px;
           font-weight: 700;
-          color: #fff !important;
+          color: #0a0a0a !important;
           text-decoration: none;
           text-align: center;
           display: block;
-          border: none !important;
+          border: 1px solid rgba(255,255,255,0.18) !important;
         }
 
         /* ── RESPONSIVE ── */
@@ -306,7 +313,14 @@ function Navbar() {
           .nav-wrap { padding: 0 20px; }
           .brand-mds { font-size: ${scrolled ? "22px" : "26px"} !important; }
           .brand-text-top { font-size: 11px !important; }
-          .brand-text-bottom { display: none; }
+          .brand-text-bottom {
+            display: block;
+            font-size: 7px;
+            line-height: 1.2;
+            letter-spacing: 0.06em;
+            max-height: 14px;
+            opacity: 1;
+          }
         }
         @media (max-width: 480px) {
           .nav-wrap { padding: 0 16px; }
@@ -317,7 +331,7 @@ function Navbar() {
 
       <ScrollProgress />
 
-      <nav className="nav-wrap">
+      <nav className="nav-wrap" aria-label="Primary navigation">
         <div className="nav-progress" />
         <div className="nav-inner">
           <Link to="/" className="nav-brand">
@@ -328,7 +342,7 @@ function Navbar() {
                 Software Development Services
               </span>
               <span className="brand-text-bottom">
-                Innovation · Code · Solutions
+                BUILD • INNOVATE • BEYOND
               </span>
             </div>
           </Link>
@@ -339,6 +353,7 @@ function Navbar() {
                 <Link
                   to={getPath(link)}
                   className={isActive(link) ? "active" : ""}
+                  aria-current={isActive(link) ? "page" : undefined}
                   onClick={(e) => handleNavClick(e, link)}
                 >
                   {link}
@@ -352,9 +367,12 @@ function Navbar() {
           </Link>
 
           <button
+            type="button"
             className={`hamburger ${isOpen ? "open" : ""}`}
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             <span />
             <span />
@@ -362,12 +380,17 @@ function Navbar() {
           </button>
         </div>
 
-        <div className={`mobile-nav ${isOpen ? "open" : ""}`}>
+        <div
+          id="mobile-navigation"
+          className={`mobile-nav ${isOpen ? "open" : ""}`}
+          aria-hidden={!isOpen}
+        >
           {links.map((link) => (
             <Link
               key={link}
               to={getPath(link)}
               className={isActive(link) ? "active" : ""}
+              aria-current={isActive(link) ? "page" : undefined}
               onClick={(e) => {
                 handleNavClick(e, link);
                 setIsOpen(false);

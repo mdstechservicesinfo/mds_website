@@ -17,15 +17,15 @@ function Services() {
 
   return (
     <PageTransition>
-      <div style={{ background: '#040610', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
+      <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
-            --bg2: #070b1a;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
+            --bg2: #101010;
             --border: rgba(255,255,255,0.07);
             --muted: rgba(255,255,255,0.45);
           }
@@ -77,7 +77,7 @@ function Services() {
             position: absolute;
             width: 500px; height: 500px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 0; right: 0;
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
@@ -87,12 +87,12 @@ function Services() {
             align-items: center;
             gap: 8px;
             padding: 5px 14px 5px 10px;
-            background: rgba(37,99,235,0.1);
-            border: 1px solid rgba(37,99,235,0.25);
+            background: rgba(210,210,210,0.1);
+            border: 1px solid rgba(210,210,210,0.25);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 28px;
@@ -100,21 +100,21 @@ function Services() {
           }
           .eyebrow-dot {
             width: 6px; height: 6px;
-            background: #60a5fa;
+            background: #d3d3d3;
             border-radius: 50%;
             animation: blink 2s ease infinite;
           }
           .section-tag {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             margin-bottom: 16px;
             display: block;
           }
           .page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 5vw, 64px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -123,7 +123,7 @@ function Services() {
             animation: fadeUp 0.65s ease 0.1s both;
           }
           .page-title span {
-            background: linear-gradient(135deg, #2563eb, #06b6d4, #22d3ee, #06b6d4, #2563eb);
+            background: linear-gradient(135deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -131,7 +131,7 @@ function Services() {
             animation: gradientShift 5s ease infinite;
           }
           .page-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(15px, 1.5vw, 18px);
             color: var(--muted);
             max-width: 600px;
@@ -168,42 +168,42 @@ function Services() {
             position: absolute;
             left: 0; top: 0; bottom: 0;
             width: 2px;
-            background: linear-gradient(to bottom, #2563eb, #06b6d4);
+            background: linear-gradient(to bottom, #c9c9c9, #858585);
             opacity: 0;
             transition: opacity 0.3s;
           }
           .service-row:hover::before { opacity: 1; }
           .service-row:hover {
-            background: rgba(37,99,235,0.06);
-            border-color: rgba(37,99,235,0.25);
+            background: rgba(210,210,210,0.06);
+            border-color: rgba(210,210,210,0.25);
             transform: translateX(8px);
           }
           .service-row-num {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 13px;
-            color: rgba(37,99,235,0.5);
+            color: rgba(210,210,210,0.5);
             letter-spacing: 0.1em;
           }
           .service-row-main h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 18px; font-weight: 700; color: #fff;
             letter-spacing: -0.02em; margin-bottom: 4px;
           }
           .service-row-main p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px; color: var(--muted); font-weight: 400;
           }
           .service-row-tags { display: flex; flex-wrap: wrap; gap: 8px; }
           .tag {
             padding: 4px 12px;
-            background: rgba(37,99,235,0.1);
-            border: 1px solid rgba(37,99,235,0.2);
+            background: rgba(210,210,210,0.1);
+            border: 1px solid rgba(210,210,210,0.2);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px; color: #60a5fa; letter-spacing: 0.05em;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px; color: #d3d3d3; letter-spacing: 0.05em;
             transition: all 0.2s;
           }
-          .service-row:hover .tag { background: rgba(37,99,235,0.15); border-color: rgba(37,99,235,0.35); }
+          .service-row:hover .tag { background: rgba(210,210,210,0.15); border-color: rgba(210,210,210,0.35); }
           .service-row-icon { font-size: 28px; transition: transform 0.3s ease; }
           .service-row:hover .service-row-icon { transform: scale(1.2) rotate(-8deg); }
 
@@ -225,13 +225,13 @@ function Services() {
             cursor: default;
           }
           .tech-card:hover {
-            border-color: rgba(37,99,235,0.3);
-            background: rgba(37,99,235,0.05);
+            border-color: rgba(210,210,210,0.3);
+            background: rgba(210,210,210,0.05);
             transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.2), 0 0 0 1px rgba(37,99,235,0.1);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.2), 0 0 0 1px rgba(210,210,210,0.1);
           }
           .tech-card span {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px; font-weight: 600;
             color: rgba(255,255,255,0.7); transition: color 0.2s;
           }
@@ -265,30 +265,30 @@ function Services() {
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 2px;
-            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            background: linear-gradient(90deg, #c9c9c9, #858585);
             transform: scaleX(0);
             transform-origin: left;
             transition: transform 0.4s ease;
           }
           .process-card:hover::after { transform: scaleX(1); }
           .process-card:hover {
-            border-color: rgba(37,99,235,0.25);
-            background: rgba(37,99,235,0.04);
+            border-color: rgba(210,210,210,0.25);
+            background: rgba(210,210,210,0.04);
             transform: translateY(-4px);
             box-shadow: 0 16px 32px rgba(0,0,0,0.2);
           }
           .process-step {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px; color: rgba(37,99,235,0.5);
+            font-family: 'DM Mono', monospace;
+            font-size: 11px; color: rgba(210,210,210,0.5);
             letter-spacing: 0.1em; margin-bottom: 12px;
           }
           .process-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 18px; font-weight: 700; color: #fff;
             letter-spacing: -0.02em; margin-bottom: 10px;
           }
           .process-card p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 400;
           }
 
@@ -303,32 +303,32 @@ function Services() {
             position: absolute;
             width: 600px; height: 400px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
           }
           .cta-wrap h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(28px, 4vw, 48px);
             font-weight: 900; letter-spacing: -0.04em; line-height: 1.1;
             margin-bottom: 16px; position: relative;
           }
           .cta-wrap p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 16px; color: var(--muted);
             max-width: 440px; margin: 0 auto 40px;
             line-height: 1.7; position: relative; font-weight: 400;
           }
           .btn-main {
             padding: 14px 32px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 700; font-size: 15px; color: #fff;
             text-decoration: none;
-            box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+            box-shadow: 0 8px 32px rgba(210,210,210,0.35);
             transition: all 0.3s ease;
             display: inline-block;
             position: relative; overflow: hidden;
@@ -339,7 +339,7 @@ function Services() {
             opacity: 0; transition: opacity 0.3s;
           }
           .btn-main:hover::before { opacity: 1; }
-          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(37,99,235,0.55); }
+          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(210,210,210,0.55); }
 
           /* FOOTER */
           .footer {
@@ -347,9 +347,9 @@ function Services() {
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto;
           }
-          .footer-brand { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
-          .footer-right { font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--muted); }
-          .footer-right a { color: #60a5fa; text-decoration: none; }
+          .footer-brand { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
+          .footer-right { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--muted); }
+          .footer-right a { color: #d3d3d3; text-decoration: none; }
 
           @media (max-width: 1024px) {
             .tech-grid { grid-template-columns: repeat(3, 1fr); }
@@ -379,7 +379,17 @@ function Services() {
 
         <Helmet>
           <title>Services | MDS Software Development Services</title>
-          <meta name="description" content="Explore MDS services including web development, mobile apps, custom software, UI/UX design, database management, and automation solutions." />
+          <meta name="description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="https://mdstechservices-ph.online/services" />
+          <meta property="og:title" content="Services | MDS Software Development Services" />
+          <meta property="og:description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta property="og:image" content="https://mdstechservices-ph.online/logo.png" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content="Services | MDS Software Development Services" />
+          <meta name="twitter:description" content="Explore MDS website development, web applications, mobile applications, and desktop or locally deployed business systems." />
+          <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
+          <link rel="canonical" href="https://mdstechservices-ph.online/services" />
         </Helmet>
 
         {/* PAGE HERO */}
@@ -394,28 +404,23 @@ function Services() {
             <span>How We Do It</span>
           </h1>
           <p className="page-desc">
-            From web applications to mobile apps and custom software, we deliver end-to-end digital solutions tailored to your business needs.
+            We build websites, web applications, mobile applications, and desktop or locally deployed systems around your business requirements.
           </p>
         </section>
 
         {/* SERVICES LIST */}
         <div className="main-services">
           <div className="main-services-inner">
-            <span className="section-tag reveal">// service offerings</span>
-            <h2 className="reveal" style={{ fontFamily: "'Outfit',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              Everything You Need to <span style={{ color: '#60a5fa' }}>Go Digital</span>
+            <span className="section-tag reveal">{'// service offerings'}</span>
+            <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+              Everything You Need to <span style={{ color: '#d3d3d3' }}>Go Digital</span>
             </h2>
             <div className="services-list">
               {[
-                { num: '01', icon: '🌐', title: 'Web Application Development', desc: 'Modern, responsive web apps built with React, Angular, and more.', tags: ['React.js', 'Angular', 'Node.js'] },
-                { num: '02', icon: '📱', title: 'Mobile App Development', desc: 'Android and cross-platform mobile applications.', tags: ['Android', 'Flutter', 'Cross-Platform'] },
-                { num: '03', icon: '⚙️', title: 'Custom Software Development', desc: 'Fully tailored software solutions for your specific workflow.', tags: ['Custom', '.NET', 'PHP'] },
-                { num: '04', icon: '🏢', title: 'Business Management Systems', desc: 'Complete business systems to streamline your operations.', tags: ['ERP', 'CRM', 'Systems'] },
-                { num: '05', icon: '📦', title: 'Inventory & Tracking Systems', desc: 'Smart tracking and inventory management solutions.', tags: ['Tracking', 'Database', 'Reports'] },
-                { num: '06', icon: '🎨', title: 'UI/UX Design', desc: 'Beautiful, intuitive interfaces designed for real users.', tags: ['Figma', 'Prototyping', 'Design'] },
-                { num: '07', icon: '🛠️', title: 'System Maintenance & Support', desc: 'Ongoing technical support and system improvements.', tags: ['Support', 'Maintenance', '24/7'] },
-                { num: '08', icon: '🗄️', title: 'Database Design & Management', desc: 'Structured, secure, and optimized database solutions.', tags: ['MySQL', 'MongoDB', 'SQL Server'] },
-                { num: '09', icon: '🤖', title: 'Automation & Digital Workflow', desc: 'Smart automation to boost efficiency and reduce manual work.', tags: ['Automation', 'REST API', 'Integration'] },
+                { num: '01', icon: '🌐', title: 'Website Development', desc: 'Responsive business websites and digital experiences shaped around your brand and goals.', tags: ['HTML', 'CSS', 'JavaScript', 'Bootstrap'] },
+                { num: '02', icon: '🧩', title: 'Web Application Development', desc: 'Custom browser-based applications, portals, and management platforms for business needs.', tags: ['ReactJS', 'C#', '.NET', 'Firebase'] },
+                { num: '03', icon: '📱', title: 'Mobile Application Development', desc: 'Mobile app projects are reviewed individually and scoped through a direct consultation; they are not available through the instant quote builder.', tags: ['Mobile', 'Custom Scope', 'Consultation'] },
+                { num: '04', icon: '🖥️', title: 'Desktop & Local System Development', desc: 'Purpose-built desktop and locally deployed systems for records, operations, and everyday business processes.', tags: ['C#', '.NET', 'SQL Server', 'Local Deployment'] },
               ].map((s, i) => (
                 <div className="service-row reveal-left" key={i} style={{ transitionDelay: `${i * 0.07}s` }}>
                   <div className="service-row-num">{s.num}</div>
@@ -435,12 +440,12 @@ function Services() {
 
         {/* TECH STACK */}
         <div className="tech-section">
-          <span className="section-tag reveal">// technologies</span>
-          <h2 className="reveal" style={{ fontFamily: "'Outfit',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
-            Tools & Technologies <span style={{ color: '#60a5fa' }}>We Use</span>
+          <span className="section-tag reveal">{'// technologies'}</span>
+          <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+            Tools & Technologies <span style={{ color: '#d3d3d3' }}>We Use</span>
           </h2>
           <div className="tech-grid">
-            {['HTML/CSS', 'JavaScript', 'React.js', 'Angular', 'Express.js', 'Node.js', 'PHP', '.NET', 'MongoDB', 'MySQL', 'SQL Server', 'Firebase', 'Bootstrap', 'REST API', 'Unity'].map((t, i) => (
+            {['C#', '.NET', 'ReactJS', 'JavaScript', 'HTML', 'CSS', 'Firebase', 'SQL Server Management Studio', 'Bootstrap', 'GitHub'].map((t, i) => (
               <div className="tech-card reveal" key={t} style={{ transitionDelay: `${(i % 5) * 0.08}s` }}>
                 <span>{t}</span>
               </div>
@@ -451,9 +456,9 @@ function Services() {
         {/* PROCESS */}
         <div className="process-section">
           <div className="process-inner">
-            <span className="section-tag reveal">// our process</span>
-            <h2 className="reveal" style={{ fontFamily: "'Outfit',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              How We <span style={{ color: '#60a5fa' }}>Deliver</span>
+            <span className="section-tag reveal">{'// our process'}</span>
+            <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+              How We <span style={{ color: '#d3d3d3' }}>Deliver</span>
             </h2>
             <div className="process-grid">
               {[
@@ -461,8 +466,8 @@ function Services() {
                 { step: 'Step 02', title: 'System Design', desc: 'We design the architecture, database structure, and user interface before development begins.' },
                 { step: 'Step 03', title: 'Development', desc: 'We implement the system using industry-standard programming practices and modern frameworks.' },
                 { step: 'Step 04', title: 'Testing & QA', desc: 'We perform thorough testing to ensure stability, security, and performance across all devices.' },
-                { step: 'Step 05', title: 'Deployment', desc: 'We install and configure the system for live usage with zero disruption to your operations.' },
-                { step: 'Step 06', title: 'Maintenance & Support', desc: 'We provide continuous support, updates, and system improvements long after launch.' },
+                { step: 'Step 05', title: 'Deployment', desc: 'We prepare and carry out deployment based on the agreed hosting or local environment and rollout requirements.' },
+                { step: 'Step 06', title: 'Maintenance & Support', desc: 'Post-launch support and maintenance can be included or scoped separately in the project agreement.' },
               ].map((p, i) => (
                 <div className={`process-card reveal reveal-d${(i % 3) + 1}`} key={i}>
                   <div className="process-step">{p.step}</div>
@@ -477,13 +482,13 @@ function Services() {
         {/* CTA */}
         <div className="cta-wrap">
           <div className="cta-glow" />
-          <h2 className="reveal">Need a Custom<br /><span style={{ color: '#60a5fa' }}>Solution?</span></h2>
+          <h2 className="reveal">Need a Custom<br /><span style={{ color: '#d3d3d3' }}>Solution?</span></h2>
           <p className="reveal reveal-d1">Tell us about your project and we'll put together the perfect plan for you.</p>
           <Link to="/contact" className="btn-main reveal reveal-d2">Start Your Project →</Link>
         </div>
 
         {/* FOOTER */}
-        <footer style={{ background: '#040610', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">

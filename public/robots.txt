@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /secretlogin
 
 Sitemap: https://mdstechservices-ph.online/sitemap.xml

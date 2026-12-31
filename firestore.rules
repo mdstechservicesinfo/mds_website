@@ -1,0 +1,185 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function validEmail(value) {
+      return value is string
+        && value.size() <= 254
+        && value.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$');
+    }
+
+    function validContact(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'subject', 'message', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'subject', 'message', 'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && validEmail(data.email)
+        && data.subject is string
+        && data.subject.size() >= 3
+        && data.subject.size() <= 150
+        && data.message is string
+        && data.message.size() >= 20
+        && data.message.size() <= 3000
+        && data.createdAt == request.time;
+    }
+
+    function validPackageInquiry(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'company', 'message', 'projectType',
+          'features', 'scale', 'timeline', 'addons', 'grandTotal',
+          'pdfExported', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'company', 'message', 'projectType',
+          'features', 'scale', 'timeline', 'addons', 'grandTotal',
+          'pdfExported', 'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && validEmail(data.email)
+        && data.company is string
+        && data.company.size() <= 150
+        && data.message is string
+        && data.message.size() <= 3000
+        && data.projectType is string
+        && data.projectType.size() >= 1
+        && data.projectType.size() <= 150
+        && data.features is string
+        && data.features.size() <= 10000
+        && data.scale is string
+        && data.scale.size() >= 1
+        && data.scale.size() <= 100
+        && data.timeline is string
+        && data.timeline.size() >= 1
+        && data.timeline.size() <= 200
+        && data.addons is string
+        && data.addons.size() <= 5000
+        && data.grandTotal is number
+        && data.grandTotal >= 0
+        && data.grandTotal <= 100000000
+        && data.pdfExported is bool
+        && data.createdAt == request.time;
+    }
+
+    function validAdminNote(data) {
+      return data.keys().hasAll(['body', 'createdAt', 'createdBy', 'authorEmail'])
+        && data.keys().hasOnly(['body', 'createdAt', 'createdBy', 'authorEmail'])
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 4000
+        && data.createdAt == request.time
+        && data.createdBy == request.auth.uid
+        && data.authorEmail is string
+        && data.authorEmail.size() <= 254;
+    }
+
+    function validFollowUp(data) {
+      return data.keys().hasAll(['title', 'dueAt', 'completed', 'createdAt', 'createdBy'])
+        && data.keys().hasOnly(['title', 'dueAt', 'completed', 'createdAt', 'createdBy'])
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.dueAt is timestamp
+        && data.completed is bool
+        && data.createdAt == request.time
+        && data.createdBy == request.auth.uid;
+    }
+
+    function validQuotation(data) {
+      return data.keys().hasAll([
+          'quotationNo', 'title', 'amount', 'description', 'validity',
+          'notes', 'createdAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'quotationNo', 'title', 'amount', 'description', 'validity',
+          'notes', 'createdAt', 'createdBy'
+        ])
+        && data.quotationNo is string
+        && data.quotationNo.size() >= 5
+        && data.quotationNo.size() <= 60
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 150
+        && data.amount is number
+        && data.amount >= 0
+        && data.amount <= 100000000
+        && data.description is string
+        && data.description.size() <= 5000
+        && data.validity is string
+        && data.validity.size() <= 100
+        && data.notes is string
+        && data.notes.size() <= 2000
+        && data.createdAt == request.time
+        && data.createdBy == request.auth.uid;
+    }
+
+    match /contacts/{documentId} {
+      // Public contact submissions remain create-only and schema-validated.
+      allow create: if validContact(request.resource.data);
+      allow read, update: if isAdmin();
+      allow delete: if false;
+
+      match /notes/{noteId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validAdminNote(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      match /follow_ups/{followUpId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validFollowUp(request.resource.data);
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed', 'completedAt']);
+        allow delete: if false;
+      }
+
+      match /quotation_history/{quotationId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validQuotation(request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    match /package_inquiries/{documentId} {
+      // Public package requests remain create-only and schema-validated.
+      allow create: if validPackageInquiry(request.resource.data);
+      allow read, update: if isAdmin();
+      allow delete: if false;
+
+      match /notes/{noteId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validAdminNote(request.resource.data);
+        allow update, delete: if false;
+      }
+
+      match /follow_ups/{followUpId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validFollowUp(request.resource.data);
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['completed', 'completedAt']);
+        allow delete: if false;
+      }
+
+      match /quotation_history/{quotationId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && validQuotation(request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    // All other collections and documents remain private by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

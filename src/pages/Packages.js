@@ -7,14 +7,12 @@ import Navbar from "../components/Navbar";
 import { Helmet } from "react-helmet-async";
 import { db } from "../firebase/config";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import emailjs from "@emailjs/browser";
 import PageTransition from "../components/PageTransition";
+import { EMAILJS_TEMPLATE_IDS } from "../config/emailjs";
+import { isEmailTemplateConfigured, sendMdsEmail } from "../utils/emailjsClient";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-const EMAILJS_SERVICE_ID = "service_kporv3e";
-const EMAILJS_TEMPLATE_ID = "template_gxllwch";
-const EMAILJS_PUBLIC_KEY = "1ya1P7Zs3dwMpoZ8k";
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function php(n) {
@@ -47,7 +45,7 @@ function getIncludedFeatureIds(projectId) {
 }
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$/.test(email);
 }
 
 // ─── MUTEX GROUPS ─────────────────────────────────────────────────────────────
@@ -66,12 +64,12 @@ const PROJECT_TYPES = [
     icon: "🌐",
     label: "Website",
     base: 60000,
-    desc: "Business websites with content management",
+    desc: "Business websites with static content; CMS is available as an optional add-on.",
     disabled: false,
     includes: [
-      "Up to 3 pages (Home, About, Contact)",
+      "Up to 5 pages for the core business website",
       "Basic responsive layout",
-      "Simple contact form",
+      "Basic contact form with standard fields",
       "Static content only (no CMS)",
       "Source code turnover",
     ],
@@ -81,7 +79,7 @@ const PROJECT_TYPES = [
     icon: "🛒",
     label: "E-Commerce Store",
     base: 100000,
-    desc: "Online store with payment integrations",
+    desc: "Basic online store with a cash-on-delivery checkout",
     disabled: false,
     includes: [
       "Up to 10 product listings",
@@ -157,10 +155,10 @@ const PROJECT_TYPES = [
     icon: "📱",
     label: "Mobile App",
     base: 150000,
-    desc: "Android / cross-platform mobile app",
+    desc: "Mobile app projects scoped through direct consultation",
     disabled: true,
     disabledNote:
-      "Coming Soon — We're currently not accepting mobile app projects.",
+      "Mobile app projects are reviewed individually and quoted after a requirements consultation. They are not included in the instant estimate builder.",
     includes: [],
   },
   {
@@ -214,9 +212,9 @@ const FEATURES = {
     {
       id: "responsive",
       group: "Design & Pages",
-      label: "Mobile & Tablet Responsive",
+      label: "Enhanced Mobile & Tablet Optimization",
       cost: 8000,
-      desc: "Your website automatically adapts its layout for all screen sizes — desktop, tablet, and mobile — ensuring a seamless experience for every visitor.",
+      desc: "Adds tailored layout refinement and testing for tablet and mobile screens beyond the basic responsive layout included in the base package.",
     },
     {
       id: "darkmode",
@@ -298,9 +296,9 @@ const FEATURES = {
     {
       id: "contact",
       group: "Communications",
-      label: "Contact / Inquiry Form",
+      label: "Advanced Contact / Inquiry Form",
       cost: 5000,
-      desc: "A form that allows site visitors to send inquiries directly to your team with automatic email delivery upon submission.",
+      desc: "An enhanced enquiry form with tailored fields, validation, and email delivery. The base package includes a simple contact form.",
     },
     {
       id: "emailNotif",
@@ -1547,13 +1545,6 @@ const FEATURES = {
       desc: "Mark records as archived to remove them from active views while preserving their data integrity and historical accessibility.",
     },
     {
-      id: "workflow",
-      group: "Workflow",
-      label: "Custom Workflow Automation",
-      cost: 30000,
-      desc: "Fully custom-built workflow automation tailored to your exact business processes, routing, triggers, and approval chains.",
-    },
-    {
       id: "approval",
       group: "Workflow",
       label: "Multi-Level Approval System",
@@ -1565,14 +1556,7 @@ const FEATURES = {
       group: "Workflow",
       label: "Task & Assignment Management",
       cost: 18000,
-      desc: "A task management module for assigning work items, setting deadlines, tracking progress, and sending automated reminders.",
-    },
-    {
-      id: "scheduler",
-      group: "Workflow",
-      label: "Automated Job Scheduler",
-      cost: 15000,
-      desc: "Automated background job scheduler for running reports, database cleanups, or notification triggers at set intervals without manual effort.",
+      desc: "A task management module for assigning work items, setting deadlines, and tracking progress.",
     },
     {
       id: "reports",
@@ -1712,27 +1696,27 @@ const FEATURES = {
 
 // ─── SCALE ────────────────────────────────────────────────────────────────────
 const SCALES = [
-  { id: "small", label: "Small", sub: "1–10 users", add: 0, color: "#3b82f6" },
+  { id: "small", label: "Small", sub: "1–9 users", add: 0, color: "#bdbdbd" },
   {
     id: "medium",
     label: "Medium",
-    sub: "10–100 users",
+    sub: "10–99 users",
     add: 50000,
-    color: "#06b6d4",
+    color: "#858585",
   },
   {
     id: "large",
     label: "Large",
-    sub: "100–1000 users",
+    sub: "100–999 users",
     add: 150000,
-    color: "#8b5cf6",
+    color: "#777777",
   },
   {
     id: "enterprise",
     label: "Enterprise",
     sub: "1000+ users",
     add: 400000,
-    color: "#f59e0b",
+    color: "#555555",
   },
 ];
 
@@ -1847,15 +1831,15 @@ const ADDONS = [
   },
   {
     id: "warranty",
-    label: "3-Month Post-Launch Warranty Support",
+    label: "3-Month Post-Launch Support Option",
     cost: 15000,
-    desc: "Priority bug-fix support for three months after launch — any issues found are resolved at no additional charge.",
+    desc: "A defined post-launch support period. Coverage, response targets, exclusions, and included work are stated in the approved proposal.",
   },
   {
     id: "support1yr",
-    label: "1-Year Priority Support Plan",
+    label: "1-Year Maintenance & Support Plan",
     cost: 60000,
-    desc: "Full one-year priority support plan covering bug fixes, minor enhancements, and regular maintenance checks.",
+    desc: "A year-long support arrangement with scope, service hours, response targets, maintenance tasks, and exclusions defined in the approved proposal.",
   },
 ];
 
@@ -1903,14 +1887,14 @@ async function generatePDF({
   const CW = pageW - ML - MR;
   let y = 0;
 
-  const BLUE = [30, 86, 210];
-  const DARK = [20, 28, 48];
-  const GRAY = [90, 100, 120];
-  const LGRAY = [245, 246, 250];
-  const BORDER = [220, 224, 234];
+  const BLUE = [112, 112, 112];
+  const DARK = [26, 26, 26];
+  const GRAY = [96, 96, 96];
+  const LGRAY = [244, 244, 244];
+  const BORDER = [218, 218, 218];
   const WHITE = [255, 255, 255];
-  const GREEN = [22, 163, 74];
-  const TEAL = [13, 148, 136];
+  const GREEN = [112, 112, 112];
+  const TEAL = [76, 76, 76];
 
   const checkPage = (needed) => {
     if (y + needed > pageH - 18) {
@@ -1952,7 +1936,7 @@ async function generatePDF({
   };
 
   const HDR_H = 65;
-  doc.setFillColor(248, 249, 252);
+  doc.setFillColor(248, 248, 248);
   doc.rect(0, 0, pageW, HDR_H, "F");
 
   if (logoDataUrl) {
@@ -1995,7 +1979,7 @@ async function generatePDF({
   doc.rect(0, HDR_H, pageW, 1.5, "F");
   y = HDR_H + 10;
 
-  doc.setFillColor(232, 240, 254);
+  doc.setFillColor(240, 240, 240);
   doc.roundedRect(ML, y, CW, 28, 3, 3, "F");
   doc.setDrawColor(...BLUE);
   doc.setLineWidth(0.4);
@@ -2012,10 +1996,10 @@ async function generatePDF({
   doc.setFontSize(7.5);
   doc.setTextColor(...GRAY);
   doc.text(
-    `50% downpayment to start: ${php(grandTotal / 2)}   -   Balance upon completion: ${php(grandTotal / 2)}`,
+    "Final scope and payment milestones are confirmed in the approved proposal and service agreement.",
     pageW / 2,
     y + 24.5,
-    { align: "center" },
+    { align: "center", maxWidth: CW - 12 },
   );
   y += 36;
 
@@ -2157,7 +2141,7 @@ async function generatePDF({
   autoTable(doc, {
     startY: y,
     margin: { left: ML, right: MR },
-    body: [["GRAND TOTAL", php(grandTotal)]],
+    body: [["ESTIMATED TOTAL", php(grandTotal)]],
     styles: {
       font: "helvetica",
       fontStyle: "bold",
@@ -2168,47 +2152,38 @@ async function generatePDF({
     },
     columnStyles: {
       0: { cellWidth: "auto" },
-      1: { cellWidth: 52, halign: "right", textColor: [100, 180, 255] },
+      1: { cellWidth: 52, halign: "right", textColor: [235, 235, 235] },
     },
   });
   y = doc.lastAutoTable.finalY + 10;
 
   checkPage(30);
-  const halfW = (CW - 6) / 2;
-  doc.setFillColor(...BLUE);
-  doc.roundedRect(ML, y, halfW, 18, 2, 2, "F");
+  doc.setFillColor(242, 242, 242);
+  doc.setDrawColor(...BORDER);
+  doc.roundedRect(ML, y, CW, 22, 2, 2, "FD");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
-  doc.setTextColor(180, 210, 255);
-  doc.text("50% DOWNPAYMENT TO START", ML + halfW / 2, y + 6.5, {
-    align: "center",
-  });
-  doc.setFontSize(12);
-  doc.setTextColor(...WHITE);
-  doc.text(php(grandTotal / 2), ML + halfW / 2, y + 13.5, { align: "center" });
-
-  const rx = ML + halfW + 6;
-  doc.setFillColor(...TEAL);
-  doc.roundedRect(rx, y, halfW, 18, 2, 2, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.setTextColor(180, 240, 220);
-  doc.text("BALANCE UPON COMPLETION", rx + halfW / 2, y + 6.5, {
-    align: "center",
-  });
-  doc.setFontSize(12);
-  doc.setTextColor(...WHITE);
-  doc.text(php(grandTotal / 2), rx + halfW / 2, y + 13.5, { align: "center" });
-  y += 26;
+  doc.setTextColor(...BLUE);
+  doc.text("PAYMENT TERMS", ML + 5, y + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...GRAY);
+  doc.text(
+    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+    ML + 5,
+    y + 14,
+    { maxWidth: CW - 10 },
+  );
+  y += 29;
 
   sectionTitle("Terms & Notes");
   const notes = [
-    "Prices are exact based on your selections. Final confirmation happens after a free consultation.",
-    "Domain registration and web hosting fees are not included and are paid directly by the client.",
-    "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-    "Source code and all project files are fully turned over upon complete payment.",
+    "This is an indicative estimate based on your selections, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+    "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+    "Source code and project files are turned over in accordance with the payment and handover terms in the signed agreement.",
     "Changes to scope or features after project kick-off may require additional costing.",
-    "This quote is valid for 30 days from the date of generation.",
+    "Any quotation validity period is stated in the formal proposal.",
   ];
   notes.forEach((note, i) => {
     const lines = doc.splitTextToSize(`${i + 1}.  ${note}`, CW - 4);
@@ -2266,6 +2241,7 @@ export default function Packages() {
   const [quoteIncludesOpen, setQuoteIncludesOpen] = useState(false);
   const [pdfExported, setPdfExported] = useState(false);
   const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfError, setPdfError] = useState(false);
   const [scaleExplainerOpen, setScaleExplainerOpen] = useState(false);
   const [timelineExplainerOpen, setTimelineExplainerOpen] = useState(false);
 
@@ -2298,6 +2274,7 @@ export default function Packages() {
 
   useEffect(() => {
     if (step !== 3) setStatus("");
+    if (step !== 3) setPdfError(false);
   }, [step]);
 
   useEffect(() => {
@@ -2315,7 +2292,7 @@ export default function Packages() {
   }, [expandedCard]);
 
   useEffect(() => {
-    if (status === "success" && stepperRef.current) {
+    if (["success", "saved_email_warning", "email_only"].includes(status) && stepperRef.current) {
       stepperRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [status]);
@@ -2364,6 +2341,7 @@ export default function Packages() {
 
   const handleExportPDF = () => {
     setPdfGenerating(true);
+    setPdfError(false);
     generatePDF({
       project,
       features,
@@ -2380,23 +2358,37 @@ export default function Packages() {
       grandTotal,
     })
       .then(() => setPdfExported(true))
-      .catch((e) => console.error("PDF error:", e))
+      .catch((e) => {
+        console.error("PDF error:", e);
+        setPdfError(true);
+      })
       .finally(() => setPdfGenerating(false));
   };
 
   // ─── SUBMIT ───────────────────────────────────────────────────────────────
-  const handleSubmit = async () => {
+  const handleSubmit = async (event) => {
+    event?.preventDefault();
     const trimmedName = form.name.trim();
     const trimmedEmail = form.email.trim();
     const trimmedCompany = form.company.trim();
     const trimmedMessage = form.message.trim();
 
-    if (!trimmedName) {
+    if (loading) return;
+    if (trimmedName.length < 2) {
       setStatus("missing");
       return;
     }
     if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
       setStatus("invalidemail");
+      return;
+    }
+    if (
+      trimmedName.length > 100 ||
+      trimmedEmail.length > 254 ||
+      trimmedCompany.length > 150 ||
+      trimmedMessage.length > 3000
+    ) {
+      setStatus("tooLong");
       return;
     }
 
@@ -2413,11 +2405,11 @@ export default function Packages() {
       .filter((f) => selectedFeatures.includes(f.id) && f.cost > 0)
       .map(
         (f, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f8f9fc"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#555;font-weight:600;">${stripEmoji(f.group)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;font-weight:600;">${stripEmoji(f.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#444;line-height:1.5;">${f.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#2563eb;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(f.cost)}</td>
+    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#555;font-weight:600;">${stripEmoji(f.group)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(f.label)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${f.desc || ""}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(f.cost)}</td>
     </tr>`,
       )
       .join("");
@@ -2425,10 +2417,10 @@ export default function Packages() {
     const addonRows = ADDONS.filter((a) => selectedAddons.includes(a.id))
       .map(
         (a, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f8f9fc"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;font-weight:600;">${stripEmoji(a.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#444;line-height:1.5;">${a.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#2563eb;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(a.cost)}</td>
+    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(a.label)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${a.desc || ""}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(a.cost)}</td>
     </tr>`,
       )
       .join("");
@@ -2437,7 +2429,7 @@ export default function Packages() {
       .map(
         (item, i) => `
     <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f0fdf8"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;">${item}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;">${item}</td>
     </tr>`,
       )
       .join("");
@@ -2446,16 +2438,16 @@ export default function Packages() {
 <div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f4f6fb;padding:0;">
 
   <!-- HEADER -->
-  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #2563eb;">
+  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #4b5563;">
     <table style="width:100%;border-collapse:collapse;">
       <tr>
         <td style="vertical-align:top;">
-          <div style="font-size:13px;font-weight:700;color:#1a1a2e;">MDS Software Development Services</div>
+          <div style="font-size:13px;font-weight:700;color:#121212;">MDS Software Development Services</div>
           <div style="font-size:11px;color:#888;margin-top:3px;">mdstechservices.info@gmail.com</div>
           <div style="font-size:11px;color:#888;">mdstechservices-ph.online</div>
         </td>
         <td style="text-align:right;vertical-align:top;">
-          <div style="font-size:26px;font-weight:900;color:#1a1a2e;letter-spacing:-0.5px;">PROJECT QUOTE</div>
+          <div style="font-size:26px;font-weight:900;color:#121212;letter-spacing:-0.5px;">PROJECT QUOTE</div>
           <div style="font-size:11px;color:#888;margin-top:4px;">Date: ${new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}</div>
           <div style="font-size:11px;color:#888;">Ref: MDS-${Date.now().toString().slice(-8)}</div>
         </td>
@@ -2465,40 +2457,38 @@ export default function Packages() {
 
   <!-- ESTIMATED TOTAL BANNER -->
   <div style="background:#ffffff;padding:28px 36px;">
-    <div style="border:1.5px solid #2563eb;border-radius:8px;padding:22px;text-align:center;background:#f0f4ff;">
-      <div style="font-size:11px;color:#2563eb;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
-      <div style="font-size:36px;font-weight:900;color:#1a1a2e;letter-spacing:-1px;">${php(grandTotal)}</div>
+    <div style="border:1.5px solid #4b5563;border-radius:8px;padding:22px;text-align:center;background:#f3f3f3;">
+      <div style="font-size:11px;color:#4b5563;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
+      <div style="font-size:36px;font-weight:900;color:#121212;letter-spacing:-1px;">${php(grandTotal)}</div>
       <div style="font-size:12px;color:#666;margin-top:8px;">
-        50% downpayment to start: <strong style="color:#2563eb;">${php(grandTotal / 2)}</strong>
-        &nbsp; - &nbsp;
-        Balance upon completion: <strong style="color:#2563eb;">${php(grandTotal / 2)}</strong>
+        Final project scope and payment milestones are confirmed in the approved proposal and service agreement.
       </div>
     </div>
   </div>
 
   <!-- PROJECT OVERVIEW -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Project Overview</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Project Overview</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Field</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Detail</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;">Cost</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Field</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Detail</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Cost</th>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">Project Type</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${stripEmoji(project?.label)}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#2563eb;text-align:right;font-weight:700;">${php(basePrice)}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Project Type</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${stripEmoji(project?.label)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#4b5563;text-align:right;font-weight:700;">${php(basePrice)}</td>
       </tr>
       <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${scale.label} — ${scale.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${scale.add === 0 ? "#16a34a" : "#2563eb"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">User Scale</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${scale.label} — ${scale.sub}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scale.add === 0 ? "#6b7280" : "#4b5563"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#16a34a" : "#2563eb"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Timeline</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#6b7280" : "#4b5563"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
       </tr>
     </table>
   </div>
@@ -2508,10 +2498,10 @@ export default function Packages() {
       ? `
   <!-- BASE PACKAGE -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#0d9488;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #0d9488;">Base Package — Included in ${php(basePrice)}</div>
+    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Base Package — Included in ${php(basePrice)}</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#0d9488;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0f766e;">Included in Base Price</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #6b7280;">Included in Base Price</th>
       </tr>
       ${baseIncludesRows}
     </table>
@@ -2524,13 +2514,13 @@ export default function Packages() {
       ? `
   <!-- SELECTED FEATURES -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Selected Features</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Selected Features</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;width:16%;">Category</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;width:20%;">Feature</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Description</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;width:14%;">Cost</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:16%;">Category</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:20%;">Feature</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Description</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;width:14%;">Cost</th>
       </tr>
       ${featureRows}
     </table>
@@ -2543,12 +2533,12 @@ export default function Packages() {
       ? `
   <!-- ADD-ONS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#0891b2;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #0891b2;">Optional Add-Ons</div>
+    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Optional Add-Ons</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0e7490;width:28%;">Add-On</th>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0e7490;">Description</th>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #0e7490;width:14%;">Cost</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;width:28%;">Add-On</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;">Description</th>
+        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #777777;width:14%;">Cost</th>
       </tr>
       ${addonRows}
     </table>
@@ -2558,111 +2548,77 @@ export default function Packages() {
 
   <!-- PRICE BREAKDOWN -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Price Breakdown</div>
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Price Breakdown</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Component</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;">Amount</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Component</th>
+        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Amount</th>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Base Package</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:#1a1a2e;">${php(basePrice)}</td>
-      </tr>
-      <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Selected Features</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:#2563eb;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
-      </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#2563eb" : "#16a34a"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Base Package</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#121212;">${php(basePrice)}</td>
       </tr>
       <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#2563eb" : "#16a34a"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Selected Features</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#4b5563;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Add-Ons</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#2563eb" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">User Scale</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#4b5563" : "#6b7280"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
+      </tr>
+      <tr style="background:#ffffff;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Timeline</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#4b5563" : "#6b7280"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
+      </tr>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Add-Ons</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#4b5563" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
       </tr>
       <tr>
-        <td style="padding:13px 12px;background:#1a1a2e;color:#ffffff;font-size:14px;font-weight:800;">GRAND TOTAL</td>
-        <td style="padding:13px 12px;background:#1a1a2e;color:#64b0ff;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
+        <td style="padding:13px 12px;background:#121212;color:#ffffff;font-size:14px;font-weight:800;">ESTIMATED TOTAL</td>
+        <td style="padding:13px 12px;background:#121212;color:#e2e2e2;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
       </tr>
     </table>
   </div>
 
-  <!-- PAYMENT SPLIT -->
+  <!-- SCOPE & PAYMENT TERMS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <table style="width:100%;border-collapse:collapse;">
-      <tr>
-        <td style="width:50%;padding-right:8px;">
-          <div style="background:#2563eb;border-radius:8px;padding:16px;text-align:center;">
-            <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">50% Downpayment to Start</div>
-            <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
-          </div>
-        </td>
-        <td style="width:50%;padding-left:8px;">
-          <div style="background:#0d9488;border-radius:8px;padding:16px;text-align:center;">
-            <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Balance upon Completion</div>
-            <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
-          </div>
-        </td>
-      </tr>
-    </table>
+    <div style="border:1px solid #d0d0d0;border-radius:8px;padding:16px;background:#f3f3f3;">
+      <div style="font-size:10px;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-weight:700;">Scope &amp; Payment Terms</div>
+      <div style="font-size:12px;color:#555;line-height:1.6;">Final project scope, schedule, payment milestones, and due dates will be stated in the approved proposal and service agreement.</div>
+    </div>
   </div>
 
   <!-- TERMS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Terms &amp; Notes</div>
-    ${[
-      "Prices are exact based on your selections. Final confirmation happens after a free consultation.",
-      "Domain registration and web hosting fees are not included and are paid directly by the client.",
-      "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-      "Source code and all project files are fully turned over upon complete payment.",
-      "Changes to scope or features after project kick-off may require additional costing.",
-      "This quote is valid for 30 days from the date of generation.",
-    ]
-      .map(
-        (note, i) => `
-      <div style="display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:#555;line-height:1.6;">
-        <span style="font-weight:700;color:#2563eb;flex-shrink:0;">${i + 1}.</span>
-        <span>${note}</span>
-      </div>`,
-      )
-      .join("")}
+    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Terms &amp; Notes</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+      ${[
+        "This is an indicative estimate based on the selections provided, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+        "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+        "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+        "Source code and project-file handover follow the terms stated in the approved project proposal and service agreement.",
+        "Changes to scope or features after project kick-off may require additional costing.",
+        "Any quotation validity period is stated in the formal proposal.",
+      ]
+        .map(
+          (note, i) => `
+      <tr>
+        <td width="28" valign="top" style="padding:0 8px 8px 0;font-size:12px;font-weight:700;color:#4b5563;line-height:1.6;">${i + 1}.</td>
+        <td valign="top" style="padding:0 0 8px;font-size:12px;color:#555555;line-height:1.6;">${note}</td>
+      </tr>`,
+        )
+        .join("")}
+    </table>
   </div>
 
   <!-- FOOTER -->
-  <div style="background:#1a1a2e;border-radius:0 0 8px 8px;padding:16px 36px;text-align:center;">
+  <div style="background:#121212;border-radius:0 0 8px 8px;padding:16px 36px;text-align:center;">
     <div style="font-size:12px;color:rgba(255,255,255,0.5);">MDS Software Development Services</div>
     <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;">mdstechservices.info@gmail.com &nbsp;·&nbsp; mdstechservices-ph.online</div>
   </div>
 
 </div>`;
-
-    try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: "mdstechservices.info@gmail.com",
-          from_name: trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
-          reply_to: trimmedEmail,
-          name: trimmedName,
-          email: trimmedEmail,
-          company: trimmedCompany || "Not provided",
-          title: `Quote Request: ${stripEmoji(project?.label).replace(/\//g, "-")}`,
-          message: msg,
-          notes: trimmedMessage ? `Note from client: ${trimmedMessage}` : "",
-          time,
-        },
-        EMAILJS_PUBLIC_KEY,
-      );
-    } catch {
-      setStatus("error");
-      setLoading(false);
-      return;
-    }
 
     const featureList = features
       .filter((f) => selectedFeatures.includes(f.id))
@@ -2672,13 +2628,18 @@ export default function Packages() {
       .map((a) => a.label)
       .join(", ");
 
+    // Save the lead before sending the email notification. This ensures that
+    // an EmailJS outage does not discard a quotation request.
+    let firestoreSaved = false;
+    let emailSent = false;
+
     try {
       await addDoc(collection(db, "package_inquiries"), {
         name: trimmedName,
         email: trimmedEmail,
         company: trimmedCompany,
         message: trimmedMessage,
-        projectType: project?.label,
+        projectType: project?.label || "Unspecified project",
         features: featureList,
         scale: scale.label,
         timeline: `${timeline.label} (${timeline.weeks})`,
@@ -2687,11 +2648,92 @@ export default function Packages() {
         pdfExported,
         createdAt: serverTimestamp(),
       });
-    } catch (e) {
-      console.warn("Firestore:", e);
+      firestoreSaved = true;
+    } catch (firestoreError) {
+      console.error("Firestore package inquiry save failed:", firestoreError);
     }
 
-    setStatus("success");
+    try {
+      await sendMdsEmail(
+        EMAILJS_TEMPLATE_IDS.internalNotification,
+        {
+          // Shared internal-notification template for Contact and Packages leads.
+          from_name: trimmedCompany ? `${trimmedName} (${trimmedCompany})` : trimmedName,
+          reply_to: trimmedEmail,
+          name: trimmedName,
+          email: trimmedEmail,
+          company: trimmedCompany || "Not provided",
+          inquiry_type: "Quotation request",
+          title: `Quote Request: ${stripEmoji(project?.label || "Project").replace(/\//g, "-")}`,
+          details: [
+            `Project type: ${stripEmoji(project?.label || "Unspecified project")}`,
+            `Features: ${featureList || "No additional features selected"}`,
+            `Scale: ${scale.label}`,
+            `Timeline: ${timeline.label} (${timeline.weeks})`,
+            `Add-ons: ${addonList || "None"}`,
+            `Estimated package total: ${php(grandTotal)}`,
+            `PDF exported by customer: ${pdfExported ? "Yes" : "No"}`,
+            `Customer message: ${trimmedMessage || "No additional notes provided."}`,
+          ].join("\n"),
+          time,
+        },
+      );
+      emailSent = true;
+    } catch (emailError) {
+      console.error("EmailJS package inquiry notification failed:", {
+        status: emailError?.status,
+        text: emailError?.text,
+        error: emailError,
+      });
+    }
+
+    // Automatically acknowledge the customer after the quotation request is
+    // persisted. This is separate from the existing internal MDS notification.
+    if (firestoreSaved && isEmailTemplateConfigured(EMAILJS_TEMPLATE_IDS.customerCommunication)) {
+      try {
+        await sendMdsEmail(EMAILJS_TEMPLATE_IDS.customerCommunication, {
+          to_email: trimmedEmail,
+          reply_to: "mdstechservices.info@gmail.com",
+          email_subject: "We received your quotation request — MDS Software Development Services",
+          customer_name: trimmedName,
+          is_acknowledgement: true,
+          is_quotation: false,
+          is_follow_up: false,
+          inquiry_type: "Quotation request",
+          inquiry_title: stripEmoji(project?.label || "Project quotation"),
+          request_summary: [
+            `Company: ${trimmedCompany || "Not provided"}`,
+            `Project type: ${stripEmoji(project?.label || "Unspecified project")}`,
+            `Features: ${featureList || "None specified"}`,
+            `Scale: ${scale.label}`,
+            `Timeline: ${timeline.label} (${timeline.weeks})`,
+            `Add-ons: ${addonList || "None"}`,
+            `Estimated package total: ${php(grandTotal)}`,
+            `Message: ${trimmedMessage || "No additional notes provided."}`,
+          ].join("\n"),
+          submitted_at: time,
+        });
+      } catch (acknowledgementError) {
+        console.error("Customer package acknowledgement failed:", {
+          status: acknowledgementError?.status,
+          text: acknowledgementError?.text,
+          error: acknowledgementError,
+        });
+      }
+    }
+
+    if (firestoreSaved && emailSent) {
+      setStatus("success");
+    } else if (firestoreSaved) {
+      setStatus("saved_email_warning");
+    } else if (emailSent) {
+      setStatus("email_only");
+    } else {
+      setStatus("error");
+      setLoading(false);
+      return;
+    }
+
     setForm({ name: "", email: "", company: "", message: "" });
     setLoading(false);
   };
@@ -2700,16 +2742,16 @@ export default function Packages() {
     <PageTransition>
       <div
         style={{
-          background: "#040610",
+          background: "#080808",
           minHeight: "100vh",
           color: "#fff",
           overflowX: "hidden",
         }}
       >
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
           *, *::before, *::after { box-sizing:border-box; }
-          :root { --bg:#040610; --bg2:#070b1a; --border:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45); --blue:#2563eb; --cyan:#06b6d4; }
+          :root { --bg:#080808; --bg2:#101010; --border:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45); --blue:#c9c9c9; --cyan:#858585; }
 
           @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
           @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:0.2} }
@@ -2718,209 +2760,209 @@ export default function Packages() {
           @keyframes slideIn  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
           @keyframes successIn{ from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
           @keyframes expandIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
-          @keyframes pulseBorder { 0%,100%{border-color:rgba(245,158,11,.4)} 50%{border-color:rgba(245,158,11,.9)} }
+          @keyframes pulseBorder { 0%,100%{border-color:rgba(174,174,174,.4)} 50%{border-color:rgba(174,174,174,.9)} }
 
           .pkg-hero{padding:140px 40px 60px;max-width:1100px;margin:0 auto;text-align:center;position:relative}
-          .pkg-glow{position:absolute;width:700px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.1) 0%,transparent 70%);top:0;left:50%;transform:translateX(-50%);pointer-events:none;animation:glow 7s ease-in-out infinite}
-          .pkg-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .5s ease both}
-          .pkg-dot{width:6px;height:6px;background:#60a5fa;border-radius:50%;animation:blink 2s ease infinite}
-          .pkg-title{font-family:'Outfit',sans-serif;font-size:clamp(30px,4.5vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px;animation:fadeUp .6s ease .1s both}
-          .pkg-title span{background:linear-gradient(135deg,#2563eb,#06b6d4,#22d3ee,#06b6d4,#2563eb);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradShift 5s ease infinite}
-          .pkg-sub{font-family:'Outfit',sans-serif;font-size:clamp(14px,1.5vw,17px);color:var(--muted);max-width:540px;margin:0 auto;line-height:1.8;animation:fadeUp .6s ease .2s both}
+          .pkg-glow{position:absolute;width:700px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(210,210,210,.1) 0%,transparent 70%);top:0;left:50%;transform:translateX(-50%);pointer-events:none;animation:glow 7s ease-in-out infinite}
+          .pkg-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;background:rgba(210,210,210,.1);border:1px solid rgba(210,210,210,.25);border-radius:100px;font-family:'DM Mono',monospace;font-size:11px;color:#d3d3d3;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .5s ease both}
+          .pkg-dot{width:6px;height:6px;background:#d3d3d3;border-radius:50%;animation:blink 2s ease infinite}
+          .pkg-title{font-family:'Manrope',sans-serif;font-size:clamp(30px,4.5vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px;animation:fadeUp .6s ease .1s both}
+          .pkg-title span{background:linear-gradient(135deg,#c9c9c9,#858585,#eeeeee,#858585,#c9c9c9);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradShift 5s ease infinite}
+          .pkg-sub{font-family:'Manrope',sans-serif;font-size:clamp(14px,1.5vw,17px);color:var(--muted);max-width:540px;margin:0 auto;line-height:1.8;animation:fadeUp .6s ease .2s both}
 
           .stepper-wrap{max-width:960px;margin:0 auto;padding:0 40px 48px;animation:fadeUp .5s ease .25s both}
           .stepper{display:flex;align-items:center}
           .step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
           .step-item:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 20px);right:calc(-50% + 20px);height:1px;background:var(--border);z-index:0}
-          .step-item:not(:last-child).done::after{background:linear-gradient(90deg,#2563eb,#06b6d4)}
-          .step-circle{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);transition:all .3s ease;position:relative;z-index:1}
-          .step-item.active .step-circle{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:transparent;color:#fff;box-shadow:0 0 20px rgba(37,99,235,.4)}
-          .step-item.done .step-circle{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4);color:#60a5fa}
-          .step-label{font-family:'Outfit',sans-serif;font-size:11px;color:var(--muted);margin-top:8px;font-weight:500;white-space:nowrap}
+          .step-item:not(:last-child).done::after{background:linear-gradient(90deg,#c9c9c9,#858585)}
+          .step-circle{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:all .3s ease;position:relative;z-index:1}
+          .step-item.active .step-circle{background:linear-gradient(135deg,#c9c9c9,#858585);border-color:transparent;color:#fff;box-shadow:0 0 20px rgba(210,210,210,.4)}
+          .step-item.done .step-circle{background:rgba(210,210,210,.2);border-color:rgba(210,210,210,.4);color:#d3d3d3}
+          .step-label{font-family:'Manrope',sans-serif;font-size:11px;color:var(--muted);margin-top:8px;font-weight:500;white-space:nowrap}
           .step-item.active .step-label{color:#fff;font-weight:700}
-          .step-item.done .step-label{color:#60a5fa}
+          .step-item.done .step-label{color:#d3d3d3}
 
           .step-card{max-width:960px;margin:0 auto 40px;padding:0 40px;animation:slideIn .4s cubic-bezier(.4,0,.2,1) both}
 
           .step-card-inner{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:24px;padding:40px;position:relative;overflow:visible}
-          .step-card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent);border-radius:24px 24px 0 0;pointer-events:none}
-          .step-heading{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
-          .step-hint{font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
+          .step-card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent);border-radius:24px 24px 0 0;pointer-events:none}
+          .step-heading{font-family:'Manrope',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
+          .step-hint{font-family:'Manrope',sans-serif;font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
 
           .project-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
           .project-card{padding:20px 16px 16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;cursor:pointer;transition:all .25s ease;text-align:center;position:relative;overflow:visible}
-          .project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(6,182,212,.08));opacity:0;transition:opacity .25s;border-radius:14px}
-          .project-card:hover:not(.disabled){border-color:rgba(37,99,235,.3);transform:translateY(-3px)}
+          .project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(210,210,210,.15),rgba(132,132,132,.08));opacity:0;transition:opacity .25s;border-radius:14px}
+          .project-card:hover:not(.disabled){border-color:rgba(210,210,210,.3);transform:translateY(-3px)}
           .project-card:hover:not(.disabled)::before{opacity:1}
-          .project-card.selected{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.1);transform:translateY(-3px);box-shadow:0 12px 32px rgba(37,99,235,.2)}
+          .project-card.selected{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.1);transform:translateY(-3px);box-shadow:0 12px 32px rgba(210,210,210,.2)}
           .project-card.selected::before{opacity:1}
           .project-card.disabled{cursor:not-allowed;opacity:.38;filter:grayscale(0.6);border-color:rgba(255,255,255,.04);background:rgba(255,255,255,.01)}
           .project-card.disabled::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0px,rgba(255,255,255,.018) 1px,transparent 1px,transparent 8px);border-radius:14px}
           .project-icon{font-size:26px;margin-bottom:8px;display:block}
-          .project-label{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
-          .project-desc{font-family:'Outfit',sans-serif;font-size:11px;color:var(--muted);line-height:1.4}
-          .project-check{position:absolute;top:8px;right:8px;width:16px;height:16px;background:linear-gradient(135deg,#2563eb,#06b6d4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;opacity:0;transition:opacity .2s}
+          .project-label{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
+          .project-desc{font-family:'Manrope',sans-serif;font-size:11px;color:var(--muted);line-height:1.4}
+          .project-check{position:absolute;top:8px;right:8px;width:16px;height:16px;background:linear-gradient(135deg,#c9c9c9,#858585);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;opacity:0;transition:opacity .2s}
           .project-card.selected .project-check{opacity:1}
-          .project-base{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:6px}
-          .disabled-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.06em}
+          .project-base{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:6px}
+          .disabled-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.06em}
 
-          .card-includes-toggle{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:4px 10px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;cursor:pointer;transition:all .2s;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:2}
-          .card-includes-toggle:hover{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4)}
-          .card-includes-panel{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:240px;background:#0d1428;border:1px solid rgba(37,99,235,.3);border-radius:12px;padding:14px;z-index:200;animation:expandIn .2s ease;box-shadow:0 16px 40px rgba(0,0,0,.6);text-align:left}
-          .card-includes-panel::before{content:'';position:absolute;top:-5px;left:50%;width:8px;height:8px;background:#0d1428;border-left:1px solid rgba(37,99,235,.3);border-top:1px solid rgba(37,99,235,.3);transform:translateX(-50%) rotate(45deg)}
-          .cip-title{font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
-          .cip-item{display:flex;align-items:flex-start;gap:6px;font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:5px}
-          .cip-dot{width:4px;height:4px;background:#2563eb;border-radius:50%;flex-shrink:0;margin-top:5px}
+          .card-includes-toggle{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:4px 10px;background:rgba(210,210,210,.1);border:1px solid rgba(210,210,210,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;cursor:pointer;transition:all .2s;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:2}
+          .card-includes-toggle:hover{background:rgba(210,210,210,.2);border-color:rgba(210,210,210,.4)}
+          .card-includes-panel{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:240px;background:#151515;border:1px solid rgba(210,210,210,.3);border-radius:12px;padding:14px;z-index:200;animation:expandIn .2s ease;box-shadow:0 16px 40px rgba(0,0,0,.6);text-align:left}
+          .card-includes-panel::before{content:'';position:absolute;top:-5px;left:50%;width:8px;height:8px;background:#151515;border-left:1px solid rgba(210,210,210,.3);border-top:1px solid rgba(210,210,210,.3);transform:translateX(-50%) rotate(45deg)}
+          .cip-title{font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+          .cip-item{display:flex;align-items:flex-start;gap:6px;font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:5px}
+          .cip-dot{width:4px;height:4px;background:#c9c9c9;border-radius:50%;flex-shrink:0;margin-top:5px}
 
-          .selected-includes-panel{margin-top:20px;padding:20px 24px;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.18);border-radius:16px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .selected-includes-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent)}
+          .selected-includes-panel{margin-top:20px;padding:20px 24px;background:rgba(210,210,210,.05);border:1px solid rgba(210,210,210,.18);border-radius:16px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .selected-includes-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent)}
           .sip-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
           .sip-icon{font-size:20px}
-          .sip-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#fff}
-          .sip-subtitle{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:2px}
+          .sip-title{font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;color:#fff}
+          .sip-subtitle{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:2px}
           .sip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-          .sip-item{display:flex;align-items:flex-start;gap:7px;font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5;padding:7px 10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:8px}
-          .sip-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
+          .sip-item{display:flex;align-items:flex-start;gap:7px;font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5;padding:7px 10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:8px}
+          .sip-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#c9c9c9,#858585);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
 
-          .group-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(37,99,235,.15)}
+          .group-label{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(210,210,210,.15)}
           .group-label:first-child{margin-top:0}
           .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
           .feature-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .18s ease}
-          .feature-item:hover{border-color:rgba(37,99,235,.3);background:rgba(37,99,235,.05)}
-          .feature-item.selected{border-color:rgba(37,99,235,.4);background:rgba(37,99,235,.09)}
-          .feature-item.base-included{cursor:not-allowed;border-color:rgba(37,99,235,.25);background:rgba(37,99,235,.06);opacity:.75}
-          .feature-item.base-included:hover{border-color:rgba(37,99,235,.25);background:rgba(37,99,235,.06)}
-          .base-included-badge{font-family:'JetBrains Mono',monospace;font-size:9px;color:#22d3ee;background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.25);border-radius:100px;padding:2px 7px;white-space:nowrap;margin-top:3px;display:inline-block;letter-spacing:.06em}
+          .feature-item:hover{border-color:rgba(210,210,210,.3);background:rgba(210,210,210,.05)}
+          .feature-item.selected{border-color:rgba(210,210,210,.4);background:rgba(210,210,210,.09)}
+          .feature-item.base-included{cursor:not-allowed;border-color:rgba(210,210,210,.25);background:rgba(210,210,210,.06);opacity:.75}
+          .feature-item.base-included:hover{border-color:rgba(210,210,210,.25);background:rgba(210,210,210,.06)}
+          .base-included-badge{font-family:'DM Mono',monospace;font-size:9px;color:#eeeeee;background:rgba(132,132,132,.12);border:1px solid rgba(132,132,132,.25);border-radius:100px;padding:2px 7px;white-space:nowrap;margin-top:3px;display:inline-block;letter-spacing:.06em}
           .f-check{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0;transition:all .18s;margin-top:2px}
-          .feature-item.selected .f-check{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:transparent}
-          .feature-item.base-included .f-check{background:linear-gradient(135deg,#0ea5e9,#22d3ee);border-color:transparent}
-          .f-name{font-family:'Outfit',sans-serif;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82)}
-          .f-cost{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:1px}
-          .f-desc{font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.38);margin-top:4px;line-height:1.45}
+          .feature-item.selected .f-check{background:linear-gradient(135deg,#c9c9c9,#858585);border-color:transparent}
+          .feature-item.base-included .f-check{background:linear-gradient(135deg,#0ea5e9,#eeeeee);border-color:transparent}
+          .f-name{font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82)}
+          .f-cost{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:1px}
+          .f-desc{font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.38);margin-top:4px;line-height:1.45}
 
-          .total-bar{position:fixed;top:72px;left:0;right:0;width:100%;z-index:100;background:rgba(4,6,16,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(37,99,235,.2);padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-          .total-bar-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
-          .total-bar-value{font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-.03em}
+          .total-bar{position:fixed;top:72px;left:0;right:0;width:100%;z-index:100;background:rgba(8,8,8,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(210,210,210,.2);padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+          .total-bar-label{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+          .total-bar-value{font-family:'Manrope',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-.03em}
           .total-bar-breakdown{display:flex;gap:16px;flex-wrap:wrap}
-          .total-bar-item{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
-          .total-bar-item span{color:#60a5fa}
+          .total-bar-item{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
+          .total-bar-item span{color:#d3d3d3}
 
           .options-grid{display:grid;gap:8px}
           .option-btn{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;cursor:pointer;transition:all .2s ease}
           .option-btn:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
-          .option-btn.selected{border-color:rgba(37,99,235,.45);background:rgba(37,99,235,.08);box-shadow:0 0 18px rgba(37,99,235,.1)}
+          .option-btn.selected{border-color:rgba(210,210,210,.45);background:rgba(210,210,210,.08);box-shadow:0 0 18px rgba(210,210,210,.1)}
           .opt-left{display:flex;align-items:center;gap:10px}
           .opt-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-          .opt-label{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#fff}
-          .opt-sub{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);margin-top:1px}
-          .opt-weeks{font-family:'JetBrains Mono',monospace;font-size:10px;color:#22d3ee;margin-top:3px;letter-spacing:.04em}
+          .opt-label{font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;color:#fff}
+          .opt-sub{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted);margin-top:1px}
+          .opt-weeks{font-family:'DM Mono',monospace;font-size:10px;color:#eeeeee;margin-top:3px;letter-spacing:.04em}
           .opt-right{display:flex;align-items:center;gap:8px}
-          .opt-badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:100px;color:#fbbf24}
-          .opt-add{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.3)}
-          .option-btn.selected .opt-add{color:#60a5fa}
+          .opt-badge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;background:rgba(174,174,174,.1);border:1px solid rgba(174,174,174,.25);border-radius:100px;color:#bcbcbc}
+          .opt-add{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3)}
+          .option-btn.selected .opt-add{color:#d3d3d3}
 
           .addons-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
           .addon-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .18s ease}
-          .addon-item:hover{border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.05)}
-          .addon-item.selected{border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.08)}
-          .addon-item.selected .f-check{background:linear-gradient(135deg,#06b6d4,#22d3ee);border-color:transparent}
+          .addon-item:hover{border-color:rgba(132,132,132,.3);background:rgba(132,132,132,.05)}
+          .addon-item.selected{border-color:rgba(132,132,132,.4);background:rgba(132,132,132,.08)}
+          .addon-item.selected .f-check{background:linear-gradient(135deg,#858585,#eeeeee);border-color:transparent}
 
-          .explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
-          .explainer-toggle:hover{background:rgba(37,99,235,.16);border-color:rgba(37,99,235,.4)}
+          .explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(210,210,210,.08);border:1px solid rgba(210,210,210,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
+          .explainer-toggle:hover{background:rgba(210,210,210,.16);border-color:rgba(210,210,210,.4)}
           .explainer-toggle-icon{font-size:11px;transition:transform .25s;display:inline-block}
           .explainer-toggle-icon.open{transform:rotate(180deg)}
-          .explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent)}
-          .explainer-panel-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
-          .explainer-panel-sub{font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.45);line-height:1.6;margin-bottom:16px}
+          .explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(210,210,210,.05);border:1px solid rgba(210,210,210,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent)}
+          .explainer-panel-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
+          .explainer-panel-sub{font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.45);line-height:1.6;margin-bottom:16px}
           .explainer-points{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
           .explainer-point{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:10px}
           .explainer-point-icon{font-size:18px;flex-shrink:0;margin-top:1px}
-          .explainer-point-title{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:3px}
-          .explainer-point-desc{font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.4);line-height:1.55}
+          .explainer-point-title{font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:3px}
+          .explainer-point-desc{font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.4);line-height:1.55}
 
-          .timeline-explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#fbbf24;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
-          .timeline-explainer-toggle:hover{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.4)}
+          .timeline-explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(174,174,174,.08);border:1px solid rgba(174,174,174,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#bcbcbc;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
+          .timeline-explainer-toggle:hover{background:rgba(174,174,174,.16);border-color:rgba(174,174,174,.4)}
           .timeline-explainer-toggle-icon{font-size:11px;transition:transform .25s;display:inline-block}
           .timeline-explainer-toggle-icon.open{transform:rotate(180deg)}
-          .timeline-explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .timeline-explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.5),rgba(251,191,36,.4),transparent)}
+          .timeline-explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(174,174,174,.04);border:1px solid rgba(174,174,174,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .timeline-explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(174,174,174,.5),rgba(190,190,190,.4),transparent)}
           .timeline-explainer-point{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:10px}
 
-          .pdf-export-banner{padding:18px 22px;margin-bottom:20px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.3);border-radius:14px;display:flex;align-items:center;gap:16px;animation:pulseBorder 2.5s ease infinite;position:relative;overflow:hidden}
-          .pdf-export-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.6),transparent)}
+          .pdf-export-banner{padding:18px 22px;margin-bottom:20px;background:rgba(174,174,174,.06);border:1px solid rgba(174,174,174,.3);border-radius:14px;display:flex;align-items:center;gap:16px;animation:pulseBorder 2.5s ease infinite;position:relative;overflow:hidden}
+          .pdf-export-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(174,174,174,.6),transparent)}
           .pdf-banner-icon{font-size:28px;flex-shrink:0}
-          .pdf-banner-text-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:3px}
-          .pdf-banner-text-sub{font-family:'Outfit',sans-serif;font-size:12px;color:rgba(251,191,36,.65);line-height:1.5}
+          .pdf-banner-text-title{font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;color:#bcbcbc;margin-bottom:3px}
+          .pdf-banner-text-sub{font-family:'Manrope',sans-serif;font-size:12px;color:rgba(190,190,190,.65);line-height:1.5}
           .pdf-banner-right{margin-left:auto;flex-shrink:0}
-          .btn-export-pdf{padding:10px 20px;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .25s ease;box-shadow:0 4px 16px rgba(245,158,11,.3);white-space:nowrap}
-          .btn-export-pdf:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,158,11,.5)}
+          .btn-export-pdf{padding:10px 20px;background:linear-gradient(135deg,#d97706,#a9a9a9);border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .25s ease;box-shadow:0 4px 16px rgba(174,174,174,.3);white-space:nowrap}
+          .btn-export-pdf:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(174,174,174,.5)}
           .btn-export-pdf:disabled{opacity:.6;cursor:wait}
-          .btn-export-pdf-success{padding:10px 20px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#4ade80;cursor:pointer;transition:all .25s ease;white-space:nowrap}
-          .btn-export-pdf-success:hover{background:rgba(34,197,94,.25)}
+          .btn-export-pdf-success{padding:10px 20px;background:rgba(195,195,195,.15);border:1px solid rgba(195,195,195,.3);border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#d2d2d2;cursor:pointer;transition:all .25s ease;white-space:nowrap}
+          .btn-export-pdf-success:hover{background:rgba(195,195,195,.25)}
 
           .quote-box{background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px}
           .q-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:12px}
           .q-row:last-child{border-bottom:none}
-          .q-key{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;flex-shrink:0;padding-top:1px}
-          .q-val{font-family:'Outfit',sans-serif;font-size:13px;color:rgba(255,255,255,.8);font-weight:500;text-align:right;line-height:1.5}
-          .q-cost{font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa;margin-left:8px;flex-shrink:0}
-          .quote-total-box{background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(6,182,212,.09));border:1px solid rgba(37,99,235,.3);border-radius:14px;padding:24px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
-          .quote-total-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.7),rgba(6,182,212,.6),transparent)}
-          .qt-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
-          .qt-value{font-family:'Outfit',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;letter-spacing:-.04em}
-          .qt-note{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);margin-top:8px}
+          .q-key{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;flex-shrink:0;padding-top:1px}
+          .q-val{font-family:'Manrope',sans-serif;font-size:13px;color:rgba(255,255,255,.8);font-weight:500;text-align:right;line-height:1.5}
+          .q-cost{font-family:'DM Mono',monospace;font-size:11px;color:#d3d3d3;margin-left:8px;flex-shrink:0}
+          .quote-total-box{background:linear-gradient(135deg,rgba(210,210,210,.14),rgba(132,132,132,.09));border:1px solid rgba(210,210,210,.3);border-radius:14px;padding:24px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
+          .quote-total-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.7),rgba(132,132,132,.6),transparent)}
+          .qt-label{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+          .qt-value{font-family:'Manrope',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;letter-spacing:-.04em}
+          .qt-note{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted);margin-top:8px}
 
-          .base-includes-accordion{margin-bottom:20px;border:1px solid rgba(37,99,235,.2);border-radius:14px;overflow:hidden}
-          .bia-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(37,99,235,.07);cursor:pointer;transition:background .2s;user-select:none}
-          .bia-header:hover{background:rgba(37,99,235,.12)}
+          .base-includes-accordion{margin-bottom:20px;border:1px solid rgba(210,210,210,.2);border-radius:14px;overflow:hidden}
+          .bia-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(210,210,210,.07);cursor:pointer;transition:background .2s;user-select:none}
+          .bia-header:hover{background:rgba(210,210,210,.12)}
           .bia-left{display:flex;align-items:center;gap:10px}
           .bia-icon{font-size:16px}
-          .bia-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff}
-          .bia-subtitle{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:1px}
-          .bia-chevron{font-size:11px;color:#60a5fa;transition:transform .25s;display:inline-block}
+          .bia-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#fff}
+          .bia-subtitle{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:1px}
+          .bia-chevron{font-size:11px;color:#d3d3d3;transition:transform .25s;display:inline-block}
           .bia-chevron.open{transform:rotate(180deg)}
-          .bia-body{padding:16px 18px;background:rgba(37,99,235,.03);border-top:1px solid rgba(37,99,235,.15);display:grid;grid-template-columns:repeat(2,1fr);gap:6px;animation:expandIn .2s ease}
-          .bia-item{display:flex;align-items:flex-start;gap:7px;font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5}
-          .bia-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
+          .bia-body{padding:16px 18px;background:rgba(210,210,210,.03);border-top:1px solid rgba(210,210,210,.15);display:grid;grid-template-columns:repeat(2,1fr);gap:6px;animation:expandIn .2s ease}
+          .bia-item{display:flex;align-items:flex-start;gap:7px;font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5}
+          .bia-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#c9c9c9,#858585);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
 
           .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
           .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-          .form-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
-          .form-input{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s,background .2s}
+          .form-label{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+          .form-input{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s,background .2s}
           .form-input::placeholder{color:rgba(255,255,255,.2)}
-          .form-input:focus{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.06)}
-          .form-input.error{border-color:rgba(239,68,68,.5);}
-          .form-textarea{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s;resize:vertical;min-height:90px}
+          .form-input:focus{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.06)}
+          .form-input.error{border-color:rgba(190,190,190,.5);}
+          .form-textarea{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s;resize:vertical;min-height:90px}
           .form-textarea::placeholder{color:rgba(255,255,255,.2)}
-          .form-textarea:focus{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.06)}
+          .form-textarea:focus{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.06)}
 
           .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
-          .btn-back{padding:11px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:all .2s}
+          .btn-back{padding:11px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:all .2s}
           .btn-back:hover{background:rgba(255,255,255,.07);color:#fff}
-          .btn-next{padding:11px 26px;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(37,99,235,.3)}
-          .btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px rgba(37,99,235,.5)}
+          .btn-next{padding:11px 26px;background:linear-gradient(135deg,#c9c9c9,#858585);border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(210,210,210,.3)}
+          .btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px rgba(210,210,210,.5)}
           .btn-next:disabled{opacity:.4;cursor:not-allowed}
-          .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.3);transition:all .3s ease;margin-top:6px}
-          .btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 36px rgba(37,99,235,.55)}
+          .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#c9c9c9,#858585);border:none;border-radius:12px;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(210,210,210,.3);transition:all .3s ease;margin-top:6px}
+          .btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 36px rgba(210,210,210,.55)}
           .btn-submit:disabled{opacity:.5;cursor:not-allowed}
 
-          .msg-success{padding:12px 16px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#4ade80;margin-top:12px;text-align:center;animation:successIn .35s ease}
-          .msg-error{padding:12px 16px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#f87171;margin-top:12px;text-align:center}
-          .msg-missing{padding:12px 16px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#fbbf24;margin-top:12px;text-align:center}
+          .msg-success{padding:12px 16px;background:rgba(195,195,195,.1);border:1px solid rgba(195,195,195,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#d2d2d2;margin-top:12px;text-align:center;animation:successIn .35s ease}
+          .msg-error{padding:12px 16px;background:rgba(190,190,190,.1);border:1px solid rgba(190,190,190,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#c8c8c8;margin-top:12px;text-align:center}
+          .msg-missing{padding:12px 16px;background:rgba(180,180,180,.08);border:1px solid rgba(180,180,180,.24);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#c8c8c8;margin-top:12px;text-align:center}
 
           .notes-wrap{max-width:960px;margin:0 auto 80px;padding:0 40px}
           .notes-inner{padding:22px 28px;background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden}
-          .notes-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.4),rgba(6,182,212,.3),transparent)}
-          .notes-title{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
-          .note-item{display:flex;align-items:flex-start;gap:10px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:8px}
-          .note-dot{width:4px;height:4px;background:#2563eb;border-radius:50%;flex-shrink:0;margin-top:8px}
+          .notes-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.4),rgba(132,132,132,.3),transparent)}
+          .notes-title{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+          .note-item{display:flex;align-items:flex-start;gap:10px;font-family:'Manrope',sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+          .note-dot{width:4px;height:4px;background:#c9c9c9;border-radius:50%;flex-shrink:0;margin-top:8px}
 
           .pkg-footer{border-top:1px solid rgba(255,255,255,.06);padding:26px 40px;max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-          .pkg-footer-brand{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.35)}
-          .pkg-footer-right{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted)}
-          .pkg-footer-right a{color:#60a5fa;text-decoration:none}
-          .section-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
+          .pkg-footer-brand{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.35)}
+          .pkg-footer-right{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted)}
+          .pkg-footer-right a{color:#d3d3d3;text-decoration:none}
+          .section-tag{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
 
           @media(max-width:900px){
             .project-grid{grid-template-columns:repeat(2,1fr)}
@@ -2950,15 +2992,41 @@ export default function Packages() {
           <title>Build Your Quote | MDS Software Development Services</title>
           <meta
             name="description"
-            content="Select exactly what you need and get a real-time exact price — no ranges, no guessing. MDS custom software quote builder."
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta property="og:type" content="website" />
+          <meta
+            property="og:url"
+            content="https://mdstechservices-ph.online/packages"
           />
           <meta
             property="og:title"
             content="Build Your Quote | MDS Software Development Services"
           />
           <meta
-            property="og:url"
-            content="https://mdstechservices-ph.online/packages"
+            property="og:description"
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta
+            property="og:image"
+            content="https://mdstechservices-ph.online/logo.png"
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta
+            name="twitter:title"
+            content="Build Your Quote | MDS Software Development Services"
+          />
+          <meta
+            name="twitter:description"
+            content="Configure a project scope and receive an initial cost estimate for MDS website, application, and custom software development services. Final scope and pricing are confirmed after requirements review."
+          />
+          <meta
+            name="twitter:image"
+            content="https://mdstechservices-ph.online/logo.png"
+          />
+          <link
+            rel="canonical"
+            href="https://mdstechservices-ph.online/packages"
           />
         </Helmet>
 
@@ -2966,15 +3034,14 @@ export default function Packages() {
         <section className="pkg-hero">
           <div className="pkg-glow" />
           <div className="pkg-eyebrow">
-            <span className="pkg-dot" /> Exact Pricing · You Choose What You
-            Need
+            <span className="pkg-dot" /> Project Estimate · Configure Your Scope
           </div>
           <h1 className="pkg-title">
-            Build Your <span>Exact Quote</span>
+            Build Your <span>Project Estimate</span>
           </h1>
           <p className="pkg-sub">
             Pick your project type, select the features you need, choose your
-            scale — and get your exact total price instantly.
+            scale — and see an estimated project total based on your selections.
           </p>
         </section>
 
@@ -3033,7 +3100,7 @@ export default function Packages() {
               <div className="step-heading">What are you building?</div>
               <div className="step-hint">
                 Each project type has a base price. Click{" "}
-                <strong style={{ color: "#60a5fa" }}>What's Included</strong> on
+                <strong style={{ color: "#d3d3d3" }}>What's Included</strong> on
                 any card to see what's covered before adding features.
               </div>
               <div className="project-grid">
@@ -3041,8 +3108,24 @@ export default function Packages() {
                   <div
                     key={p.id}
                     className={`project-card ${projectId === p.id ? "selected" : ""} ${p.disabled ? "disabled" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={projectId === p.id}
+                    aria-disabled={p.disabled}
+                    aria-label={`${p.disabled ? "Custom consultation required for" : "Select"} ${p.label}`}
                     onClick={() => {
                       if (!p.disabled) {
+                        setProjectId(p.id);
+                        setExpandedCard(null);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === " " && p.disabled) {
+                        event.preventDefault();
+                        return;
+                      }
+                      if (!p.disabled && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
                         setProjectId(p.id);
                         setExpandedCard(null);
                       }
@@ -3054,7 +3137,7 @@ export default function Packages() {
                     <div className="project-label">{p.label}</div>
                     <div className="project-desc">{p.desc}</div>
                     {p.disabled ? (
-                      <div className="disabled-badge">🔒 Coming Soon</div>
+                      <div className="disabled-badge">Custom Consultation</div>
                     ) : (
                       <>
                         <div className="project-base">Base: {php(p.base)}</div>
@@ -3064,11 +3147,21 @@ export default function Packages() {
                         >
                           <div
                             className="card-includes-toggle"
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={expandedCard === p.id}
                             onClick={(e) => {
                               e.stopPropagation();
                               setExpandedCard(
                                 expandedCard === p.id ? null : p.id,
                               );
+                            }}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                setExpandedCard(expandedCard === p.id ? null : p.id);
+                              }
                             }}
                           >
                             {expandedCard === p.id ? "▴" : "▾"} What's Included
@@ -3139,9 +3232,9 @@ export default function Packages() {
               </div>
               <div className="step-hint">
                 Items marked{" "}
-                <strong style={{ color: "#22d3ee" }}>Base Included</strong> are
+                <strong style={{ color: "#eeeeee" }}>Base Included</strong> are
                 already covered in the base price and cannot be removed. Check
-                any additional features you want — prices shown are exact.
+                any additional features you want — prices shown are estimates for planning.
               </div>
               {Object.entries(groupFeatures(features)).map(([grp, fList]) => (
                 <div key={grp}>
@@ -3199,8 +3292,7 @@ export default function Packages() {
             <div className="step-card-inner">
               <div className="step-heading">Scale, Timeline & Add-ons</div>
               <div className="step-hint">
-                These affect your final price. All values are exact — no
-                multipliers, just fixed add-ons.
+                These options affect the estimate. Timeline ranges are planning targets, not delivery guarantees; actual schedules and pricing are confirmed after MDS reviews the project scope and availability.
               </div>
 
               <span className="section-tag">User Scale</span>
@@ -3244,10 +3336,10 @@ export default function Packages() {
                     style={{
                       marginTop: 14,
                       padding: "10px 14px",
-                      background: "rgba(37,99,235,.08)",
-                      border: "1px solid rgba(37,99,235,.2)",
+                      background: "rgba(210,210,210,.08)",
+                      border: "1px solid rgba(210,210,210,.2)",
                       borderRadius: 8,
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 12,
                       color: "rgba(255,255,255,.55)",
                       lineHeight: 1.6,
@@ -3334,10 +3426,10 @@ export default function Packages() {
                     style={{
                       marginTop: 14,
                       padding: "10px 14px",
-                      background: "rgba(245,158,11,.07)",
-                      border: "1px solid rgba(245,158,11,.2)",
+                      background: "rgba(174,174,174,.07)",
+                      border: "1px solid rgba(174,174,174,.2)",
                       borderRadius: 8,
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 12,
                       color: "rgba(255,255,255,.55)",
                       lineHeight: 1.6,
@@ -3364,7 +3456,7 @@ export default function Packages() {
                     <div className="opt-left">
                       <div
                         className="opt-dot"
-                        style={{ background: "#2563eb" }}
+                        style={{ background: "#c9c9c9" }}
                       />
                       <div>
                         <div className="opt-label">{t.label}</div>
@@ -3406,7 +3498,7 @@ export default function Packages() {
                   ← Back
                 </button>
                 <button className="btn-next" onClick={() => setStep(3)}>
-                  View My Exact Quote →
+                  Review My Estimate →
                 </button>
               </div>
             </div>
@@ -3417,7 +3509,7 @@ export default function Packages() {
         {step === 3 && (
           <div className="step-card" key="s3">
             <div className="step-card-inner">
-              {status === "success" ? (
+              {["success", "saved_email_warning", "email_only"].includes(status) ? (
                 <div
                   style={{
                     textAlign: "center",
@@ -3428,26 +3520,34 @@ export default function Packages() {
                   <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
                   <div
                     style={{
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 22,
                       fontWeight: 800,
                       color: "#fff",
                       marginBottom: 10,
                     }}
                   >
-                    Quote Submitted!
+                    {status === "success" ? "Quote Submitted!" : "Quote Received"}
                   </div>
                   <div
                     style={{
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 14,
                       color: "var(--muted)",
                       lineHeight: 1.7,
                     }}
+                    role="status"
+                    aria-live="polite"
                   >
-                    We've received your exact requirements and pricing.
-                    <br />
-                    We'll reach out within 24 hours to confirm and proceed.
+                    {status === "success" && (
+                      <>We've received and recorded your project requirements and estimated budget. We'll review your request and contact you to discuss the next steps.</>
+                    )}
+                    {status === "saved_email_warning" && (
+                      <>Your quotation request has been recorded. Our email notification could not be sent automatically, but your request is safe and you do not need to submit it again.</>
+                    )}
+                    {status === "email_only" && (
+                      <>Your quotation request was emailed to MDS, but the website could not save its database copy. MDS has received your request; please do not submit it again.</>
+                    )}
                   </div>
                   <button
                     className="btn-next"
@@ -3472,10 +3572,9 @@ export default function Packages() {
                 </div>
               ) : (
                 <>
-                  <div className="step-heading">Your Exact Quote</div>
+                  <div className="step-heading">Your Project Estimate</div>
                   <div className="step-hint">
-                    This is your exact price based on everything you selected —
-                    no surprises.
+                    This estimate is based on your current selections. Final scope, schedule, and pricing will be confirmed after a requirements review.
                   </div>
 
                   <div className="pdf-export-banner">
@@ -3497,8 +3596,9 @@ export default function Packages() {
                         <button
                           className="btn-export-pdf-success"
                           onClick={handleExportPDF}
+                          disabled={pdfGenerating}
                         >
-                          ↓ Download Again
+                          {pdfGenerating ? "Generating..." : "↓ Download Again"}
                         </button>
                       ) : (
                         <button
@@ -3610,20 +3710,29 @@ export default function Packages() {
                       ),
                     )}
                     <div className="quote-total-box">
-                      <div className="qt-label">Your Exact Total</div>
+                      <div className="qt-label">Estimated Project Total</div>
                       <div className="qt-value">{php(grandTotal)}</div>
                       <div className="qt-note">
-                        50% downpayment ({php(grandTotal / 2)}) to start ·
-                        Balance upon completion
+                        Final scope, schedule, and payment milestones are confirmed in the approved proposal and service agreement.
                       </div>
                     </div>
                   </div>
 
+                  <form className="quote-contact-form" onSubmit={handleSubmit} noValidate>
                   <span className="section-tag">Your Contact Details</span>
                   <div className="form-row">
                     <div className="form-group">
-                      <label className="form-label">Full Name *</label>
+                      <label className="form-label" htmlFor="quote-full-name">Full Name *</label>
                       <input
+                        id="quote-full-name"
+                        name="name"
+                        autoComplete="name"
+                        aria-required="true"
+                        aria-invalid={status === "missing" && form.name.trim().length < 2}
+                        aria-describedby={status === "missing" && form.name.trim().length < 2 ? "quote-name-error" : undefined}
+                        required
+                        minLength={2}
+                        maxLength={100}
                         className={`form-input${status === "missing" && !form.name.trim() ? " error" : ""}`}
                         type="text"
                         placeholder="Juan dela Cruz"
@@ -3634,8 +3743,16 @@ export default function Packages() {
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Email Address *</label>
+                      <label className="form-label" htmlFor="quote-email">Email Address *</label>
                       <input
+                        id="quote-email"
+                        name="email"
+                        autoComplete="email"
+                        aria-required="true"
+                        aria-invalid={status === "invalidemail"}
+                        aria-describedby={status === "invalidemail" ? "quote-email-error" : undefined}
+                        required
+                        maxLength={254}
                         className={`form-input${status === "invalidemail" ? " error" : ""}`}
                         type="email"
                         placeholder="juan@email.com"
@@ -3647,10 +3764,14 @@ export default function Packages() {
                     </div>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Company / Organization</label>
+                    <label className="form-label" htmlFor="quote-company">Company / Organization</label>
                     <input
+                      id="quote-company"
+                      name="company"
+                      autoComplete="organization"
                       className="form-input"
                       type="text"
+                      maxLength={150}
                       placeholder="Optional"
                       value={form.company}
                       onChange={(e) =>
@@ -3659,8 +3780,11 @@ export default function Packages() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Additional Notes</label>
+                    <label className="form-label" htmlFor="quote-notes">Additional Notes</label>
                     <textarea
+                      id="quote-notes"
+                      name="message"
+                      maxLength={3000}
                       className="form-textarea"
                       placeholder="Anything else we should know?"
                       value={form.message}
@@ -3671,34 +3795,42 @@ export default function Packages() {
                   </div>
                   <button
                     className="btn-submit"
-                    onClick={handleSubmit}
-                    disabled={
-                      loading ||
-                      !form.name.trim() ||
-                      !form.email.trim() ||
-                      !isValidEmail(form.email.trim())
-                    }
+                    type="submit"
+                    disabled={loading}
+                    aria-busy={loading}
                   >
                     {loading ? "Sending..." : "Submit My Quote →"}
                   </button>
                   {status === "error" && (
-                    <div className="msg-error">
-                      Something went wrong. Please try again.
+                    <div className="msg-error" role="alert">
+                      Something went wrong while sending your request. Please try again or email MDS directly.
                     </div>
                   )}
                   {status === "missing" && (
-                    <div className="msg-missing">
-                      Please fill in your full name.
+                    <div className="msg-missing" id="quote-name-error" role="alert">
+                                            Please enter your full name using at least 2 characters.
                     </div>
                   )}
                   {status === "invalidemail" && (
-                    <div className="msg-missing">
+                    <div className="msg-missing" id="quote-email-error" role="alert">
                       Please enter a valid email address (e.g. juan@email.com).
+                    </div>
+                  )}
+                  {status === "tooLong" && (
+                    <div className="msg-missing" role="alert">
+                      Please shorten your details: name (100 characters), email (254), company (150), and additional notes (3,000 maximum).
+                    </div>
+                  )}
+
+                  {pdfError && (
+                    <div className="msg-error" role="alert">
+                      The PDF could not be generated. Please try again or contact MDS if the issue continues.
                     </div>
                   )}
 
                   <div className="btn-row" style={{ marginTop: 14 }}>
                     <button
+                      type="button"
                       className="btn-back"
                       onClick={() => {
                         setStatus("");
@@ -3708,6 +3840,7 @@ export default function Packages() {
                       ← Adjust Selections
                     </button>
                   </div>
+                  </form>
                 </>
               )}
             </div>
@@ -3719,10 +3852,10 @@ export default function Packages() {
           <div className="notes-inner">
             <div className="notes-title">{"// important notes"}</div>
             {[
-              "All prices shown are exact based on your selections. Final confirmation happens after a free consultation.",
-              "Domain registration and web hosting fees are not included and are paid directly by the client.",
-              "50% downpayment is required to start the project. Remaining 50% is due upon completion and turnover.",
-              "Source code and all project files are fully turned over upon complete payment.",
+              "This is an indicative estimate based on your selections, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
+              "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
+              "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
+              "Source code and project files are turned over in accordance with the payment and handover terms in the signed agreement.",
               "Changes to scope or features after project kick-off may require additional costing.",
             ].map((n, i) => (
               <div key={i} className="note-item">
@@ -3735,7 +3868,7 @@ export default function Packages() {
 
         <footer
           style={{
-            background: "#040610",
+            background: "#080808",
             borderTop: "1px solid rgba(255,255,255,0.06)",
           }}
         >

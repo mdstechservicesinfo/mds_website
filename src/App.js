@@ -9,6 +9,8 @@ import Projects from './pages/Projects';
 import Contact from './pages/Contact';
 import Packages from './pages/Packages';
 import NotFound from './pages/NotFound';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
 import CustomCursor from './components/CustomCursor';
 
 function ScrollToTop() {
@@ -32,6 +34,8 @@ function AnimatedRoutes() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/packages" element={<Packages />} />
         <Route path="/contact"  element={<Contact />} />
+        <Route path="/secretlogin" element={<AdminLogin />} />
+        <Route path="/secretlogin/dashboard" element={<AdminDashboard />} />
         <Route path="*"         element={<NotFound />} />
       </Routes>
     </AnimatePresence>

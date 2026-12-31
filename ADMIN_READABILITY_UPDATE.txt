@@ -1,0 +1,26 @@
+MDS PHASE 2 — ADMIN READABILITY UPDATE
+
+This full project archive includes a focused readability update for the administrator login and dashboard.
+
+What changed:
+- Increased dashboard navigation and status labels to readable 13–14 px sizes.
+- Increased overview descriptions, lead table content, customer details, notes, reminders, quotation history, and form controls.
+- Increased table headings and status badges for easier scanning.
+- Increased form field text and button sizes.
+- Improved contrast for secondary labels and metadata.
+- Removed the tiny font-size overrides previously applied on mobile layouts.
+- Kept the existing layout, color palette, Firebase integration, EmailJS configuration, lead-management features, and quotation PDF workflow intact.
+
+Validation:
+- Admin CSS parsed successfully with PostCSS.
+- Existing homepage test passed (1 suite, 1 test).
+- Production build was attempted but exceeded the available test runtime; no successful production-build result is claimed.
+
+Installation:
+1. Keep a backup copy of your current mds_website folder.
+2. Extract this archive.
+3. Open the extracted mds_website folder in VS Code.
+4. Run npm install if node_modules is not present.
+5. Run npm start.
+
+Do not share Firebase service-account private keys. This archive does not include node_modules or a Firebase service-account private key.
