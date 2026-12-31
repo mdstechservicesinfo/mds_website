@@ -17,15 +17,15 @@ function Projects() {
 
   return (
     <PageTransition>
-      <div style={{ background: '#040610', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
+      <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
-            --bg2: #070b1a;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
+            --bg2: #101010;
             --border: rgba(255,255,255,0.07);
             --muted: rgba(255,255,255,0.45);
           }
@@ -74,7 +74,7 @@ function Projects() {
             position: absolute;
             width: 500px; height: 500px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 0; right: 0;
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
@@ -84,12 +84,12 @@ function Projects() {
             align-items: center;
             gap: 8px;
             padding: 5px 14px 5px 10px;
-            background: rgba(37,99,235,0.1);
-            border: 1px solid rgba(37,99,235,0.25);
+            background: rgba(210,210,210,0.1);
+            border: 1px solid rgba(210,210,210,0.25);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 28px;
@@ -97,21 +97,21 @@ function Projects() {
           }
           .eyebrow-dot {
             width: 6px; height: 6px;
-            background: #60a5fa;
+            background: #d3d3d3;
             border-radius: 50%;
             animation: blink 2s ease infinite;
           }
           .section-tag {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             margin-bottom: 16px;
             display: block;
           }
           .page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 5vw, 64px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -120,7 +120,7 @@ function Projects() {
             animation: fadeUp 0.65s ease 0.1s both;
           }
           .page-title span {
-            background: linear-gradient(135deg, #2563eb, #06b6d4, #22d3ee, #06b6d4, #2563eb);
+            background: linear-gradient(135deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -128,7 +128,7 @@ function Projects() {
             animation: gradientShift 5s ease infinite;
           }
           .page-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(15px, 1.5vw, 18px);
             color: var(--muted);
             max-width: 600px;
@@ -168,16 +168,16 @@ function Projects() {
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(37,99,235,0.6), rgba(6,182,212,0.5), transparent);
+            background: linear-gradient(90deg, transparent, rgba(210,210,210,0.6), rgba(132,132,132,0.5), transparent);
             opacity: 0;
             transition: opacity 0.4s;
           }
           .project-card:hover::before { opacity: 1; }
           .project-card:hover {
-            border-color: rgba(37,99,235,0.3);
-            background: rgba(37,99,235,0.05);
+            border-color: rgba(210,210,210,0.3);
+            background: rgba(210,210,210,0.05);
             transform: translateY(-6px);
-            box-shadow: 0 24px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(37,99,235,0.1);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(210,210,210,0.1);
           }
           .project-card.featured {
             grid-column: span 2;
@@ -191,17 +191,17 @@ function Projects() {
             align-items: center;
             gap: 6px;
             padding: 4px 12px;
-            background: rgba(37,99,235,0.1);
-            border: 1px solid rgba(37,99,235,0.2);
+            background: rgba(210,210,210,0.1);
+            border: 1px solid rgba(210,210,210,0.2);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.08em;
             width: fit-content;
           }
           .project-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 22px;
             font-weight: 800;
             color: #fff;
@@ -209,7 +209,7 @@ function Projects() {
             line-height: 1.2;
           }
           .project-card p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: var(--muted);
             line-height: 1.7;
@@ -217,7 +217,7 @@ function Projects() {
           }
           .project-features { display: flex; flex-direction: column; gap: 8px; }
           .project-features h4 {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
             color: rgba(255,255,255,0.35);
             letter-spacing: 0.1em;
@@ -228,7 +228,7 @@ function Projects() {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             color: rgba(255,255,255,0.6);
             transition: color 0.2s;
@@ -236,24 +236,24 @@ function Projects() {
           .feature-item:hover { color: rgba(255,255,255,0.9); }
           .feature-dot {
             width: 6px; height: 6px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 50%;
             flex-shrink: 0;
             transition: transform 0.2s, box-shadow 0.2s;
           }
-          .feature-item:hover .feature-dot { transform: scale(1.4); box-shadow: 0 0 6px rgba(37,99,235,0.5); }
+          .feature-item:hover .feature-dot { transform: scale(1.4); box-shadow: 0 0 6px rgba(210,210,210,0.5); }
           .project-link {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 10px 20px;
-            background: rgba(37,99,235,0.15);
-            border: 1px solid rgba(37,99,235,0.3);
+            background: rgba(210,210,210,0.15);
+            border: 1px solid rgba(210,210,210,0.3);
             border-radius: 10px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             font-weight: 600;
-            color: #60a5fa;
+            color: #d3d3d3;
             text-decoration: none;
             transition: all 0.3s ease;
             width: fit-content;
@@ -264,7 +264,7 @@ function Projects() {
           .project-link::before {
             content: '';
             position: absolute; inset: 0;
-            background: linear-gradient(90deg, transparent, rgba(37,99,235,0.15), transparent);
+            background: linear-gradient(90deg, transparent, rgba(210,210,210,0.15), transparent);
             background-size: 200%;
             animation: shimmer 2.5s linear infinite;
             opacity: 0;
@@ -272,10 +272,10 @@ function Projects() {
           }
           .project-link:hover::before { opacity: 1; }
           .project-link:hover {
-            background: rgba(37,99,235,0.25);
+            background: rgba(210,210,210,0.25);
             color: #fff;
             transform: translateX(4px);
-            border-color: rgba(37,99,235,0.5);
+            border-color: rgba(210,210,210,0.5);
           }
 
           /* EXPERIENCE */
@@ -300,27 +300,27 @@ function Projects() {
             position: absolute;
             bottom: 0; left: 0; right: 0;
             height: 2px;
-            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            background: linear-gradient(90deg, #c9c9c9, #858585);
             transform: scaleX(0);
             transform-origin: left;
             transition: transform 0.4s ease;
           }
           .exp-card:hover::after { transform: scaleX(1); }
           .exp-card:hover {
-            border-color: rgba(37,99,235,0.25);
-            background: rgba(37,99,235,0.04);
+            border-color: rgba(210,210,210,0.25);
+            background: rgba(210,210,210,0.04);
             transform: translateY(-4px);
             box-shadow: 0 16px 32px rgba(0,0,0,0.2);
           }
           .exp-icon { font-size: 24px; margin-bottom: 14px; display: block; transition: transform 0.3s; }
           .exp-card:hover .exp-icon { transform: scale(1.15) rotate(-5deg); }
           .exp-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 16px; font-weight: 700; color: #fff;
             letter-spacing: -0.02em; margin-bottom: 8px;
           }
           .exp-card p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 400;
           }
 
@@ -337,32 +337,32 @@ function Projects() {
             position: absolute;
             width: 600px; height: 400px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
           }
           .cta-wrap h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(28px, 4vw, 48px);
             font-weight: 900; letter-spacing: -0.04em; line-height: 1.1;
             margin-bottom: 16px; position: relative;
           }
           .cta-wrap p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 16px; color: var(--muted);
             max-width: 440px; margin: 0 auto 40px;
             line-height: 1.7; position: relative; font-weight: 400;
           }
           .btn-main {
             padding: 14px 32px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 700; font-size: 15px; color: #fff;
             text-decoration: none;
-            box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+            box-shadow: 0 8px 32px rgba(210,210,210,0.35);
             transition: all 0.3s ease;
             display: inline-block;
             position: relative; overflow: hidden;
@@ -373,7 +373,7 @@ function Projects() {
             opacity: 0; transition: opacity 0.3s;
           }
           .btn-main:hover::before { opacity: 1; }
-          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(37,99,235,0.55); }
+          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(210,210,210,0.55); }
 
           /* FOOTER */
           .footer {
@@ -381,9 +381,9 @@ function Projects() {
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto;
           }
-          .footer-brand { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
-          .footer-right { font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--muted); }
-          .footer-right a { color: #60a5fa; text-decoration: none; }
+          .footer-brand { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
+          .footer-right { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--muted); }
+          .footer-right a { color: #d3d3d3; text-decoration: none; }
 
           @media (max-width: 1024px) {
             .exp-grid { grid-template-columns: repeat(2, 1fr); }
@@ -435,8 +435,8 @@ function Projects() {
         <div className="projects-section">
           <div className="projects-inner">
             <span className="section-tag reveal">// deployed projects</span>
-            <h2 className="reveal" style={{ fontFamily: "'Outfit',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
-              Live & <span style={{ color: '#60a5fa' }}>Deployed</span>
+            <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+              Live & <span style={{ color: '#d3d3d3' }}>Deployed</span>
             </h2>
             <div className="projects-grid">
 
@@ -496,8 +496,8 @@ function Projects() {
         {/* EXPERIENCE HIGHLIGHTS */}
         <div className="exp-section">
           <span className="section-tag reveal">// expertise</span>
-          <h2 className="reveal" style={{ fontFamily: "'Outfit',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
-            What We've <span style={{ color: '#60a5fa' }}>Mastered</span>
+          <h2 className="reveal" style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+            What We've <span style={{ color: '#d3d3d3' }}>Mastered</span>
           </h2>
           <div className="exp-grid">
             {[
@@ -520,13 +520,13 @@ function Projects() {
         {/* CTA */}
         <div className="cta-wrap">
           <div className="cta-glow" />
-          <h2 className="reveal">Want Us to Build<br /><span style={{ color: '#60a5fa' }}>Your Project?</span></h2>
+          <h2 className="reveal">Want Us to Build<br /><span style={{ color: '#d3d3d3' }}>Your Project?</span></h2>
           <p className="reveal reveal-d1">Let's create something amazing together. Reach out and let's get started.</p>
           <Link to="/contact" className="btn-main reveal reveal-d2">Start Your Project →</Link>
         </div>
 
         {/* FOOTER */}
-        <footer style={{ background: '#040610', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">

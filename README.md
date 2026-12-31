@@ -1,70 +1,44 @@
-# Getting Started with Create React App
+# MDS Software Development Services — Website Redesign
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This is a redesign of the **original MDS website project**, not a replacement template. The original React application structure, page content, routing, assets, and interactive behavior have been retained while the visual system has been restyled into a restrained dark monochrome direction.
 
-## Available Scripts
+## What was redesigned
 
-In the project directory, you can run:
+- A black / charcoal / graphite / silver palette replaces the original blue-cyan neon theme.
+- Typography now uses Manrope with DM Mono for technical labels.
+- Navigation, buttons, cards, forms, focus states, and surface treatments have been refined for a quieter, more premium presentation.
+- Existing reveal animations, page transitions, animated counters, particles, and interactive effects remain in the original pages; their accent colors are now neutral.
 
-### `npm start`
+## What was preserved
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- Original pages and routes: Home, About, Services, Projects, Packages, Contact, and Not Found.
+- Original project entries, including Romance Travel Group, ARM Solution Enterprises, and 3drPrototyping.
+- Original Packages configurator, feature selection rules, estimate calculations, PDF quotation generation, and inquiry submission behavior.
+- Original Contact form validation, EmailJS submission, and Firestore storage.
+- Existing Firebase configuration, analytics, public assets, SEO metadata, and Firebase Hosting configuration.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Run locally
 
-### `npm test`
+Requirements: Node.js and npm.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install
+npm start
+```
 
-### `npm run build`
+The development server normally opens at `http://localhost:3000`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Production build and Firebase Hosting
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+npm run build
+firebase deploy --only hosting
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The project is configured to deploy the generated `build` folder through Firebase Hosting.
 
-### `npm run eject`
+## Notes
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- `node_modules` is intentionally not included in the ZIP; install dependencies with `npm install`.
+- Google Fonts are loaded from Google Fonts at runtime.
+- The existing Firebase and EmailJS integrations are preserved; confirm those services and their credentials are still active in your own accounts before production deployment.

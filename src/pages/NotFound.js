@@ -79,13 +79,13 @@ function NotFound() {
 
           if (isHead) {
             // bright white-cyan head — matches CustomCursor
-            ctx.fillStyle = `rgba(200,240,255,${Math.min(col.opacity * 5, 0.35)})`;
+            ctx.fillStyle = `rgba(232,232,232,${Math.min(col.opacity * 5, 0.35)})`;
           } else {
             // cyan body — matches CustomCursor
-            ctx.fillStyle = `rgba(6,182,212,${Math.min(fade * col.opacity * 3.5, 0.22)})`;
+            ctx.fillStyle = `rgba(132,132,132,${Math.min(fade * col.opacity * 3.5, 0.22)})`;
           }
 
-          ctx.font = `${FONT_SIZE}px "JetBrains Mono", monospace`;
+          ctx.font = `${FONT_SIZE}px "DM Mono", monospace`;
           ctx.fillText(col.chars[ci] || rand(CHARS), col.x, cy);
         }
       });
@@ -120,7 +120,7 @@ function NotFound() {
     <PageTransition>
       <div
         style={{
-          background: "#040610",
+          background: "#080808",
           minHeight: "100vh",
           color: "#fff",
           overflowX: "hidden",
@@ -133,12 +133,12 @@ function NotFound() {
         </Helmet>
 
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
             --border: rgba(255,255,255,0.07);
             --text-muted: rgba(255,255,255,0.45);
           }
@@ -156,12 +156,12 @@ function NotFound() {
           }
           @keyframes codeGlow {
             0%,100% {
-              filter: drop-shadow(0 0 20px rgba(37,99,235,0.4))
-                      drop-shadow(0 0 60px rgba(37,99,235,0.15));
+              filter: drop-shadow(0 0 20px rgba(210,210,210,0.4))
+                      drop-shadow(0 0 60px rgba(210,210,210,0.15));
             }
             50% {
-              filter: drop-shadow(0 0 40px rgba(6,182,212,0.6))
-                      drop-shadow(0 0 100px rgba(37,99,235,0.25));
+              filter: drop-shadow(0 0 40px rgba(132,132,132,0.6))
+                      drop-shadow(0 0 100px rgba(210,210,210,0.25));
             }
           }
           @keyframes scanLine {
@@ -190,9 +190,9 @@ function NotFound() {
             pointer-events: none;
             background: radial-gradient(
               ellipse 70% 70% at 50% 50%,
-              rgba(4,6,16,0.55) 0%,
-              rgba(4,6,16,0.82) 55%,
-              rgba(4,6,16,0.97) 100%
+              rgba(8,8,8,0.55) 0%,
+              rgba(8,8,8,0.82) 55%,
+              rgba(8,8,8,0.97) 100%
             );
           }
           .nf-page {
@@ -217,12 +217,12 @@ function NotFound() {
             align-items: center;
             gap: 8px;
             padding: 5px 14px 5px 10px;
-            background: rgba(239,68,68,0.08);
-            border: 1px solid rgba(239,68,68,0.2);
+            background: rgba(190,190,190,0.08);
+            border: 1px solid rgba(190,190,190,0.2);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #f87171;
+            color: #c8c8c8;
             letter-spacing: 0.1em;
             text-transform: uppercase;
             margin-bottom: 32px;
@@ -230,10 +230,10 @@ function NotFound() {
           }
           .nf-eyebrow-dot {
             width: 6px; height: 6px;
-            background: #f87171;
+            background: #c8c8c8;
             border-radius: 50%;
             animation: blink 1.2s ease infinite;
-            box-shadow: 0 0 6px rgba(239,68,68,0.6);
+            box-shadow: 0 0 6px rgba(190,190,190,0.6);
           }
 
           /* 404 */
@@ -247,17 +247,17 @@ function NotFound() {
             position: absolute;
             left: -10%; right: -10%;
             height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(6,182,212,0.7), rgba(37,99,235,0.7), transparent);
+            background: linear-gradient(90deg, transparent, rgba(132,132,132,0.7), rgba(210,210,210,0.7), transparent);
             pointer-events: none;
             animation: scanLine 4s linear infinite;
           }
           .nf-code {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(110px, 20vw, 200px);
             font-weight: 900;
             letter-spacing: -0.06em;
             line-height: 1;
-            background: linear-gradient(135deg, #fff 0%, #60a5fa 40%, #06b6d4 70%, #2563eb 100%);
+            background: linear-gradient(135deg, #fff 0%, #d3d3d3 40%, #858585 70%, #c9c9c9 100%);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -269,14 +269,14 @@ function NotFound() {
 
           .nf-divider {
             width: 60px; height: 2px;
-            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            background: linear-gradient(90deg, #c9c9c9, #858585);
             margin: 0 auto 24px;
             border-radius: 2px;
-            box-shadow: 0 0 10px rgba(37,99,235,0.4);
+            box-shadow: 0 0 10px rgba(210,210,210,0.4);
             animation: fadeUp 0.5s ease 0.2s both;
           }
           .nf-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(20px, 3vw, 30px);
             font-weight: 800;
             letter-spacing: -0.03em;
@@ -285,7 +285,7 @@ function NotFound() {
             animation: fadeUp 0.5s ease 0.25s both;
           }
           .nf-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 15px;
             color: var(--text-muted);
             line-height: 1.8;
@@ -305,15 +305,15 @@ function NotFound() {
           }
           .btn-main {
             padding: 14px 32px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 700;
             font-size: 15px;
             color: #fff;
             text-decoration: none;
             letter-spacing: -0.01em;
-            box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+            box-shadow: 0 8px 32px rgba(210,210,210,0.35);
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
@@ -326,13 +326,13 @@ function NotFound() {
             transition: opacity 0.3s;
           }
           .btn-main:hover::before { opacity: 1; }
-          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(37,99,235,0.55); }
+          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(210,210,210,0.55); }
           .btn-ghost {
             padding: 14px 32px;
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 600;
             font-size: 15px;
             color: rgba(255,255,255,0.7);
@@ -341,9 +341,9 @@ function NotFound() {
             transition: all 0.3s ease;
           }
           .btn-ghost:hover {
-            border-color: rgba(37,99,235,0.4);
+            border-color: rgba(210,210,210,0.4);
             color: #fff;
-            background: rgba(37,99,235,0.08);
+            background: rgba(210,210,210,0.08);
             transform: translateY(-3px);
           }
 
@@ -370,20 +370,20 @@ function NotFound() {
             stroke-dasharray: 283;
             stroke-dashoffset: 0;
             animation: countdownStroke 10s linear forwards;
-            filter: drop-shadow(0 0 4px rgba(37,99,235,0.5));
+            filter: drop-shadow(0 0 4px rgba(210,210,210,0.5));
           }
           .nf-countdown-num {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 16px;
             font-weight: 500;
-            color: #60a5fa;
+            color: #d3d3d3;
             line-height: 1;
           }
           .nf-countdown-label {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 10px;
             color: var(--text-muted);
             letter-spacing: 0.1em;
@@ -404,7 +404,7 @@ function NotFound() {
             background: rgba(255,255,255,0.03);
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 10px;
             color: rgba(255,255,255,0.35);
             text-decoration: none;
@@ -413,11 +413,11 @@ function NotFound() {
             transition: all 0.25s ease;
           }
           .nf-nav-link:hover {
-            border-color: rgba(37,99,235,0.35);
-            color: #60a5fa;
-            background: rgba(37,99,235,0.07);
+            border-color: rgba(210,210,210,0.35);
+            color: #d3d3d3;
+            background: rgba(210,210,210,0.07);
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(37,99,235,0.1);
+            box-shadow: 0 4px 12px rgba(210,210,210,0.1);
           }
 
           @media (max-width: 480px) {
@@ -474,8 +474,8 @@ function NotFound() {
                         x2="100%"
                         y2="0%"
                       >
-                        <stop offset="0%" stopColor="#2563eb" />
-                        <stop offset="100%" stopColor="#06b6d4" />
+                        <stop offset="0%" stopColor="#c9c9c9" />
+                        <stop offset="100%" stopColor="#858585" />
                       </linearGradient>
                     </defs>
                     <circle className="track" cx="28" cy="28" r="24" />

@@ -72,13 +72,13 @@ function MobileEffect() {
           let alpha;
           if (isHead) {
             alpha = col.opacity * 5;
-            ctx.fillStyle = `rgba(200,240,255,${Math.min(alpha, 0.35)})`;
+            ctx.fillStyle = `rgba(232,232,232,${Math.min(alpha, 0.35)})`;
           } else {
             alpha = fade * col.opacity * 3.5;
-            ctx.fillStyle = `rgba(6,182,212,${Math.min(alpha, 0.22)})`;
+            ctx.fillStyle = `rgba(132,132,132,${Math.min(alpha, 0.22)})`;
           }
 
-          ctx.font = `${FONT_SIZE}px "JetBrains Mono", monospace`;
+          ctx.font = `${FONT_SIZE}px "DM Mono", monospace`;
           ctx.fillText(col.chars[ci] || rand(CHARS), col.x, cy);
         }
       });
@@ -210,8 +210,8 @@ function DesktopCursor() {
     function trailColor(p) {
       const t = p.life / p.maxLife;
       if (t > 0.8)  return `rgba(220,245,255,${((t - 0.8) / 0.2) * 0.85})`;
-      if (t > 0.45) return `rgba(6,182,212,${0.2 + ((t - 0.45) / 0.35) * 0.55})`;
-      return `rgba(37,99,235,${(t / 0.45) * 0.4})`;
+      if (t > 0.45) return `rgba(132,132,132,${0.2 + ((t - 0.45) / 0.35) * 0.55})`;
+      return `rgba(210,210,210,${(t / 0.45) * 0.4})`;
     }
 
     const tick = () => {
@@ -249,13 +249,13 @@ function DesktopCursor() {
             let alpha;
             if (isHead) {
               alpha = col.opacity * 5 * idleAlpha.current;
-              ambCtx.fillStyle = `rgba(200,240,255,${Math.min(alpha, 0.35)})`;
+              ambCtx.fillStyle = `rgba(232,232,232,${Math.min(alpha, 0.35)})`;
             } else {
               alpha = fade * col.opacity * idleAlpha.current * 3.5;
-              ambCtx.fillStyle = `rgba(6,182,212,${Math.min(alpha, 0.22)})`;
+              ambCtx.fillStyle = `rgba(132,132,132,${Math.min(alpha, 0.22)})`;
             }
 
-            ambCtx.font         = `${FONT_SIZE}px "JetBrains Mono", monospace`;
+            ambCtx.font         = `${FONT_SIZE}px "DM Mono", monospace`;
             ambCtx.textAlign    = 'center';
             ambCtx.textBaseline = 'top';
             ambCtx.fillText(col.chars[ci] || rand(CHARS), col.x, cy);
@@ -281,9 +281,9 @@ function DesktopCursor() {
         }
 
         trailCtx.save();
-        trailCtx.shadowColor = `rgba(6,182,212,${(p.life / p.maxLife) * 0.5})`;
+        trailCtx.shadowColor = `rgba(132,132,132,${(p.life / p.maxLife) * 0.5})`;
         trailCtx.shadowBlur  = 8;
-        trailCtx.font        = `${p.size}px "JetBrains Mono", monospace`;
+        trailCtx.font        = `${p.size}px "DM Mono", monospace`;
         trailCtx.fillStyle   = trailColor(p);
         trailCtx.fillText(p.char, p.x, p.y);
         trailCtx.restore();

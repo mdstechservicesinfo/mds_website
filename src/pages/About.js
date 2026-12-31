@@ -20,15 +20,15 @@ function About() {
 
   return (
     <PageTransition>
-      <div style={{ background: '#040610', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
+      <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
-            --bg2: #070b1a;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
+            --bg2: #101010;
             --border: rgba(255,255,255,0.07);
             --muted: rgba(255,255,255,0.45);
           }
@@ -63,11 +63,11 @@ function About() {
             to { opacity: 1; transform: translateX(0); }
           }
           @keyframes glowPulse {
-            0%,100% { box-shadow: 0 0 20px rgba(37,99,235,0.2), 0 0 0 1px rgba(37,99,235,0.15); }
-            50% { box-shadow: 0 0 40px rgba(6,182,212,0.35), 0 0 0 1px rgba(6,182,212,0.3); }
+            0%,100% { box-shadow: 0 0 20px rgba(210,210,210,0.2), 0 0 0 1px rgba(210,210,210,0.15); }
+            50% { box-shadow: 0 0 40px rgba(132,132,132,0.35), 0 0 0 1px rgba(132,132,132,0.3); }
           }
           @keyframes dotBlink {
-            0%,100% { opacity: 1; box-shadow: 0 0 6px #22d3ee; }
+            0%,100% { opacity: 1; box-shadow: 0 0 6px #eeeeee; }
             50% { opacity: 0.3; box-shadow: none; }
           }
           @keyframes modalBackdropIn {
@@ -102,8 +102,8 @@ function About() {
           }
 
           @keyframes avatarGlow {
-            0%,100% { box-shadow: 0 0 0 3px rgba(37,99,235,0.35), 0 0 24px rgba(37,99,235,0.2); }
-            50% { box-shadow: 0 0 0 3px rgba(6,182,212,0.45), 0 0 40px rgba(6,182,212,0.3); }
+            0%,100% { box-shadow: 0 0 0 3px rgba(210,210,210,0.35), 0 0 24px rgba(210,210,210,0.2); }
+            50% { box-shadow: 0 0 0 3px rgba(132,132,132,0.45), 0 0 40px rgba(132,132,132,0.3); }
           }
           @keyframes tagSlideIn {
             from { opacity: 0; transform: translateX(-8px); }
@@ -132,22 +132,22 @@ function About() {
             position: absolute;
             width: 500px; height: 500px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 0; right: 0;
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
           }
           .section-tag {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             margin-bottom: 16px;
             display: block;
           }
           .page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 5vw, 64px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -156,7 +156,7 @@ function About() {
             animation: fadeUp 0.65s ease 0.05s both;
           }
           .page-title span {
-            background: linear-gradient(135deg, #2563eb, #06b6d4, #22d3ee, #06b6d4, #2563eb);
+            background: linear-gradient(135deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -164,7 +164,7 @@ function About() {
             animation: gradientShift 5s ease infinite;
           }
           .page-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(15px, 1.5vw, 18px);
             color: var(--muted);
             max-width: 600px;
@@ -185,7 +185,7 @@ function About() {
             text-align: center;
           }
           .overview-left h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(24px, 2.5vw, 36px);
             font-weight: 800;
             letter-spacing: -0.03em;
@@ -193,7 +193,7 @@ function About() {
             margin-bottom: 20px;
           }
           .overview-left p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 15px;
             color: var(--muted);
             line-height: 1.8;
@@ -203,45 +203,45 @@ function About() {
           .mv-section { padding: 100px 40px; max-width: 1280px; margin: 0 auto; }
           .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 56px; }
           .mv-card { padding: 40px; border-radius: 20px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: all 0.3s ease; }
-          .mv-card.mission { background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(6,182,212,0.04) 100%); border-color: rgba(37,99,235,0.2); }
-          .mv-card.vision { background: linear-gradient(135deg, rgba(6,182,212,0.08) 0%, rgba(37,99,235,0.04) 100%); border-color: rgba(6,182,212,0.2); }
+          .mv-card.mission { background: linear-gradient(135deg, rgba(210,210,210,0.08) 0%, rgba(132,132,132,0.04) 100%); border-color: rgba(210,210,210,0.2); }
+          .mv-card.vision { background: linear-gradient(135deg, rgba(132,132,132,0.08) 0%, rgba(210,210,210,0.04) 100%); border-color: rgba(132,132,132,0.2); }
           .mv-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
-          .mv-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; display: block; }
-          .mv-card.mission .mv-label { color: #60a5fa; }
-          .mv-card.vision .mv-label { color: #22d3ee; }
-          .mv-card h3 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; color: #fff; }
-          .mv-card p { font-family: 'Outfit', sans-serif; font-size: 15px; color: var(--muted); line-height: 1.8; font-weight: 400; }
+          .mv-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; display: block; }
+          .mv-card.mission .mv-label { color: #d3d3d3; }
+          .mv-card.vision .mv-label { color: #eeeeee; }
+          .mv-card h3 { font-family: 'Manrope', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 16px; color: #fff; }
+          .mv-card p { font-family: 'Manrope', sans-serif; font-size: 15px; color: var(--muted); line-height: 1.8; font-weight: 400; }
 
           .values-section { padding: 100px 40px; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
           .values-inner { max-width: 1280px; margin: 0 auto; }
           .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
           .value-card { padding: 28px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 16px; transition: all 0.3s ease; position: relative; overflow: hidden; }
-          .value-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(37,99,235,0.5), rgba(6,182,212,0.5), transparent); opacity: 0; transition: opacity 0.4s; }
+          .value-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(210,210,210,0.5), rgba(132,132,132,0.5), transparent); opacity: 0; transition: opacity 0.4s; }
           .value-card:hover::before { opacity: 1; }
-          .value-card:hover { border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.05); transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.25); }
-          .value-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(37,99,235,0.5); letter-spacing: 0.1em; margin-bottom: 12px; }
-          .value-card h3 { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.02em; }
-          .value-card p { font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 400; }
+          .value-card:hover { border-color: rgba(210,210,210,0.3); background: rgba(210,210,210,0.05); transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.25); }
+          .value-num { font-family: 'DM Mono', monospace; font-size: 11px; color: rgba(210,210,210,0.5); letter-spacing: 0.1em; margin-bottom: 12px; }
+          .value-card h3 { font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.02em; }
+          .value-card p { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 400; }
 
           .obj-section { padding: 100px 40px; max-width: 1280px; margin: 0 auto; }
           .obj-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
           .obj-item { display: flex; align-items: flex-start; gap: 16px; padding: 24px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; transition: all 0.3s ease; }
-          .obj-item:hover { border-color: rgba(37,99,235,0.25); background: rgba(37,99,235,0.04); transform: translateX(4px); }
-          .obj-dot { width: 8px; height: 8px; background: linear-gradient(135deg, #2563eb, #06b6d4); border-radius: 50%; flex-shrink: 0; margin-top: 6px; transition: transform 0.2s, box-shadow 0.2s; }
-          .obj-item:hover .obj-dot { transform: scale(1.4); box-shadow: 0 0 8px rgba(37,99,235,0.5); }
-          .obj-item p { font-family: 'Outfit', sans-serif; font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; font-weight: 400; }
+          .obj-item:hover { border-color: rgba(210,210,210,0.25); background: rgba(210,210,210,0.04); transform: translateX(4px); }
+          .obj-dot { width: 8px; height: 8px; background: linear-gradient(135deg, #c9c9c9, #858585); border-radius: 50%; flex-shrink: 0; margin-top: 6px; transition: transform 0.2s, box-shadow 0.2s; }
+          .obj-item:hover .obj-dot { transform: scale(1.4); box-shadow: 0 0 8px rgba(210,210,210,0.5); }
+          .obj-item p { font-family: 'Manrope', sans-serif; font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; font-weight: 400; }
 
           .cta-wrap { padding: 100px 40px; text-align: center; position: relative; overflow: hidden; }
-          .cta-glow { position: absolute; width: 600px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: glow1Pulse 6s ease-in-out infinite; }
-          .cta-wrap h2 { font-family: 'Outfit', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 16px; position: relative; }
-          .cta-wrap p { font-family: 'Outfit', sans-serif; font-size: 16px; color: var(--muted); max-width: 440px; margin: 0 auto 40px; line-height: 1.7; position: relative; font-weight: 400; }
-          .btn-main { padding: 14px 32px; background: linear-gradient(135deg, #2563eb, #06b6d4); border-radius: 12px; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; box-shadow: 0 8px 32px rgba(37,99,235,0.35); transition: all 0.3s ease; display: inline-block; position: relative; overflow: hidden; }
-          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(37,99,235,0.55); }
+          .cta-glow { position: absolute; width: 600px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; animation: glow1Pulse 6s ease-in-out infinite; }
+          .cta-wrap h2 { font-family: 'Manrope', sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 16px; position: relative; }
+          .cta-wrap p { font-family: 'Manrope', sans-serif; font-size: 16px; color: var(--muted); max-width: 440px; margin: 0 auto 40px; line-height: 1.7; position: relative; font-weight: 400; }
+          .btn-main { padding: 14px 32px; background: linear-gradient(135deg, #c9c9c9, #858585); border-radius: 12px; font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 15px; color: #fff; text-decoration: none; box-shadow: 0 8px 32px rgba(210,210,210,0.35); transition: all 0.3s ease; display: inline-block; position: relative; overflow: hidden; }
+          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(210,210,210,0.55); }
 
           .footer { padding: 32px 40px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 1280px; margin: 0 auto; }
-          .footer-brand { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
-          .footer-right { font-family: 'Outfit', sans-serif; font-size: 13px; color: var(--muted); }
-          .footer-right a { color: #60a5fa; text-decoration: none; }
+          .footer-brand { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5); }
+          .footer-right { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--muted); }
+          .footer-right a { color: #d3d3d3; text-decoration: none; }
 
           /* RESPONSIVE */
           @media (max-width: 768px) {
@@ -305,8 +305,8 @@ function About() {
 
         <div className="mv-section">
           <span className="section-tag reveal">{'// mission & vision'}</span>
-          <h2 className="reveal" style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-            Our Purpose &<br /><span style={{ color: '#60a5fa' }}>Our Direction</span>
+          <h2 className="reveal" style={{ fontFamily: "'Manrope', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+            Our Purpose &<br /><span style={{ color: '#d3d3d3' }}>Our Direction</span>
           </h2>
           <div className="mv-grid">
             <div className="mv-card mission reveal reveal-d1">
@@ -325,7 +325,7 @@ function About() {
         <div className="values-section">
           <div className="values-inner">
             <span className="section-tag reveal">{'// core values'}</span>
-            <h2 className="reveal" style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+            <h2 className="reveal" style={{ fontFamily: "'Manrope', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
               What We Stand For
             </h2>
             <div className="values-grid">
@@ -349,8 +349,8 @@ function About() {
 
         <div className="obj-section">
           <span className="section-tag reveal">{'// business objectives'}</span>
-          <h2 className="reveal" style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
-            Where We&apos;re <span style={{ color: '#60a5fa' }}>Headed</span>
+          <h2 className="reveal" style={{ fontFamily: "'Manrope', sans-serif", fontSize: 'clamp(28px, 3vw, 42px)', fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.1 }}>
+            Where We&apos;re <span style={{ color: '#d3d3d3' }}>Headed</span>
           </h2>
           <div className="obj-list">
             {[
@@ -371,12 +371,12 @@ function About() {
 
         <div className="cta-wrap">
           <div className="cta-glow" />
-          <h2 className="reveal">Ready to Work<br /><span style={{ color: '#60a5fa' }}>With Us?</span></h2>
+          <h2 className="reveal">Ready to Work<br /><span style={{ color: '#d3d3d3' }}>With Us?</span></h2>
           <p className="reveal reveal-d1">Let&apos;s build something great together. Reach out and let&apos;s talk about your project.</p>
           <Link to="/contact" className="btn-main reveal reveal-d2">Get In Touch →</Link>
         </div>
 
-        <footer style={{ background: '#040610', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">

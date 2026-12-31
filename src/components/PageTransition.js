@@ -15,7 +15,7 @@ export default function PageTransition({ children }) {
       exit="exit"
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       style={{
-        background: '#040610',
+        background: '#080808',
         minHeight: '100vh',
 
         // FIX 1: Creates a new stacking context so the exiting page's

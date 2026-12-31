@@ -142,23 +142,23 @@ function Contact() {
 
   return (
     <PageTransition>
-      <div style={{ background: '#040610', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
+      <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
-            --bg2: #070b1a;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
+            --bg2: #101010;
             --border: rgba(255,255,255,0.07);
             --muted: rgba(255,255,255,0.45);
             --error: #ef4444;
-            --error-bg: rgba(239,68,68,0.08);
-            --error-border: rgba(239,68,68,0.45);
+            --error-bg: rgba(190,190,190,0.08);
+            --error-border: rgba(190,190,190,0.45);
             --valid: #22c55e;
-            --valid-bg: rgba(34,197,94,0.06);
-            --valid-border: rgba(34,197,94,0.35);
+            --valid-bg: rgba(195,195,195,0.06);
+            --valid-border: rgba(195,195,195,0.35);
           }
 
           .contact * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -176,17 +176,17 @@ function Contact() {
             50% { background-position: 100% 50%; }
           }
           @keyframes inputFocusPulse {
-            0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.3); }
-            70% { box-shadow: 0 0 0 6px rgba(37,99,235,0); }
-            100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+            0% { box-shadow: 0 0 0 0 rgba(210,210,210,0.3); }
+            70% { box-shadow: 0 0 0 6px rgba(210,210,210,0); }
+            100% { box-shadow: 0 0 0 0 rgba(210,210,210,0); }
           }
           @keyframes successSlide {
             from { opacity: 0; transform: translateY(-8px); }
             to { opacity: 1; transform: translateY(0); }
           }
           @keyframes btnPulse {
-            0%,100% { box-shadow: 0 8px 32px rgba(37,99,235,0.35); }
-            50% { box-shadow: 0 8px 40px rgba(37,99,235,0.6); }
+            0%,100% { box-shadow: 0 8px 32px rgba(210,210,210,0.35); }
+            50% { box-shadow: 0 8px 40px rgba(210,210,210,0.6); }
           }
           @keyframes errorShake {
             0%,100% { transform: translateX(0); }
@@ -227,22 +227,22 @@ function Contact() {
             position: absolute;
             width: 500px; height: 500px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.1) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.1) 0%, transparent 70%);
             top: 0; right: 0;
             pointer-events: none;
             animation: glow1Pulse 6s ease-in-out infinite;
           }
           .section-tag {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             margin-bottom: 16px;
             display: block;
           }
           .page-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 5vw, 64px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -251,7 +251,7 @@ function Contact() {
             animation: fadeUp 0.65s ease 0.05s both;
           }
           .page-title span {
-            background: linear-gradient(135deg, #2563eb, #06b6d4, #22d3ee, #06b6d4, #2563eb);
+            background: linear-gradient(135deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -259,7 +259,7 @@ function Contact() {
             animation: gradientShift 5s ease infinite;
           }
           .page-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(15px, 1.5vw, 18px);
             color: var(--muted);
             max-width: 600px;
@@ -280,7 +280,7 @@ function Contact() {
 
           .contact-info { display: flex; flex-direction: column; gap: 24px; }
           .contact-info-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 22px;
             font-weight: 800;
             letter-spacing: -0.02em;
@@ -288,7 +288,7 @@ function Contact() {
             margin-bottom: 8px;
           }
           .contact-info-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: var(--muted);
             line-height: 1.7;
@@ -305,13 +305,13 @@ function Contact() {
             transition: all 0.3s ease;
           }
           .contact-detail:hover {
-            border-color: rgba(37,99,235,0.25);
-            background: rgba(37,99,235,0.04);
+            border-color: rgba(210,210,210,0.25);
+            background: rgba(210,210,210,0.04);
             transform: translateX(4px);
           }
           .contact-detail-icon {
             width: 40px; height: 40px;
-            background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(6,182,212,0.2));
+            background: linear-gradient(135deg, rgba(210,210,210,0.2), rgba(132,132,132,0.2));
             border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
             font-size: 18px;
@@ -320,15 +320,15 @@ function Contact() {
           }
           .contact-detail:hover .contact-detail-icon { transform: scale(1.1) rotate(-5deg); }
           .contact-detail-text h4 {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.1em;
             text-transform: uppercase;
             margin-bottom: 4px;
           }
           .contact-detail-text p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: rgba(255,255,255,0.75);
             font-weight: 400;
@@ -342,9 +342,9 @@ function Contact() {
             border-radius: 20px;
             transition: border-color 0.3s ease;
           }
-          .contact-form-wrap:focus-within { border-color: rgba(37,99,235,0.2); }
+          .contact-form-wrap:focus-within { border-color: rgba(210,210,210,0.2); }
           .form-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 20px;
             font-weight: 800;
             color: #fff;
@@ -352,7 +352,7 @@ function Contact() {
             margin-bottom: 8px;
           }
           .form-subtitle {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: var(--muted);
             margin-bottom: 32px;
@@ -372,7 +372,7 @@ function Contact() {
             position: relative;
           }
           .form-group label {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
             color: rgba(255,255,255,0.5);
             letter-spacing: 0.1em;
@@ -383,8 +383,8 @@ function Contact() {
             transition: color 0.2s;
           }
           /* Label color shifts when field is touched */
-          .form-group.is-error label { color: rgba(239,68,68,0.8); }
-          .form-group.is-valid label { color: rgba(34,197,94,0.7); }
+          .form-group.is-error label { color: rgba(190,190,190,0.8); }
+          .form-group.is-valid label { color: rgba(195,195,195,0.7); }
 
           /* ── Input wrapper for icon overlay ── */
           .input-wrap {
@@ -415,7 +415,7 @@ function Contact() {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 10px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 15px;
             color: #fff;
             outline: none;
@@ -424,9 +424,9 @@ function Contact() {
           }
           .form-input::placeholder { color: rgba(255,255,255,0.25); }
           .form-input:focus {
-            border-color: rgba(37,99,235,0.5);
-            background: rgba(37,99,235,0.06);
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+            border-color: rgba(210,210,210,0.5);
+            background: rgba(210,210,210,0.06);
+            box-shadow: 0 0 0 3px rgba(210,210,210,0.12);
           }
 
           /* ── Error state ── */
@@ -437,7 +437,7 @@ function Contact() {
           }
           .form-input.input-error:focus {
             border-color: var(--error-border);
-            box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+            box-shadow: 0 0 0 3px rgba(190,190,190,0.15);
           }
 
           /* ── Valid state ── */
@@ -447,7 +447,7 @@ function Contact() {
           }
           .form-input.input-valid:focus {
             border-color: var(--valid-border);
-            box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+            box-shadow: 0 0 0 3px rgba(195,195,195,0.12);
           }
 
           /* ── Textarea ── */
@@ -456,7 +456,7 @@ function Contact() {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 10px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 15px;
             color: #fff;
             outline: none;
@@ -467,9 +467,9 @@ function Contact() {
           }
           .form-textarea::placeholder { color: rgba(255,255,255,0.25); }
           .form-textarea:focus {
-            border-color: rgba(37,99,235,0.5);
-            background: rgba(37,99,235,0.06);
-            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+            border-color: rgba(210,210,210,0.5);
+            background: rgba(210,210,210,0.06);
+            box-shadow: 0 0 0 3px rgba(210,210,210,0.12);
           }
           .form-textarea.input-error {
             border-color: var(--error-border);
@@ -478,7 +478,7 @@ function Contact() {
           }
           .form-textarea.input-error:focus {
             border-color: var(--error-border);
-            box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+            box-shadow: 0 0 0 3px rgba(190,190,190,0.15);
           }
           .form-textarea.input-valid {
             border-color: var(--valid-border);
@@ -486,14 +486,14 @@ function Contact() {
           }
           .form-textarea.input-valid:focus {
             border-color: var(--valid-border);
-            box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+            box-shadow: 0 0 0 3px rgba(195,195,195,0.12);
           }
 
           /* ── Field error message ── */
           .field-error {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #f87171;
+            color: #c8c8c8;
             letter-spacing: 0.03em;
             animation: errorFadeIn 0.2s ease both;
             display: flex;
@@ -515,28 +515,28 @@ function Contact() {
             min-height: 18px;
           }
           .char-count {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
             letter-spacing: 0.03em;
             transition: color 0.2s;
           }
           .char-count.insufficient { color: rgba(255,255,255,0.3); }
-          .char-count.reaching { color: #fbbf24; }
+          .char-count.reaching { color: #bcbcbc; }
           .char-count.sufficient { color: var(--valid); }
 
           /* ── Submit button ── */
           .btn-submit {
             width: 100%;
             padding: 16px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border: none;
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 700;
             font-size: 16px;
             color: #fff;
             cursor: pointer;
-            box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+            box-shadow: 0 8px 32px rgba(210,210,210,0.35);
             transition: all 0.3s ease;
             margin-top: 8px;
             position: relative;
@@ -553,7 +553,7 @@ function Contact() {
           .btn-submit:not(:disabled) { animation: btnPulse 3s ease-in-out infinite; }
           .btn-submit:not(:disabled):hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 48px rgba(37,99,235,0.55);
+            box-shadow: 0 12px 48px rgba(210,210,210,0.55);
             animation: none;
           }
           .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; animation: none; }
@@ -561,24 +561,24 @@ function Contact() {
           /* ── Status banners ── */
           .success-msg {
             padding: 16px 20px;
-            background: rgba(34,197,94,0.1);
-            border: 1px solid rgba(34,197,94,0.25);
+            background: rgba(195,195,195,0.1);
+            border: 1px solid rgba(195,195,195,0.25);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
-            color: #4ade80;
+            color: #d2d2d2;
             margin-top: 16px;
             text-align: center;
             animation: successSlide 0.4s ease both;
           }
           .error-msg {
             padding: 16px 20px;
-            background: rgba(239,68,68,0.1);
-            border: 1px solid rgba(239,68,68,0.25);
+            background: rgba(190,190,190,0.1);
+            border: 1px solid rgba(190,190,190,0.25);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
-            color: #f87171;
+            color: #c8c8c8;
             margin-top: 16px;
             text-align: center;
             animation: successSlide 0.4s ease both;
@@ -597,17 +597,17 @@ function Contact() {
             margin: 0 auto;
           }
           .footer-brand {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             font-weight: 700;
             color: rgba(255,255,255,0.5);
           }
           .footer-right {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             color: var(--muted);
           }
-          .footer-right a { color: #60a5fa; text-decoration: none; }
+          .footer-right a { color: #d3d3d3; text-decoration: none; }
 
           @media (max-width: 768px) {
             .page-hero { padding: 120px 20px 60px; }
@@ -791,7 +791,7 @@ function Contact() {
           </div>
         </div>
 
-        <footer style={{ background: '#040610', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">

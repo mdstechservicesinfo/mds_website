@@ -1,0 +1,90 @@
+/* MDS / NOIR SYSTEM — visual redesign layer over the original site */
+:root {
+  color-scheme: dark;
+  --mds-bg: #080808;
+  --mds-bg-elevated: #101010;
+  --mds-panel: #141414;
+  --mds-panel-hover: #191919;
+  --mds-line: rgba(255,255,255,.105);
+  --mds-line-strong: rgba(255,255,255,.2);
+  --mds-white: #f1f1ef;
+  --mds-silver: #c9c9c7;
+  --mds-muted: #929292;
+  --mds-dim: #656565;
+  --mds-display: 'Manrope', sans-serif;
+  --mds-mono: 'DM Mono', monospace;
+}
+html { scroll-behavior: smooth; background: var(--mds-bg); }
+body { margin: 0; background: var(--mds-bg) !important; color: var(--mds-white); font-family: var(--mds-display); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: #dededb; color: #090909; }
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: #090909; }
+::-webkit-scrollbar-thumb { background: #393939; border: 2px solid #090909; border-radius: 12px; }
+::-webkit-scrollbar-thumb:hover { background: #777; }
+a, button, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 1px solid #d7d7d7 !important; outline-offset: 4px; }
+
+/* Navigation: restrained glass, metallic wordmark, quiet active-state indicator. */
+.nav-wrap { background: rgba(8,8,8,.82) !important; border-bottom: 1px solid rgba(255,255,255,.09) !important; box-shadow: 0 12px 40px rgba(0,0,0,.22) !important; backdrop-filter: blur(24px) saturate(.35) !important; -webkit-backdrop-filter: blur(24px) saturate(.35) !important; }
+.brand-mds { background: linear-gradient(135deg,#f0f0ee 8%,#999 92%) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; filter: none !important; animation: none !important; }
+.brand-divider { background: linear-gradient(to bottom,transparent,rgba(255,255,255,.38),transparent) !important; }
+.brand-text-bottom { color: #858585 !important; }
+.nav-links a { border-radius: 4px !important; }
+.nav-links a::after { background: linear-gradient(90deg,#eee,#777) !important; height: 1px !important; }
+.nav-links a:hover { background: rgba(255,255,255,.035) !important; }
+.nav-cta,.mobile-cta { background: linear-gradient(135deg,#e7e7e4,#a5a5a2) !important; color: #0a0a0a !important; border: 1px solid rgba(255,255,255,.18) !important; border-radius: 4px !important; box-shadow: 0 8px 24px rgba(0,0,0,.24) !important; }
+.nav-cta:hover { box-shadow: 0 10px 30px rgba(0,0,0,.4) !important; transform: translateY(-2px) !important; }
+.nav-progress { background: linear-gradient(90deg,#555,#f1f1f1,#888) !important; height: 1px !important; }
+.mobile-nav { background: rgba(8,8,8,.98) !important; border-color: var(--mds-line) !important; }
+.mobile-nav a.active { color: #eee !important; background: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.16) !important; }
+
+/* Typography and page rhythm */
+h1,h2,h3,h4 { text-wrap: balance; }
+.page-title,.hero-title,.section-heading,.cta-wrap h2,.page-hero h1 { letter-spacing: -.055em !important; }
+.page-desc,.hero-desc { max-width: 690px; }
+.section-tag,.hero-eyebrow,.trusted-label,.stat-label { font-family: var(--mds-mono) !important; letter-spacing: .16em !important; }
+
+/* Neutral, architectural surfaces */
+.svc-card,.why-card,.value-card,.mv-card,.obj-item,.project-card,.package-card,.feature-item,.option-btn,.addon-item,.explainer-panel,.selected-includes-panel,.card-includes-panel,.contact-info-card,.contact-form,.form-card {
+  border-color: rgba(255,255,255,.105) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.18) !important;
+}
+.svc-card,.why-card,.value-card,.mv-card,.obj-item,.project-card,.package-card,.feature-item,.option-btn,.addon-item { border-radius: 8px !important; }
+.svc-card,.why-card,.value-card,.mv-card,.obj-item,.project-card,.package-card { background-color: rgba(255,255,255,.025) !important; }
+.svc-card:hover,.why-card:hover,.value-card:hover,.obj-item:hover,.project-card:hover,.package-card:hover { background-color: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.27) !important; box-shadow: 0 22px 46px rgba(0,0,0,.36) !important; }
+.feature-item:hover,.feature-item.selected,.option-btn:hover,.option-btn.selected,.addon-item:hover,.addon-item.selected { background: rgba(255,255,255,.065) !important; border-color: rgba(255,255,255,.24) !important; box-shadow: none !important; }
+.selected-includes-panel,.explainer-panel { background: rgba(255,255,255,.035) !important; }
+.total-bar { background: rgba(8,8,8,.96) !important; border-bottom-color: rgba(255,255,255,.18) !important; backdrop-filter: blur(22px) !important; }
+
+/* Buttons: crisp edges and subtle tactile movement. */
+.btn-main,.nav-cta,.mobile-cta,.contact-submit,.submit-btn {
+  background: linear-gradient(135deg,#ededeb,#a7a7a4) !important;
+  color: #090909 !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.28) !important;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,filter .28s ease !important;
+}
+.btn-main:hover,.contact-submit:hover,.submit-btn:hover { transform: translateY(-3px) !important; box-shadow: 0 14px 34px rgba(0,0,0,.38) !important; filter: brightness(1.04); }
+.btn-ghost { border: 1px solid rgba(255,255,255,.2) !important; border-radius: 4px !important; background: rgba(255,255,255,.018) !important; color: #e6e6e6 !important; }
+.btn-ghost:hover { border-color: rgba(255,255,255,.45) !important; background: rgba(255,255,255,.06) !important; }
+
+/* Remove the old neon bloom; retain ambient depth and fine movement. */
+.hero-glow-1,.hero-glow-2,.page-hero-glow,.cta-glow { filter: grayscale(1) !important; opacity: .38 !important; }
+.hero-grid { opacity: .22 !important; }
+.hero-particle { background: rgba(220,220,220,.55) !important; box-shadow: 0 0 12px rgba(220,220,220,.18) !important; }
+.eyebrow-dot,.obj-dot,.check-icon,.project-check,.f-check,.cip-dot { filter: grayscale(1) !important; }
+
+/* Forms and calculator controls */
+input,textarea,select { accent-color: #d0d0d0; }
+input:not([type=checkbox]):not([type=radio]),textarea,select { background-color: #0c0c0c !important; border-color: rgba(255,255,255,.14) !important; color: #f0f0f0 !important; }
+input:focus,textarea:focus,select:focus { border-color: rgba(255,255,255,.55) !important; box-shadow: 0 0 0 3px rgba(255,255,255,.045) !important; }
+input::placeholder,textarea::placeholder { color: #686868 !important; }
+
+/* Footer and fine detail */
+.footer { border-top-color: var(--mds-line) !important; }
+.footer-brand,.footer-right,.footer-right a { color: #a7a7a7 !important; }
+hr { border-color: var(--mds-line) !important; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

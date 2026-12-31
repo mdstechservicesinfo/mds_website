@@ -1718,7 +1718,7 @@ const SCALES = [
     label: "Medium",
     sub: "10–100 users",
     add: 50000,
-    color: "#06b6d4",
+    color: "#858585",
   },
   {
     id: "large",
@@ -1732,7 +1732,7 @@ const SCALES = [
     label: "Enterprise",
     sub: "1000+ users",
     add: 400000,
-    color: "#f59e0b",
+    color: "#a9a9a9",
   },
 ];
 
@@ -2413,11 +2413,11 @@ export default function Packages() {
       .filter((f) => selectedFeatures.includes(f.id) && f.cost > 0)
       .map(
         (f, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f8f9fc"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#555;font-weight:600;">${stripEmoji(f.group)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;font-weight:600;">${stripEmoji(f.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#444;line-height:1.5;">${f.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#2563eb;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(f.cost)}</td>
+    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#555;font-weight:600;">${stripEmoji(f.group)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(f.label)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${f.desc || ""}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(f.cost)}</td>
     </tr>`,
       )
       .join("");
@@ -2425,10 +2425,10 @@ export default function Packages() {
     const addonRows = ADDONS.filter((a) => selectedAddons.includes(a.id))
       .map(
         (a, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f8f9fc"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;font-weight:600;">${stripEmoji(a.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#444;line-height:1.5;">${a.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#2563eb;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(a.cost)}</td>
+    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(a.label)}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${a.desc || ""}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(a.cost)}</td>
     </tr>`,
       )
       .join("");
@@ -2437,7 +2437,7 @@ export default function Packages() {
       .map(
         (item, i) => `
     <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f0fdf8"};">
-      <td style="padding:9px 12px;border:1px solid #e0e4ea;font-size:12px;color:#1a1a2e;">${item}</td>
+      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;">${item}</td>
     </tr>`,
       )
       .join("");
@@ -2446,16 +2446,16 @@ export default function Packages() {
 <div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f4f6fb;padding:0;">
 
   <!-- HEADER -->
-  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #2563eb;">
+  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #c9c9c9;">
     <table style="width:100%;border-collapse:collapse;">
       <tr>
         <td style="vertical-align:top;">
-          <div style="font-size:13px;font-weight:700;color:#1a1a2e;">MDS Software Development Services</div>
+          <div style="font-size:13px;font-weight:700;color:#121212;">MDS Software Development Services</div>
           <div style="font-size:11px;color:#888;margin-top:3px;">mdstechservices.info@gmail.com</div>
           <div style="font-size:11px;color:#888;">mdstechservices-ph.online</div>
         </td>
         <td style="text-align:right;vertical-align:top;">
-          <div style="font-size:26px;font-weight:900;color:#1a1a2e;letter-spacing:-0.5px;">PROJECT QUOTE</div>
+          <div style="font-size:26px;font-weight:900;color:#121212;letter-spacing:-0.5px;">PROJECT QUOTE</div>
           <div style="font-size:11px;color:#888;margin-top:4px;">Date: ${new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}</div>
           <div style="font-size:11px;color:#888;">Ref: MDS-${Date.now().toString().slice(-8)}</div>
         </td>
@@ -2465,40 +2465,40 @@ export default function Packages() {
 
   <!-- ESTIMATED TOTAL BANNER -->
   <div style="background:#ffffff;padding:28px 36px;">
-    <div style="border:1.5px solid #2563eb;border-radius:8px;padding:22px;text-align:center;background:#f0f4ff;">
-      <div style="font-size:11px;color:#2563eb;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
-      <div style="font-size:36px;font-weight:900;color:#1a1a2e;letter-spacing:-1px;">${php(grandTotal)}</div>
+    <div style="border:1.5px solid #c9c9c9;border-radius:8px;padding:22px;text-align:center;background:#f0f4ff;">
+      <div style="font-size:11px;color:#c9c9c9;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
+      <div style="font-size:36px;font-weight:900;color:#121212;letter-spacing:-1px;">${php(grandTotal)}</div>
       <div style="font-size:12px;color:#666;margin-top:8px;">
-        50% downpayment to start: <strong style="color:#2563eb;">${php(grandTotal / 2)}</strong>
+        50% downpayment to start: <strong style="color:#c9c9c9;">${php(grandTotal / 2)}</strong>
         &nbsp; - &nbsp;
-        Balance upon completion: <strong style="color:#2563eb;">${php(grandTotal / 2)}</strong>
+        Balance upon completion: <strong style="color:#c9c9c9;">${php(grandTotal / 2)}</strong>
       </div>
     </div>
   </div>
 
   <!-- PROJECT OVERVIEW -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Project Overview</div>
+    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Project Overview</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Field</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Detail</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;">Cost</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Field</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Detail</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Cost</th>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">Project Type</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${stripEmoji(project?.label)}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#2563eb;text-align:right;font-weight:700;">${php(basePrice)}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Project Type</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${stripEmoji(project?.label)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#c9c9c9;text-align:right;font-weight:700;">${php(basePrice)}</td>
       </tr>
       <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${scale.label} — ${scale.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${scale.add === 0 ? "#16a34a" : "#2563eb"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">User Scale</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${scale.label} — ${scale.sub}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scale.add === 0 ? "#bdbdbd" : "#c9c9c9"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#555;font-weight:600;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#16a34a" : "#2563eb"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Timeline</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#bdbdbd" : "#c9c9c9"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
       </tr>
     </table>
   </div>
@@ -2508,10 +2508,10 @@ export default function Packages() {
       ? `
   <!-- BASE PACKAGE -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#0d9488;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #0d9488;">Base Package — Included in ${php(basePrice)}</div>
+    <div style="font-size:12px;font-weight:800;color:#999999;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #999999;">Base Package — Included in ${php(basePrice)}</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#0d9488;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0f766e;">Included in Base Price</th>
+        <th style="background:#999999;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0f766e;">Included in Base Price</th>
       </tr>
       ${baseIncludesRows}
     </table>
@@ -2524,13 +2524,13 @@ export default function Packages() {
       ? `
   <!-- SELECTED FEATURES -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Selected Features</div>
+    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Selected Features</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;width:16%;">Category</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;width:20%;">Feature</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Description</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;width:14%;">Cost</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:16%;">Category</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:20%;">Feature</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Description</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;width:14%;">Cost</th>
       </tr>
       ${featureRows}
     </table>
@@ -2543,12 +2543,12 @@ export default function Packages() {
       ? `
   <!-- ADD-ONS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#0891b2;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #0891b2;">Optional Add-Ons</div>
+    <div style="font-size:12px;font-weight:800;color:#858585;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #858585;">Optional Add-Ons</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0e7490;width:28%;">Add-On</th>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #0e7490;">Description</th>
-        <th style="background:#0891b2;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #0e7490;width:14%;">Cost</th>
+        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;width:28%;">Add-On</th>
+        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;">Description</th>
+        <th style="background:#858585;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #777777;width:14%;">Cost</th>
       </tr>
       ${addonRows}
     </table>
@@ -2558,35 +2558,35 @@ export default function Packages() {
 
   <!-- PRICE BREAKDOWN -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Price Breakdown</div>
+    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Price Breakdown</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       <tr>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #1d4ed8;">Component</th>
-        <th style="background:#2563eb;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #1d4ed8;">Amount</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Component</th>
+        <th style="background:#c9c9c9;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Amount</th>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Base Package</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:#1a1a2e;">${php(basePrice)}</td>
-      </tr>
-      <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Selected Features</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:#2563eb;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
-      </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#2563eb" : "#16a34a"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Base Package</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#121212;">${php(basePrice)}</td>
       </tr>
       <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#2563eb" : "#16a34a"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Selected Features</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#c9c9c9;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
       </tr>
-      <tr style="background:#f8f9fc;">
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;color:#1a1a2e;">Add-Ons</td>
-        <td style="padding:9px 12px;border:1px solid #e0e4ea;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#2563eb" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">User Scale</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#c9c9c9" : "#bdbdbd"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
+      </tr>
+      <tr style="background:#ffffff;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Timeline</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#c9c9c9" : "#bdbdbd"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
+      </tr>
+      <tr style="background:#e7e7e7;">
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Add-Ons</td>
+        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#c9c9c9" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
       </tr>
       <tr>
-        <td style="padding:13px 12px;background:#1a1a2e;color:#ffffff;font-size:14px;font-weight:800;">GRAND TOTAL</td>
-        <td style="padding:13px 12px;background:#1a1a2e;color:#64b0ff;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
+        <td style="padding:13px 12px;background:#121212;color:#ffffff;font-size:14px;font-weight:800;">GRAND TOTAL</td>
+        <td style="padding:13px 12px;background:#121212;color:#64b0ff;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
       </tr>
     </table>
   </div>
@@ -2596,13 +2596,13 @@ export default function Packages() {
     <table style="width:100%;border-collapse:collapse;">
       <tr>
         <td style="width:50%;padding-right:8px;">
-          <div style="background:#2563eb;border-radius:8px;padding:16px;text-align:center;">
+          <div style="background:#c9c9c9;border-radius:8px;padding:16px;text-align:center;">
             <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">50% Downpayment to Start</div>
             <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
           </div>
         </td>
         <td style="width:50%;padding-left:8px;">
-          <div style="background:#0d9488;border-radius:8px;padding:16px;text-align:center;">
+          <div style="background:#999999;border-radius:8px;padding:16px;text-align:center;">
             <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Balance upon Completion</div>
             <div style="font-size:20px;font-weight:900;color:#ffffff;">${php(grandTotal / 2)}</div>
           </div>
@@ -2613,7 +2613,7 @@ export default function Packages() {
 
   <!-- TERMS -->
   <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#2563eb;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #2563eb;">Terms &amp; Notes</div>
+    <div style="font-size:12px;font-weight:800;color:#c9c9c9;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #c9c9c9;">Terms &amp; Notes</div>
     ${[
       "Prices are exact based on your selections. Final confirmation happens after a free consultation.",
       "Domain registration and web hosting fees are not included and are paid directly by the client.",
@@ -2625,7 +2625,7 @@ export default function Packages() {
       .map(
         (note, i) => `
       <div style="display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:#555;line-height:1.6;">
-        <span style="font-weight:700;color:#2563eb;flex-shrink:0;">${i + 1}.</span>
+        <span style="font-weight:700;color:#c9c9c9;flex-shrink:0;">${i + 1}.</span>
         <span>${note}</span>
       </div>`,
       )
@@ -2633,7 +2633,7 @@ export default function Packages() {
   </div>
 
   <!-- FOOTER -->
-  <div style="background:#1a1a2e;border-radius:0 0 8px 8px;padding:16px 36px;text-align:center;">
+  <div style="background:#121212;border-radius:0 0 8px 8px;padding:16px 36px;text-align:center;">
     <div style="font-size:12px;color:rgba(255,255,255,0.5);">MDS Software Development Services</div>
     <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;">mdstechservices.info@gmail.com &nbsp;·&nbsp; mdstechservices-ph.online</div>
   </div>
@@ -2700,16 +2700,16 @@ export default function Packages() {
     <PageTransition>
       <div
         style={{
-          background: "#040610",
+          background: "#080808",
           minHeight: "100vh",
           color: "#fff",
           overflowX: "hidden",
         }}
       >
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
           *, *::before, *::after { box-sizing:border-box; }
-          :root { --bg:#040610; --bg2:#070b1a; --border:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45); --blue:#2563eb; --cyan:#06b6d4; }
+          :root { --bg:#080808; --bg2:#101010; --border:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45); --blue:#c9c9c9; --cyan:#858585; }
 
           @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
           @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:0.2} }
@@ -2718,209 +2718,209 @@ export default function Packages() {
           @keyframes slideIn  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
           @keyframes successIn{ from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
           @keyframes expandIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
-          @keyframes pulseBorder { 0%,100%{border-color:rgba(245,158,11,.4)} 50%{border-color:rgba(245,158,11,.9)} }
+          @keyframes pulseBorder { 0%,100%{border-color:rgba(174,174,174,.4)} 50%{border-color:rgba(174,174,174,.9)} }
 
           .pkg-hero{padding:140px 40px 60px;max-width:1100px;margin:0 auto;text-align:center;position:relative}
-          .pkg-glow{position:absolute;width:700px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.1) 0%,transparent 70%);top:0;left:50%;transform:translateX(-50%);pointer-events:none;animation:glow 7s ease-in-out infinite}
-          .pkg-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.25);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .5s ease both}
-          .pkg-dot{width:6px;height:6px;background:#60a5fa;border-radius:50%;animation:blink 2s ease infinite}
-          .pkg-title{font-family:'Outfit',sans-serif;font-size:clamp(30px,4.5vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px;animation:fadeUp .6s ease .1s both}
-          .pkg-title span{background:linear-gradient(135deg,#2563eb,#06b6d4,#22d3ee,#06b6d4,#2563eb);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradShift 5s ease infinite}
-          .pkg-sub{font-family:'Outfit',sans-serif;font-size:clamp(14px,1.5vw,17px);color:var(--muted);max-width:540px;margin:0 auto;line-height:1.8;animation:fadeUp .6s ease .2s both}
+          .pkg-glow{position:absolute;width:700px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(210,210,210,.1) 0%,transparent 70%);top:0;left:50%;transform:translateX(-50%);pointer-events:none;animation:glow 7s ease-in-out infinite}
+          .pkg-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 10px;background:rgba(210,210,210,.1);border:1px solid rgba(210,210,210,.25);border-radius:100px;font-family:'DM Mono',monospace;font-size:11px;color:#d3d3d3;letter-spacing:.08em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .5s ease both}
+          .pkg-dot{width:6px;height:6px;background:#d3d3d3;border-radius:50%;animation:blink 2s ease infinite}
+          .pkg-title{font-family:'Manrope',sans-serif;font-size:clamp(30px,4.5vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px;animation:fadeUp .6s ease .1s both}
+          .pkg-title span{background:linear-gradient(135deg,#c9c9c9,#858585,#eeeeee,#858585,#c9c9c9);background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradShift 5s ease infinite}
+          .pkg-sub{font-family:'Manrope',sans-serif;font-size:clamp(14px,1.5vw,17px);color:var(--muted);max-width:540px;margin:0 auto;line-height:1.8;animation:fadeUp .6s ease .2s both}
 
           .stepper-wrap{max-width:960px;margin:0 auto;padding:0 40px 48px;animation:fadeUp .5s ease .25s both}
           .stepper{display:flex;align-items:center}
           .step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
           .step-item:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 20px);right:calc(-50% + 20px);height:1px;background:var(--border);z-index:0}
-          .step-item:not(:last-child).done::after{background:linear-gradient(90deg,#2563eb,#06b6d4)}
-          .step-circle{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);transition:all .3s ease;position:relative;z-index:1}
-          .step-item.active .step-circle{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:transparent;color:#fff;box-shadow:0 0 20px rgba(37,99,235,.4)}
-          .step-item.done .step-circle{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4);color:#60a5fa}
-          .step-label{font-family:'Outfit',sans-serif;font-size:11px;color:var(--muted);margin-top:8px;font-weight:500;white-space:nowrap}
+          .step-item:not(:last-child).done::after{background:linear-gradient(90deg,#c9c9c9,#858585)}
+          .step-circle{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);transition:all .3s ease;position:relative;z-index:1}
+          .step-item.active .step-circle{background:linear-gradient(135deg,#c9c9c9,#858585);border-color:transparent;color:#fff;box-shadow:0 0 20px rgba(210,210,210,.4)}
+          .step-item.done .step-circle{background:rgba(210,210,210,.2);border-color:rgba(210,210,210,.4);color:#d3d3d3}
+          .step-label{font-family:'Manrope',sans-serif;font-size:11px;color:var(--muted);margin-top:8px;font-weight:500;white-space:nowrap}
           .step-item.active .step-label{color:#fff;font-weight:700}
-          .step-item.done .step-label{color:#60a5fa}
+          .step-item.done .step-label{color:#d3d3d3}
 
           .step-card{max-width:960px;margin:0 auto 40px;padding:0 40px;animation:slideIn .4s cubic-bezier(.4,0,.2,1) both}
 
           .step-card-inner{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:24px;padding:40px;position:relative;overflow:visible}
-          .step-card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent);border-radius:24px 24px 0 0;pointer-events:none}
-          .step-heading{font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
-          .step-hint{font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
+          .step-card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent);border-radius:24px 24px 0 0;pointer-events:none}
+          .step-heading{font-family:'Manrope',sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
+          .step-hint{font-family:'Manrope',sans-serif;font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
 
           .project-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
           .project-card{padding:20px 16px 16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;cursor:pointer;transition:all .25s ease;text-align:center;position:relative;overflow:visible}
-          .project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(6,182,212,.08));opacity:0;transition:opacity .25s;border-radius:14px}
-          .project-card:hover:not(.disabled){border-color:rgba(37,99,235,.3);transform:translateY(-3px)}
+          .project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(210,210,210,.15),rgba(132,132,132,.08));opacity:0;transition:opacity .25s;border-radius:14px}
+          .project-card:hover:not(.disabled){border-color:rgba(210,210,210,.3);transform:translateY(-3px)}
           .project-card:hover:not(.disabled)::before{opacity:1}
-          .project-card.selected{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.1);transform:translateY(-3px);box-shadow:0 12px 32px rgba(37,99,235,.2)}
+          .project-card.selected{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.1);transform:translateY(-3px);box-shadow:0 12px 32px rgba(210,210,210,.2)}
           .project-card.selected::before{opacity:1}
           .project-card.disabled{cursor:not-allowed;opacity:.38;filter:grayscale(0.6);border-color:rgba(255,255,255,.04);background:rgba(255,255,255,.01)}
           .project-card.disabled::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0px,rgba(255,255,255,.018) 1px,transparent 1px,transparent 8px);border-radius:14px}
           .project-icon{font-size:26px;margin-bottom:8px;display:block}
-          .project-label{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
-          .project-desc{font-family:'Outfit',sans-serif;font-size:11px;color:var(--muted);line-height:1.4}
-          .project-check{position:absolute;top:8px;right:8px;width:16px;height:16px;background:linear-gradient(135deg,#2563eb,#06b6d4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;opacity:0;transition:opacity .2s}
+          .project-label{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px}
+          .project-desc{font-family:'Manrope',sans-serif;font-size:11px;color:var(--muted);line-height:1.4}
+          .project-check{position:absolute;top:8px;right:8px;width:16px;height:16px;background:linear-gradient(135deg,#c9c9c9,#858585);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;opacity:0;transition:opacity .2s}
           .project-card.selected .project-check{opacity:1}
-          .project-base{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:6px}
-          .disabled-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.06em}
+          .project-base{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:6px}
+          .disabled-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.06em}
 
-          .card-includes-toggle{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:4px 10px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;cursor:pointer;transition:all .2s;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:2}
-          .card-includes-toggle:hover{background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4)}
-          .card-includes-panel{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:240px;background:#0d1428;border:1px solid rgba(37,99,235,.3);border-radius:12px;padding:14px;z-index:200;animation:expandIn .2s ease;box-shadow:0 16px 40px rgba(0,0,0,.6);text-align:left}
-          .card-includes-panel::before{content:'';position:absolute;top:-5px;left:50%;width:8px;height:8px;background:#0d1428;border-left:1px solid rgba(37,99,235,.3);border-top:1px solid rgba(37,99,235,.3);transform:translateX(-50%) rotate(45deg)}
-          .cip-title{font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
-          .cip-item{display:flex;align-items:flex-start;gap:6px;font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:5px}
-          .cip-dot{width:4px;height:4px;background:#2563eb;border-radius:50%;flex-shrink:0;margin-top:5px}
+          .card-includes-toggle{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:4px 10px;background:rgba(210,210,210,.1);border:1px solid rgba(210,210,210,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;cursor:pointer;transition:all .2s;letter-spacing:.06em;text-transform:uppercase;position:relative;z-index:2}
+          .card-includes-toggle:hover{background:rgba(210,210,210,.2);border-color:rgba(210,210,210,.4)}
+          .card-includes-panel{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:240px;background:#151515;border:1px solid rgba(210,210,210,.3);border-radius:12px;padding:14px;z-index:200;animation:expandIn .2s ease;box-shadow:0 16px 40px rgba(0,0,0,.6);text-align:left}
+          .card-includes-panel::before{content:'';position:absolute;top:-5px;left:50%;width:8px;height:8px;background:#151515;border-left:1px solid rgba(210,210,210,.3);border-top:1px solid rgba(210,210,210,.3);transform:translateX(-50%) rotate(45deg)}
+          .cip-title{font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+          .cip-item{display:flex;align-items:flex-start;gap:6px;font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.65);line-height:1.5;margin-bottom:5px}
+          .cip-dot{width:4px;height:4px;background:#c9c9c9;border-radius:50%;flex-shrink:0;margin-top:5px}
 
-          .selected-includes-panel{margin-top:20px;padding:20px 24px;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.18);border-radius:16px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .selected-includes-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent)}
+          .selected-includes-panel{margin-top:20px;padding:20px 24px;background:rgba(210,210,210,.05);border:1px solid rgba(210,210,210,.18);border-radius:16px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .selected-includes-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent)}
           .sip-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
           .sip-icon{font-size:20px}
-          .sip-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#fff}
-          .sip-subtitle{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:2px}
+          .sip-title{font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;color:#fff}
+          .sip-subtitle{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:2px}
           .sip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-          .sip-item{display:flex;align-items:flex-start;gap:7px;font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5;padding:7px 10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:8px}
-          .sip-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
+          .sip-item{display:flex;align-items:flex-start;gap:7px;font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5;padding:7px 10px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:8px}
+          .sip-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#c9c9c9,#858585);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
 
-          .group-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(37,99,235,.15)}
+          .group-label{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.12em;text-transform:uppercase;margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(210,210,210,.15)}
           .group-label:first-child{margin-top:0}
           .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
           .feature-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .18s ease}
-          .feature-item:hover{border-color:rgba(37,99,235,.3);background:rgba(37,99,235,.05)}
-          .feature-item.selected{border-color:rgba(37,99,235,.4);background:rgba(37,99,235,.09)}
-          .feature-item.base-included{cursor:not-allowed;border-color:rgba(37,99,235,.25);background:rgba(37,99,235,.06);opacity:.75}
-          .feature-item.base-included:hover{border-color:rgba(37,99,235,.25);background:rgba(37,99,235,.06)}
-          .base-included-badge{font-family:'JetBrains Mono',monospace;font-size:9px;color:#22d3ee;background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.25);border-radius:100px;padding:2px 7px;white-space:nowrap;margin-top:3px;display:inline-block;letter-spacing:.06em}
+          .feature-item:hover{border-color:rgba(210,210,210,.3);background:rgba(210,210,210,.05)}
+          .feature-item.selected{border-color:rgba(210,210,210,.4);background:rgba(210,210,210,.09)}
+          .feature-item.base-included{cursor:not-allowed;border-color:rgba(210,210,210,.25);background:rgba(210,210,210,.06);opacity:.75}
+          .feature-item.base-included:hover{border-color:rgba(210,210,210,.25);background:rgba(210,210,210,.06)}
+          .base-included-badge{font-family:'DM Mono',monospace;font-size:9px;color:#eeeeee;background:rgba(132,132,132,.12);border:1px solid rgba(132,132,132,.25);border-radius:100px;padding:2px 7px;white-space:nowrap;margin-top:3px;display:inline-block;letter-spacing:.06em}
           .f-check{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0;transition:all .18s;margin-top:2px}
-          .feature-item.selected .f-check{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:transparent}
-          .feature-item.base-included .f-check{background:linear-gradient(135deg,#0ea5e9,#22d3ee);border-color:transparent}
-          .f-name{font-family:'Outfit',sans-serif;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82)}
-          .f-cost{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:1px}
-          .f-desc{font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.38);margin-top:4px;line-height:1.45}
+          .feature-item.selected .f-check{background:linear-gradient(135deg,#c9c9c9,#858585);border-color:transparent}
+          .feature-item.base-included .f-check{background:linear-gradient(135deg,#0ea5e9,#eeeeee);border-color:transparent}
+          .f-name{font-family:'Manrope',sans-serif;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82)}
+          .f-cost{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:1px}
+          .f-desc{font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.38);margin-top:4px;line-height:1.45}
 
-          .total-bar{position:fixed;top:72px;left:0;right:0;width:100%;z-index:100;background:rgba(4,6,16,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(37,99,235,.2);padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-          .total-bar-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
-          .total-bar-value{font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-.03em}
+          .total-bar{position:fixed;top:72px;left:0;right:0;width:100%;z-index:100;background:rgba(8,8,8,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(210,210,210,.2);padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+          .total-bar-label{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+          .total-bar-value{font-family:'Manrope',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-.03em}
           .total-bar-breakdown{display:flex;gap:16px;flex-wrap:wrap}
-          .total-bar-item{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
-          .total-bar-item span{color:#60a5fa}
+          .total-bar-item{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
+          .total-bar-item span{color:#d3d3d3}
 
           .options-grid{display:grid;gap:8px}
           .option-btn{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;cursor:pointer;transition:all .2s ease}
           .option-btn:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
-          .option-btn.selected{border-color:rgba(37,99,235,.45);background:rgba(37,99,235,.08);box-shadow:0 0 18px rgba(37,99,235,.1)}
+          .option-btn.selected{border-color:rgba(210,210,210,.45);background:rgba(210,210,210,.08);box-shadow:0 0 18px rgba(210,210,210,.1)}
           .opt-left{display:flex;align-items:center;gap:10px}
           .opt-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-          .opt-label{font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:#fff}
-          .opt-sub{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);margin-top:1px}
-          .opt-weeks{font-family:'JetBrains Mono',monospace;font-size:10px;color:#22d3ee;margin-top:3px;letter-spacing:.04em}
+          .opt-label{font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;color:#fff}
+          .opt-sub{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted);margin-top:1px}
+          .opt-weeks{font-family:'DM Mono',monospace;font-size:10px;color:#eeeeee;margin-top:3px;letter-spacing:.04em}
           .opt-right{display:flex;align-items:center;gap:8px}
-          .opt-badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:100px;color:#fbbf24}
-          .opt-add{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.3)}
-          .option-btn.selected .opt-add{color:#60a5fa}
+          .opt-badge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 8px;background:rgba(174,174,174,.1);border:1px solid rgba(174,174,174,.25);border-radius:100px;color:#bcbcbc}
+          .opt-add{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.3)}
+          .option-btn.selected .opt-add{color:#d3d3d3}
 
           .addons-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
           .addon-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .18s ease}
-          .addon-item:hover{border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.05)}
-          .addon-item.selected{border-color:rgba(6,182,212,.4);background:rgba(6,182,212,.08)}
-          .addon-item.selected .f-check{background:linear-gradient(135deg,#06b6d4,#22d3ee);border-color:transparent}
+          .addon-item:hover{border-color:rgba(132,132,132,.3);background:rgba(132,132,132,.05)}
+          .addon-item.selected{border-color:rgba(132,132,132,.4);background:rgba(132,132,132,.08)}
+          .addon-item.selected .f-check{background:linear-gradient(135deg,#858585,#eeeeee);border-color:transparent}
 
-          .explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#60a5fa;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
-          .explainer-toggle:hover{background:rgba(37,99,235,.16);border-color:rgba(37,99,235,.4)}
+          .explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(210,210,210,.08);border:1px solid rgba(210,210,210,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#d3d3d3;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
+          .explainer-toggle:hover{background:rgba(210,210,210,.16);border-color:rgba(210,210,210,.4)}
           .explainer-toggle-icon{font-size:11px;transition:transform .25s;display:inline-block}
           .explainer-toggle-icon.open{transform:rotate(180deg)}
-          .explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(37,99,235,.05);border:1px solid rgba(37,99,235,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.5),rgba(6,182,212,.4),transparent)}
-          .explainer-panel-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
-          .explainer-panel-sub{font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.45);line-height:1.6;margin-bottom:16px}
+          .explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(210,210,210,.05);border:1px solid rgba(210,210,210,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.5),rgba(132,132,132,.4),transparent)}
+          .explainer-panel-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
+          .explainer-panel-sub{font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.45);line-height:1.6;margin-bottom:16px}
           .explainer-points{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
           .explainer-point{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:10px}
           .explainer-point-icon{font-size:18px;flex-shrink:0;margin-top:1px}
-          .explainer-point-title{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:3px}
-          .explainer-point-desc{font-family:'Outfit',sans-serif;font-size:11px;color:rgba(255,255,255,.4);line-height:1.55}
+          .explainer-point-title{font-family:'Manrope',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.85);margin-bottom:3px}
+          .explainer-point-desc{font-family:'Manrope',sans-serif;font-size:11px;color:rgba(255,255,255,.4);line-height:1.55}
 
-          .timeline-explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:100px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#fbbf24;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
-          .timeline-explainer-toggle:hover{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.4)}
+          .timeline-explainer-toggle{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 12px;background:rgba(174,174,174,.08);border:1px solid rgba(174,174,174,.2);border-radius:100px;font-family:'DM Mono',monospace;font-size:9px;color:#bcbcbc;cursor:pointer;transition:all .2s;letter-spacing:.07em;text-transform:uppercase;user-select:none}
+          .timeline-explainer-toggle:hover{background:rgba(174,174,174,.16);border-color:rgba(174,174,174,.4)}
           .timeline-explainer-toggle-icon{font-size:11px;transition:transform .25s;display:inline-block}
           .timeline-explainer-toggle-icon.open{transform:rotate(180deg)}
-          .timeline-explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
-          .timeline-explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.5),rgba(251,191,36,.4),transparent)}
+          .timeline-explainer-panel{margin-bottom:16px;padding:20px 22px;background:rgba(174,174,174,.04);border:1px solid rgba(174,174,174,.18);border-radius:14px;animation:expandIn .25s ease;position:relative;overflow:hidden}
+          .timeline-explainer-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(174,174,174,.5),rgba(190,190,190,.4),transparent)}
           .timeline-explainer-point{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:10px}
 
-          .pdf-export-banner{padding:18px 22px;margin-bottom:20px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.3);border-radius:14px;display:flex;align-items:center;gap:16px;animation:pulseBorder 2.5s ease infinite;position:relative;overflow:hidden}
-          .pdf-export-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,158,11,.6),transparent)}
+          .pdf-export-banner{padding:18px 22px;margin-bottom:20px;background:rgba(174,174,174,.06);border:1px solid rgba(174,174,174,.3);border-radius:14px;display:flex;align-items:center;gap:16px;animation:pulseBorder 2.5s ease infinite;position:relative;overflow:hidden}
+          .pdf-export-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(174,174,174,.6),transparent)}
           .pdf-banner-icon{font-size:28px;flex-shrink:0}
-          .pdf-banner-text-title{font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:3px}
-          .pdf-banner-text-sub{font-family:'Outfit',sans-serif;font-size:12px;color:rgba(251,191,36,.65);line-height:1.5}
+          .pdf-banner-text-title{font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;color:#bcbcbc;margin-bottom:3px}
+          .pdf-banner-text-sub{font-family:'Manrope',sans-serif;font-size:12px;color:rgba(190,190,190,.65);line-height:1.5}
           .pdf-banner-right{margin-left:auto;flex-shrink:0}
-          .btn-export-pdf{padding:10px 20px;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .25s ease;box-shadow:0 4px 16px rgba(245,158,11,.3);white-space:nowrap}
-          .btn-export-pdf:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,158,11,.5)}
+          .btn-export-pdf{padding:10px 20px;background:linear-gradient(135deg,#d97706,#a9a9a9);border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .25s ease;box-shadow:0 4px 16px rgba(174,174,174,.3);white-space:nowrap}
+          .btn-export-pdf:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(174,174,174,.5)}
           .btn-export-pdf:disabled{opacity:.6;cursor:wait}
-          .btn-export-pdf-success{padding:10px 20px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#4ade80;cursor:pointer;transition:all .25s ease;white-space:nowrap}
-          .btn-export-pdf-success:hover{background:rgba(34,197,94,.25)}
+          .btn-export-pdf-success{padding:10px 20px;background:rgba(195,195,195,.15);border:1px solid rgba(195,195,195,.3);border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#d2d2d2;cursor:pointer;transition:all .25s ease;white-space:nowrap}
+          .btn-export-pdf-success:hover{background:rgba(195,195,195,.25)}
 
           .quote-box{background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px}
           .q-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);gap:12px}
           .q-row:last-child{border-bottom:none}
-          .q-key{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;flex-shrink:0;padding-top:1px}
-          .q-val{font-family:'Outfit',sans-serif;font-size:13px;color:rgba(255,255,255,.8);font-weight:500;text-align:right;line-height:1.5}
-          .q-cost{font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa;margin-left:8px;flex-shrink:0}
-          .quote-total-box{background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(6,182,212,.09));border:1px solid rgba(37,99,235,.3);border-radius:14px;padding:24px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
-          .quote-total-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.7),rgba(6,182,212,.6),transparent)}
-          .qt-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
-          .qt-value{font-family:'Outfit',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;letter-spacing:-.04em}
-          .qt-note{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);margin-top:8px}
+          .q-key{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;flex-shrink:0;padding-top:1px}
+          .q-val{font-family:'Manrope',sans-serif;font-size:13px;color:rgba(255,255,255,.8);font-weight:500;text-align:right;line-height:1.5}
+          .q-cost{font-family:'DM Mono',monospace;font-size:11px;color:#d3d3d3;margin-left:8px;flex-shrink:0}
+          .quote-total-box{background:linear-gradient(135deg,rgba(210,210,210,.14),rgba(132,132,132,.09));border:1px solid rgba(210,210,210,.3);border-radius:14px;padding:24px;text-align:center;margin-top:16px;position:relative;overflow:hidden}
+          .quote-total-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.7),rgba(132,132,132,.6),transparent)}
+          .qt-label{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+          .qt-value{font-family:'Manrope',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;letter-spacing:-.04em}
+          .qt-note{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted);margin-top:8px}
 
-          .base-includes-accordion{margin-bottom:20px;border:1px solid rgba(37,99,235,.2);border-radius:14px;overflow:hidden}
-          .bia-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(37,99,235,.07);cursor:pointer;transition:background .2s;user-select:none}
-          .bia-header:hover{background:rgba(37,99,235,.12)}
+          .base-includes-accordion{margin-bottom:20px;border:1px solid rgba(210,210,210,.2);border-radius:14px;overflow:hidden}
+          .bia-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(210,210,210,.07);cursor:pointer;transition:background .2s;user-select:none}
+          .bia-header:hover{background:rgba(210,210,210,.12)}
           .bia-left{display:flex;align-items:center;gap:10px}
           .bia-icon{font-size:16px}
-          .bia-title{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:#fff}
-          .bia-subtitle{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;margin-top:1px}
-          .bia-chevron{font-size:11px;color:#60a5fa;transition:transform .25s;display:inline-block}
+          .bia-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:#fff}
+          .bia-subtitle{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;margin-top:1px}
+          .bia-chevron{font-size:11px;color:#d3d3d3;transition:transform .25s;display:inline-block}
           .bia-chevron.open{transform:rotate(180deg)}
-          .bia-body{padding:16px 18px;background:rgba(37,99,235,.03);border-top:1px solid rgba(37,99,235,.15);display:grid;grid-template-columns:repeat(2,1fr);gap:6px;animation:expandIn .2s ease}
-          .bia-item{display:flex;align-items:flex-start;gap:7px;font-family:'Outfit',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5}
-          .bia-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
+          .bia-body{padding:16px 18px;background:rgba(210,210,210,.03);border-top:1px solid rgba(210,210,210,.15);display:grid;grid-template-columns:repeat(2,1fr);gap:6px;animation:expandIn .2s ease}
+          .bia-item{display:flex;align-items:flex-start;gap:7px;font-family:'Manrope',sans-serif;font-size:12px;color:rgba(255,255,255,.7);line-height:1.5}
+          .bia-check{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#c9c9c9,#858585);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;flex-shrink:0;margin-top:1px}
 
           .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
           .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-          .form-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
-          .form-input{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s,background .2s}
+          .form-label{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+          .form-input{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s,background .2s}
           .form-input::placeholder{color:rgba(255,255,255,.2)}
-          .form-input:focus{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.06)}
-          .form-input.error{border-color:rgba(239,68,68,.5);}
-          .form-textarea{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s;resize:vertical;min-height:90px}
+          .form-input:focus{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.06)}
+          .form-input.error{border-color:rgba(190,190,190,.5);}
+          .form-textarea{box-sizing:border-box;width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s;resize:vertical;min-height:90px}
           .form-textarea::placeholder{color:rgba(255,255,255,.2)}
-          .form-textarea:focus{border-color:rgba(37,99,235,.5);background:rgba(37,99,235,.06)}
+          .form-textarea:focus{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.06)}
 
           .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
-          .btn-back{padding:11px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:all .2s}
+          .btn-back{padding:11px 22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.55);cursor:pointer;transition:all .2s}
           .btn-back:hover{background:rgba(255,255,255,.07);color:#fff}
-          .btn-next{padding:11px 26px;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(37,99,235,.3)}
-          .btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px rgba(37,99,235,.5)}
+          .btn-next{padding:11px 26px;background:linear-gradient(135deg,#c9c9c9,#858585);border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13px;color:#fff;cursor:pointer;transition:all .3s ease;box-shadow:0 6px 20px rgba(210,210,210,.3)}
+          .btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px rgba(210,210,210,.5)}
           .btn-next:disabled{opacity:.4;cursor:not-allowed}
-          .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.3);transition:all .3s ease;margin-top:6px}
-          .btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 36px rgba(37,99,235,.55)}
+          .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#c9c9c9,#858585);border:none;border-radius:12px;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(210,210,210,.3);transition:all .3s ease;margin-top:6px}
+          .btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 36px rgba(210,210,210,.55)}
           .btn-submit:disabled{opacity:.5;cursor:not-allowed}
 
-          .msg-success{padding:12px 16px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#4ade80;margin-top:12px;text-align:center;animation:successIn .35s ease}
-          .msg-error{padding:12px 16px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#f87171;margin-top:12px;text-align:center}
-          .msg-missing{padding:12px 16px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.25);border-radius:10px;font-family:'Outfit',sans-serif;font-size:13px;color:#fbbf24;margin-top:12px;text-align:center}
+          .msg-success{padding:12px 16px;background:rgba(195,195,195,.1);border:1px solid rgba(195,195,195,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#d2d2d2;margin-top:12px;text-align:center;animation:successIn .35s ease}
+          .msg-error{padding:12px 16px;background:rgba(190,190,190,.1);border:1px solid rgba(190,190,190,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#c8c8c8;margin-top:12px;text-align:center}
+          .msg-missing{padding:12px 16px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.25);border-radius:10px;font-family:'Manrope',sans-serif;font-size:13px;color:#bcbcbc;margin-top:12px;text-align:center}
 
           .notes-wrap{max-width:960px;margin:0 auto 80px;padding:0 40px}
           .notes-inner{padding:22px 28px;background:rgba(255,255,255,.015);border:1px solid var(--border);border-radius:16px;position:relative;overflow:hidden}
-          .notes-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(37,99,235,.4),rgba(6,182,212,.3),transparent)}
-          .notes-title{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
-          .note-item{display:flex;align-items:flex-start;gap:10px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:8px}
-          .note-dot{width:4px;height:4px;background:#2563eb;border-radius:50%;flex-shrink:0;margin-top:8px}
+          .notes-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(210,210,210,.4),rgba(132,132,132,.3),transparent)}
+          .notes-title{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+          .note-item{display:flex;align-items:flex-start;gap:10px;font-family:'Manrope',sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+          .note-dot{width:4px;height:4px;background:#c9c9c9;border-radius:50%;flex-shrink:0;margin-top:8px}
 
           .pkg-footer{border-top:1px solid rgba(255,255,255,.06);padding:26px 40px;max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-          .pkg-footer-brand{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.35)}
-          .pkg-footer-right{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted)}
-          .pkg-footer-right a{color:#60a5fa;text-decoration:none}
-          .section-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:#60a5fa;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
+          .pkg-footer-brand{font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.35)}
+          .pkg-footer-right{font-family:'Manrope',sans-serif;font-size:12px;color:var(--muted)}
+          .pkg-footer-right a{color:#d3d3d3;text-decoration:none}
+          .section-tag{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
 
           @media(max-width:900px){
             .project-grid{grid-template-columns:repeat(2,1fr)}
@@ -3033,7 +3033,7 @@ export default function Packages() {
               <div className="step-heading">What are you building?</div>
               <div className="step-hint">
                 Each project type has a base price. Click{" "}
-                <strong style={{ color: "#60a5fa" }}>What's Included</strong> on
+                <strong style={{ color: "#d3d3d3" }}>What's Included</strong> on
                 any card to see what's covered before adding features.
               </div>
               <div className="project-grid">
@@ -3139,7 +3139,7 @@ export default function Packages() {
               </div>
               <div className="step-hint">
                 Items marked{" "}
-                <strong style={{ color: "#22d3ee" }}>Base Included</strong> are
+                <strong style={{ color: "#eeeeee" }}>Base Included</strong> are
                 already covered in the base price and cannot be removed. Check
                 any additional features you want — prices shown are exact.
               </div>
@@ -3244,10 +3244,10 @@ export default function Packages() {
                     style={{
                       marginTop: 14,
                       padding: "10px 14px",
-                      background: "rgba(37,99,235,.08)",
-                      border: "1px solid rgba(37,99,235,.2)",
+                      background: "rgba(210,210,210,.08)",
+                      border: "1px solid rgba(210,210,210,.2)",
                       borderRadius: 8,
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 12,
                       color: "rgba(255,255,255,.55)",
                       lineHeight: 1.6,
@@ -3334,10 +3334,10 @@ export default function Packages() {
                     style={{
                       marginTop: 14,
                       padding: "10px 14px",
-                      background: "rgba(245,158,11,.07)",
-                      border: "1px solid rgba(245,158,11,.2)",
+                      background: "rgba(174,174,174,.07)",
+                      border: "1px solid rgba(174,174,174,.2)",
                       borderRadius: 8,
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 12,
                       color: "rgba(255,255,255,.55)",
                       lineHeight: 1.6,
@@ -3364,7 +3364,7 @@ export default function Packages() {
                     <div className="opt-left">
                       <div
                         className="opt-dot"
-                        style={{ background: "#2563eb" }}
+                        style={{ background: "#c9c9c9" }}
                       />
                       <div>
                         <div className="opt-label">{t.label}</div>
@@ -3428,7 +3428,7 @@ export default function Packages() {
                   <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
                   <div
                     style={{
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 22,
                       fontWeight: 800,
                       color: "#fff",
@@ -3439,7 +3439,7 @@ export default function Packages() {
                   </div>
                   <div
                     style={{
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "'Manrope',sans-serif",
                       fontSize: 14,
                       color: "var(--muted)",
                       lineHeight: 1.7,
@@ -3735,7 +3735,7 @@ export default function Packages() {
 
         <footer
           style={{
-            background: "#040610",
+            background: "#080808",
             borderTop: "1px solid rgba(255,255,255,0.06)",
           }}
         >

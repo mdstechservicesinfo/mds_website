@@ -86,20 +86,20 @@ function Home() {
     <PageTransition>
       <div
         style={{
-          background: "#040610",
+          background: "#080808",
           minHeight: "100vh",
           color: "#fff",
           overflowX: "hidden",
         }}
       >
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
 
           :root {
-            --blue: #2563eb;
-            --cyan: #06b6d4;
-            --bg: #040610;
-            --bg2: #070b1a;
+            --blue: #c9c9c9;
+            --cyan: #858585;
+            --bg: #080808;
+            --bg2: #101010;
             --border: rgba(255,255,255,0.07);
             --text-muted: rgba(255,255,255,0.45);
           }
@@ -163,7 +163,7 @@ function Home() {
             position: absolute;
             width: 700px; height: 700px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.14) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.14) 0%, transparent 70%);
             top: -100px; left: 50%;
             transform: translateX(-50%);
             pointer-events: none;
@@ -173,7 +173,7 @@ function Home() {
             position: absolute;
             width: 400px; height: 400px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(132,132,132,0.08) 0%, transparent 70%);
             bottom: 0; right: 10%;
             pointer-events: none;
             animation: glow2Pulse 8s ease-in-out infinite;
@@ -181,8 +181,8 @@ function Home() {
           .hero-grid {
             position: absolute; inset: 0;
             background-image:
-              linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+              linear-gradient(rgba(210,210,210,0.04) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(210,210,210,0.04) 1px, transparent 1px);
             background-size: 48px 48px;
             mask-image: radial-gradient(ellipse 100% 100% at 50% 0%, black 30%, transparent 80%);
             pointer-events: none;
@@ -193,7 +193,7 @@ function Home() {
           .hero-particle {
             position: absolute;
             border-radius: 50%;
-            background: rgba(37,99,235,0.5);
+            background: rgba(210,210,210,0.5);
             animation: particleFloat linear infinite;
           }
 
@@ -203,12 +203,12 @@ function Home() {
             align-items: center;
             gap: 8px;
             padding: 5px 14px 5px 10px;
-            background: rgba(37,99,235,0.1);
-            border: 1px solid rgba(37,99,235,0.25);
+            background: rgba(210,210,210,0.1);
+            border: 1px solid rgba(210,210,210,0.25);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.08em;
             text-transform: uppercase;
             margin-bottom: 36px;
@@ -216,13 +216,13 @@ function Home() {
           }
           .eyebrow-dot {
             width: 6px; height: 6px;
-            background: #60a5fa;
+            background: #d3d3d3;
             border-radius: 50%;
             animation: blink 2s ease infinite;
           }
 
           .hero-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 5vw, 72px);
             font-weight: 900;
             line-height: 1.05;
@@ -232,7 +232,7 @@ function Home() {
             animation: fadeUp 0.6s ease 0.1s both;
           }
           .hero-title .line2 {
-            background: linear-gradient(90deg, #2563eb, #06b6d4, #22d3ee, #06b6d4, #2563eb);
+            background: linear-gradient(90deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
             background-size: 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -240,7 +240,7 @@ function Home() {
             animation: gradientShift 5s ease infinite;
           }
           .hero-desc {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(15px, 1.6vw, 18px);
             color: var(--text-muted);
             max-width: 560px;
@@ -258,14 +258,14 @@ function Home() {
           }
           .btn-main {
             padding: 14px 32px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 700;
             font-size: 15px;
             color: #fff;
             text-decoration: none;
-            box-shadow: 0 8px 32px rgba(37,99,235,0.35);
+            box-shadow: 0 8px 32px rgba(210,210,210,0.35);
             transition: all 0.3s ease;
             letter-spacing: -0.01em;
             position: relative;
@@ -280,13 +280,13 @@ function Home() {
             transition: opacity 0.3s;
           }
           .btn-main:hover::before { opacity: 1; }
-          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(37,99,235,0.55); }
+          .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 48px rgba(210,210,210,0.55); }
           .btn-ghost {
             padding: 14px 32px;
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-weight: 600;
             font-size: 15px;
             color: rgba(255,255,255,0.7);
@@ -294,7 +294,7 @@ function Home() {
             transition: all 0.3s ease;
             letter-spacing: -0.01em;
           }
-          .btn-ghost:hover { border-color: rgba(37,99,235,0.4); color: #fff; background: rgba(37,99,235,0.08); transform: translateY(-3px); }
+          .btn-ghost:hover { border-color: rgba(210,210,210,0.4); color: #fff; background: rgba(210,210,210,0.08); transform: translateY(-3px); }
 
           /* TRUSTED */
           .trusted {
@@ -312,7 +312,7 @@ function Home() {
             flex-wrap: wrap;
           }
           .trusted-label {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
             color: var(--text-muted);
             letter-spacing: 0.1em;
@@ -324,18 +324,18 @@ function Home() {
             background: rgba(255,255,255,0.04);
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 100px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 12px;
             color: rgba(255,255,255,0.5);
             transition: all 0.25s ease;
             cursor: default;
           }
           .tech-pill:hover {
-            border-color: rgba(37,99,235,0.4);
+            border-color: rgba(210,210,210,0.4);
             color: rgba(255,255,255,0.85);
-            background: rgba(37,99,235,0.08);
+            background: rgba(210,210,210,0.08);
             transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(37,99,235,0.15);
+            box-shadow: 0 4px 16px rgba(210,210,210,0.15);
           }
 
           /* STATS */
@@ -359,9 +359,9 @@ function Home() {
           }
           .stat-box:first-child { border-radius: 20px 0 0 20px; }
           .stat-box:last-child { border-radius: 0 20px 20px 0; }
-          .stat-box:hover { background: rgba(37,99,235,0.07); transform: translateY(-3px); }
+          .stat-box:hover { background: rgba(210,210,210,0.07); transform: translateY(-3px); }
           .stat-num {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(36px, 4vw, 52px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -373,7 +373,7 @@ function Home() {
             margin-bottom: 8px;
           }
           .stat-label {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             color: var(--text-muted);
             font-weight: 400;
@@ -388,16 +388,16 @@ function Home() {
           }
           .services-inner { max-width: 1200px; margin: 0 auto; }
           .section-tag {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: #60a5fa;
+            color: #d3d3d3;
             letter-spacing: 0.15em;
             text-transform: uppercase;
             margin-bottom: 12px;
             display: block;
           }
           .section-heading {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(28px, 3.5vw, 48px);
             font-weight: 800;
             letter-spacing: -0.03em;
@@ -406,7 +406,7 @@ function Home() {
             color: #fff;
           }
           .section-heading span {
-            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            background: linear-gradient(90deg, #c9c9c9, #858585);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -431,21 +431,21 @@ function Home() {
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(37,99,235,0.6), rgba(6,182,212,0.6), transparent);
+            background: linear-gradient(90deg, transparent, rgba(210,210,210,0.6), rgba(132,132,132,0.6), transparent);
             opacity: 0;
             transition: opacity 0.4s;
           }
           .svc-card:hover::before { opacity: 1; }
           .svc-card:hover {
-            border-color: rgba(37,99,235,0.35);
-            background: rgba(37,99,235,0.05);
+            border-color: rgba(210,210,210,0.35);
+            background: rgba(210,210,210,0.05);
             transform: translateY(-6px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(37,99,235,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(210,210,210,0.1);
           }
           .svc-num {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'DM Mono', monospace;
             font-size: 11px;
-            color: rgba(37,99,235,0.6);
+            color: rgba(210,210,210,0.6);
             letter-spacing: 0.1em;
             margin-bottom: 16px;
           }
@@ -457,7 +457,7 @@ function Home() {
           }
           .svc-card:hover .svc-icon { transform: scale(1.15) rotate(-5deg); }
           .svc-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 17px;
             font-weight: 700;
             color: #fff;
@@ -465,7 +465,7 @@ function Home() {
             letter-spacing: -0.02em;
           }
           .svc-card p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: var(--text-muted);
             line-height: 1.7;
@@ -483,7 +483,7 @@ function Home() {
             align-items: start;
           }
           .why-left h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(28px, 3vw, 44px);
             font-weight: 800;
             letter-spacing: -0.03em;
@@ -491,7 +491,7 @@ function Home() {
             margin-bottom: 20px;
           }
           .why-left p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 15px;
             color: var(--text-muted);
             line-height: 1.8;
@@ -503,7 +503,7 @@ function Home() {
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             color: rgba(255,255,255,0.65);
             line-height: 1.5;
@@ -512,7 +512,7 @@ function Home() {
           .check-list li:hover { color: rgba(255,255,255,0.9); }
           .check-icon {
             width: 20px; height: 20px;
-            background: linear-gradient(135deg, #2563eb, #06b6d4);
+            background: linear-gradient(135deg, #c9c9c9, #858585);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 10px;
@@ -520,7 +520,7 @@ function Home() {
             margin-top: 2px;
             transition: transform 0.2s, box-shadow 0.2s;
           }
-          .check-list li:hover .check-icon { transform: scale(1.1); box-shadow: 0 0 10px rgba(37,99,235,0.4); }
+          .check-list li:hover .check-icon { transform: scale(1.1); box-shadow: 0 0 10px rgba(210,210,210,0.4); }
           .why-cards {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -535,17 +535,17 @@ function Home() {
             cursor: default;
           }
           .why-card.span2 { grid-column: span 2; }
-          .why-card:hover { border-color: rgba(37,99,235,0.25); background: rgba(37,99,235,0.04); transform: translateY(-3px); }
+          .why-card:hover { border-color: rgba(210,210,210,0.25); background: rgba(210,210,210,0.04); transform: translateY(-3px); }
           .why-card h4 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             font-weight: 700;
-            color: #60a5fa;
+            color: #d3d3d3;
             margin-bottom: 6px;
             letter-spacing: -0.01em;
           }
           .why-card p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             color: var(--text-muted);
             line-height: 1.6;
@@ -565,14 +565,14 @@ function Home() {
             position: absolute;
             width: 600px; height: 400px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(210,210,210,0.12) 0%, transparent 70%);
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             pointer-events: none;
             animation: glow2Pulse 6s ease-in-out infinite;
           }
           .cta-wrap h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: clamp(28px, 4vw, 52px);
             font-weight: 900;
             letter-spacing: -0.04em;
@@ -581,7 +581,7 @@ function Home() {
             position: relative;
           }
           .cta-wrap p {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 16px;
             color: var(--text-muted);
             max-width: 440px;
@@ -604,17 +604,17 @@ function Home() {
             margin: 0 auto;
           }
           .footer-brand {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 14px;
             font-weight: 700;
             color: rgba(255,255,255,0.6);
           }
           .footer-right {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Manrope', sans-serif;
             font-size: 13px;
             color: var(--text-muted);
           }
-          .footer-right a { color: #60a5fa; text-decoration: none; }
+          .footer-right a { color: #d3d3d3; text-decoration: none; }
 
           /* RESPONSIVE */
           @media (max-width: 1024px) {
@@ -652,7 +652,7 @@ function Home() {
 
         <Helmet>
           <title>
-            MDS Software Development Services | Innovation. Code. Solutions.
+            MDS Software Development Services | Build. Innovate. Beyond.
           </title>
           <meta
             name="description"
@@ -665,7 +665,7 @@ function Home() {
           />
           <meta
             property="og:title"
-            content="MDS Software Development Services | Innovation. Code. Solutions."
+            content="MDS Software Development Services | Build. Innovate. Beyond."
           />
           <meta
             property="og:description"
@@ -678,7 +678,7 @@ function Home() {
           <meta name="twitter:card" content="summary_large_image" />
           <meta
             name="twitter:title"
-            content="MDS Software Development Services | Innovation. Code. Solutions."
+            content="MDS Software Development Services | Build. Innovate. Beyond."
           />
           <meta
             name="twitter:description"
@@ -848,7 +848,7 @@ function Home() {
               <h2>
                 We Don't Just Build.
                 <br />
-                <span style={{ color: "#60a5fa" }}>We Partner.</span>
+                <span style={{ color: "#d3d3d3" }}>We Partner.</span>
               </h2>
               <p>
                 Every project gets our full dedication — from first meeting to
@@ -905,7 +905,7 @@ function Home() {
           <h2 className="reveal">
             Ready to Build Something
             <br />
-            <span style={{ color: "#60a5fa" }}>Extraordinary?</span>
+            <span style={{ color: "#d3d3d3" }}>Extraordinary?</span>
           </h2>
           <p className="reveal reveal-d1">
             Let's turn your idea into a powerful digital product. We're ready
