@@ -1,10 +1,56 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from '../components/Navbar';
+import LiveProjectImageCarousel from '../components/LiveProjectImageCarousel';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import PageTransition from '../components/PageTransition';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '../firebase/config';
 
 function Projects() {
+  const [caseStudies, setCaseStudies] = useState([]);
+  const [caseStudiesLoading, setCaseStudiesLoading] = useState(true);
+  const [caseStudiesError, setCaseStudiesError] = useState('');
+  const [liveProjects, setLiveProjects] = useState([]);
+  const [liveProjectsError, setLiveProjectsError] = useState('');
+
+  useEffect(() => {
+    const publishedQuery = query(collection(db, 'case_studies'), where('published', '==', true));
+    const unsubscribe = onSnapshot(publishedQuery, (snapshot) => {
+      const rows = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      rows.sort((a, b) => {
+        if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+        return Number(a.sortOrder || 0) - Number(b.sortOrder || 0) || String(a.title || '').localeCompare(String(b.title || ''));
+      });
+      setCaseStudies(rows);
+      setCaseStudiesLoading(false);
+      setCaseStudiesError('');
+    }, (error) => {
+      console.error('Public portfolio case studies listener error', error);
+      setCaseStudiesError('Detailed case studies are temporarily unavailable. Please contact MDS for project information.');
+      setCaseStudiesLoading(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const publishedLiveProjectsQuery = query(collection(db, 'live_projects'), where('published', '==', true));
+    const unsubscribe = onSnapshot(publishedLiveProjectsQuery, (snapshot) => {
+      const rows = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+      rows.sort((a, b) => {
+        if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+        return Number(a.sortOrder || 0) - Number(b.sortOrder || 0) || String(a.title || '').localeCompare(String(b.title || ''));
+      });
+      setLiveProjects(rows);
+      setLiveProjectsError('');
+    }, (error) => {
+      console.error('Public live projects listener error', error);
+      setLiveProjectsError('Managed live project listings are temporarily unavailable.');
+      setLiveProjects([]);
+    });
+    return unsubscribe;
+  }, []);
+
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(e => {
@@ -13,14 +59,13 @@ function Projects() {
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [liveProjects, caseStudies]);
 
   return (
     <PageTransition>
       <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+          
           :root {
             --blue: #c9c9c9;
             --cyan: #858585;
@@ -277,6 +322,19 @@ function Projects() {
             transform: translateX(4px);
             border-color: rgba(210,210,210,0.5);
           }
+          .project-action-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:8px; }
+          .project-action-buttons .project-link { margin-top:0; }
+          /* Live project screenshots must show the complete page, including its top navigation. */
+          .live-project-media { display:flex; flex-direction:column; gap:12px; width:100%; margin-bottom:4px; min-width:0; }
+          .live-project-cover-frame { width:100%; display:flex; align-items:flex-start; justify-content:center; overflow:visible; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:#101010; }
+          .live-project-cover { display:block; width:100%; height:auto; object-fit:contain; object-position:top center; background:#101010; border-radius:12px; }
+          .live-project-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; width:100%; align-items:start; }
+          .live-project-gallery-item { display:flex; align-items:flex-start; justify-content:center; min-width:0; overflow:visible; border:1px solid rgba(255,255,255,.1); border-radius:9px; background:#101010; }
+          .live-project-gallery-item img { display:block; width:100%; height:auto; object-fit:contain; object-position:top center; border-radius:9px; }
+          .live-project-tech { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+          .live-project-tech span { padding:4px 8px; border:1px solid rgba(255,255,255,.1); border-radius:5px; color:rgba(255,255,255,.6); font:11px 'DM Mono',monospace; }
+          .project-link.case-study-link { background:transparent; border-color:rgba(255,255,255,.2); color:#f0f0f0; }
+          .project-link.case-study-link:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.42); }
 
           /* EXPERIENCE */
           .exp-section { padding: 100px 40px; max-width: 1280px; margin: 0 auto; }
@@ -385,14 +443,34 @@ function Projects() {
           .footer-right { font-family: 'Manrope', sans-serif; font-size: 13px; color: var(--muted); }
           .footer-right a { color: #d3d3d3; text-decoration: none; }
 
+          .case-studies-public-section { padding: 0 40px 82px; background: var(--bg2); }
+          .case-studies-public-inner { max-width: 1280px; margin: 0 auto; }
+          .case-studies-public-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 28px; }
+          .case-study-public-card { min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; background: rgba(255,255,255,.025); transition: transform .25s ease,border-color .25s ease,background .25s ease; }
+          .case-study-public-card:hover { transform: translateY(-4px); border-color: rgba(220,220,220,.32); background: rgba(255,255,255,.045); }
+          .case-study-public-cover { display: block; width: 100%; aspect-ratio: 16/8.5; object-fit: cover; background: linear-gradient(135deg,#252525,#101010); }
+          .case-study-public-placeholder { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 16/8.5; background: radial-gradient(circle at 70% 20%,rgba(220,220,220,.13),transparent 42%),linear-gradient(135deg,#252525,#101010); color:#bbb; font:700 38px 'Manrope',sans-serif; letter-spacing:-.06em; }
+          .case-study-public-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; }
+          .case-study-public-meta { display: flex; flex-wrap: wrap; gap: 7px; }
+          .case-study-public-meta span { padding: 5px 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 3px; color: #aaa; font: 10px 'DM Mono',monospace; letter-spacing: .04em; text-transform: uppercase; }
+          .case-study-public-body h3 { color:#f2f2f2; font:800 22px/1.25 'Manrope',sans-serif; letter-spacing:-.03em; }
+          .case-study-public-body p { color:#aaa; font:14px/1.75 'Manrope',sans-serif; }
+          .case-study-public-tech { display:flex; flex-wrap:wrap; gap:6px; }
+          .case-study-public-tech span { padding:5px 8px; border-radius:3px; background:rgba(255,255,255,.06); color:#bcbcbc; font:11px 'Manrope',sans-serif; }
+          .case-study-public-link { display:inline-flex; align-items:center; gap:8px; margin-top:3px; color:#e1e1e1; font:700 13px 'Manrope',sans-serif; text-decoration:none; }
+          .case-study-public-link:hover { color:#fff; }
+          .case-study-public-state { margin-top:24px; padding:22px; border:1px solid rgba(255,255,255,.1); border-radius:8px; color:#aaa; font:13px/1.7 'Manrope',sans-serif; }
+
           @media (max-width: 1024px) {
             .exp-grid { grid-template-columns: repeat(2, 1fr); }
           }
           @media (max-width: 768px) {
+            .live-project-gallery { grid-template-columns:1fr; }
             .page-hero { padding: 120px 20px 60px; }
             .projects-section, .cta-wrap { padding: 60px 20px; }
             .exp-section { padding: 60px 20px; }
-            .projects-grid { grid-template-columns: 1fr; }
+            .projects-grid, .case-studies-public-grid { grid-template-columns: 1fr; }
+            .case-studies-public-section { padding: 0 20px 60px; }
             .project-card.featured { grid-column: span 1; grid-template-columns: 1fr; gap: 20px; }
             .exp-grid { grid-template-columns: 1fr; }
             .footer { padding: 24px 20px; justify-content: center; text-align: center; }
@@ -401,10 +479,249 @@ function Projects() {
           @media (max-width: 480px) {
             .page-hero { padding: 110px 16px 50px; }
             .projects-section { padding: 50px 16px; }
+            .case-studies-public-section { padding: 0 16px 50px; }
             .exp-section { padding: 50px 16px; }
             .cta-wrap { padding: 50px 16px; }
             .project-card { padding: 20px 16px; }
             .project-card h3 { font-size: 18px; }
+          }
+
+          /* Refined Live Project cards */
+          .projects-grid {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 26px;
+            align-items: stretch;
+          }
+          .project-card.live-project-card,
+          .project-card.live-project-card.featured {
+            display: flex;
+            flex-direction: column;
+            grid-column: auto;
+            gap: 0;
+            min-width: 0;
+            padding: 0;
+            border: 1px solid rgba(255,255,255,.11);
+            border-radius: 20px;
+            background: linear-gradient(155deg, rgba(37,37,37,.98), rgba(17,17,17,.99) 68%);
+            box-shadow: 0 12px 34px rgba(0,0,0,.22);
+            isolation: isolate;
+          }
+          .project-card.live-project-card::before {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f1f1f1 35%, #9b9b9b 70%, transparent);
+            opacity: .45;
+          }
+          .project-card.live-project-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(230,230,230,.32);
+            background: linear-gradient(155deg, rgba(43,43,43,.99), rgba(20,20,20,.99) 68%);
+            box-shadow: 0 24px 54px rgba(0,0,0,.38), 0 0 0 1px rgba(230,230,230,.06);
+          }
+          .live-project-card-media {
+            position: relative;
+            width: 100%;
+            padding: 12px 12px 0;
+            background: linear-gradient(180deg, rgba(255,255,255,.035), transparent);
+          }
+          .live-project-card-media .live-project-carousel { gap: 9px; }
+          .live-project-card-media .live-project-carousel-stage {
+            min-height: 205px;
+            max-height: 250px;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 13px;
+            background: radial-gradient(ellipse at 50% 15%, #292929, #090909 74%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+          }
+          .live-project-card-media .live-project-carousel-image-trigger {
+            min-height: 205px;
+            max-height: 250px;
+            background: transparent;
+          }
+          .live-project-card-media .live-project-carousel-image-trigger img {
+            max-height: 250px;
+            object-fit: contain;
+            object-position: center;
+          }
+          .live-project-card-media .live-project-carousel-footer { gap: 7px; }
+          .live-project-card-media .live-project-carousel-thumbnails button {
+            flex-basis: 66px;
+            width: 66px;
+            height: 44px;
+            border-radius: 6px;
+            background: #080808;
+          }
+          .live-project-card-placeholder {
+            min-height: 205px;
+            max-height: 250px;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 13px;
+            background: radial-gradient(ellipse at 50% 20%, rgba(230,230,230,.12), transparent 55%), linear-gradient(145deg,#242424,#090909);
+            color: rgba(255,255,255,.72);
+          }
+          .live-project-placeholder-mark {
+            font: 800 40px/1 'Manrope',sans-serif;
+            letter-spacing: -.09em;
+            color: #f0f0f0;
+          }
+          .live-project-placeholder-caption {
+            font: 10px/1.2 'DM Mono',monospace;
+            letter-spacing: .18em;
+            color: rgba(255,255,255,.42);
+          }
+          .live-project-card-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 19px;
+            min-width: 0;
+            padding: 22px 24px 23px;
+          }
+          .live-project-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+          }
+          .live-project-card-meta .project-type {
+            padding: 5px 10px;
+            border-color: rgba(255,255,255,.17);
+            background: rgba(255,255,255,.075);
+            color: #e8e8e8;
+            font-size: 10px;
+            letter-spacing: .07em;
+          }
+          .live-project-kind,
+          .live-project-featured-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 25px;
+            padding: 4px 9px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 99px;
+            color: rgba(255,255,255,.6);
+            font: 10px/1.2 'DM Mono',monospace;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+          }
+          .live-project-featured-label {
+            margin-left: auto;
+            border-color: rgba(232,232,232,.23);
+            background: rgba(232,232,232,.09);
+            color: #ededed;
+          }
+          .live-project-featured-label span { color: #fff; }
+          .live-project-card-heading { display: flex; flex-direction: column; gap: 9px; }
+          .project-card.live-project-card h3 {
+            color: #fff;
+            font: 800 clamp(21px, 2vw, 25px)/1.2 'Manrope',sans-serif;
+            letter-spacing: -.045em;
+          }
+          .project-card.live-project-card .live-project-card-summary {
+            display: -webkit-box;
+            overflow: hidden;
+            min-height: 4.9em;
+            color: rgba(255,255,255,.65);
+            font: 14px/1.65 'Manrope',sans-serif;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+          }
+          .live-project-card-section-label {
+            margin-bottom: 9px;
+            color: rgba(255,255,255,.38);
+            font: 10px/1.2 'DM Mono',monospace;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+          }
+          .live-project-highlight-list { display: flex; flex-wrap: wrap; gap: 7px; }
+          .live-project-highlight {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 6px;
+            max-width: 100%;
+            padding: 7px 9px;
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 7px;
+            background: rgba(255,255,255,.035);
+            color: rgba(255,255,255,.73);
+            font: 11px/1.35 'Manrope',sans-serif;
+          }
+          .live-project-highlight-check { color: #e6e6e6; font-weight: 800; }
+          .live-project-highlight-more {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 9px;
+            color: rgba(255,255,255,.48);
+            font: 11px/1.35 'DM Mono',monospace;
+          }
+          .live-project-card-technologies .live-project-tech { gap: 6px; }
+          .live-project-card-technologies .live-project-tech span {
+            padding: 5px 8px;
+            border-color: rgba(255,255,255,.08);
+            border-radius: 5px;
+            background: rgba(0,0,0,.18);
+            color: rgba(255,255,255,.52);
+            font-size: 10px;
+          }
+          .live-project-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 17px;
+            border-top: 1px solid rgba(255,255,255,.1);
+          }
+          .live-project-card-domain {
+            min-width: 0;
+            overflow: hidden;
+            color: rgba(255,255,255,.4);
+            font: 10px/1.4 'DM Mono',monospace;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+          .live-project-visit-link {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 42px;
+            padding: 0 15px;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            background: #e5e5e5;
+            color: #111;
+            font: 700 12px/1 'Manrope',sans-serif;
+            text-decoration: none;
+            transition: background .2s ease, color .2s ease, transform .2s ease, border-color .2s ease;
+          }
+          .live-project-visit-link:hover {
+            transform: translateY(-2px);
+            border-color: #fff;
+            background: #fff;
+            color: #000;
+          }
+          .live-project-visit-arrow { font-size: 17px; line-height: 1; }
+          @media (max-width: 768px) {
+            .projects-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+            .project-card.live-project-card, .project-card.live-project-card.featured { grid-column: auto; }
+          }
+          @media (max-width: 480px) {
+            .projects-grid { grid-template-columns: minmax(0,1fr); }
+            .live-project-card-content { padding: 19px 18px 20px; gap: 16px; }
+            .live-project-card-media { padding: 9px 9px 0; }
+            .live-project-card-footer { align-items: stretch; flex-direction: column; }
+            .live-project-visit-link { width: 100%; }
+            .live-project-card-media .live-project-carousel-stage,
+            .live-project-card-media .live-project-carousel-image-trigger { min-height: 180px; max-height: 220px; }
           }
         `}</style>
 
@@ -425,6 +742,8 @@ function Projects() {
           <link rel="canonical" href="https://mdstechservices-ph.online/projects" />
         </Helmet>
 
+        <main id="main-content" tabIndex="-1">
+
         {/* PAGE HERO */}
         <section className="page-hero">
           <div className="page-hero-glow" />
@@ -441,6 +760,48 @@ function Projects() {
           </p>
         </section>
 
+        {/* DETAILED CASE STUDIES — published content is maintained in the admin dashboard */}
+        {caseStudiesLoading || caseStudiesError || caseStudies.length > 0 ? (
+          <section className="case-studies-public-section">
+            <div className="case-studies-public-inner">
+              <span className="section-tag">{'// detailed case studies'}</span>
+              <h2 style={{ fontFamily: "'Manrope',sans-serif", fontSize: 'clamp(24px,2.5vw,36px)', fontWeight: 800, letterSpacing: '-0.03em' }}>
+                Projects in <span style={{ color: '#d3d3d3' }}>Focus</span>
+              </h2>
+              {caseStudiesLoading ? (
+                <div className="case-study-public-state">Loading published case studies…</div>
+              ) : caseStudiesError ? (
+                <div className="case-study-public-state">{caseStudiesError}</div>
+              ) : (
+                <div className="case-studies-public-grid">
+                  {caseStudies.map((item) => (
+                    <article className="case-study-public-card" key={item.id}>
+                      {item.coverImageUrl ? (
+                        <img className="case-study-public-cover" src={item.coverImageUrl} alt={`${item.title} project preview`} loading="lazy" />
+                      ) : (
+                        <div className="case-study-public-placeholder" aria-hidden="true">MDS</div>
+                      )}
+                      <div className="case-study-public-body">
+                        <div className="case-study-public-meta">
+                          <span>{item.projectType || 'Project'}</span>
+                          {item.industry && <span>{item.industry}</span>}
+                          {item.featured && <span>Featured</span>}
+                        </div>
+                        <h3>{item.title}</h3>
+                        <p>{item.summary}</p>
+                        {Array.isArray(item.technologies) && item.technologies.length > 0 && (
+                          <div className="case-study-public-tech">{item.technologies.slice(0, 5).map((technology, index) => <span key={`${technology}-${index}`}>{technology}</span>)}</div>
+                        )}
+                        <Link className="case-study-public-link" to={`/projects/${item.slug}`}>Read case study <span>→</span></Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        ) : null}
+
         {/* PROJECTS */}
         <div className="projects-section">
           <div className="projects-inner">
@@ -449,57 +810,80 @@ function Projects() {
               Live & <span style={{ color: '#d3d3d3' }}>Deployed</span>
             </h2>
             <div className="projects-grid">
+              {liveProjects.map((project) => {
+                const features = Array.isArray(project.features) ? project.features : [];
+                const technologies = Array.isArray(project.technologies) ? project.technologies : [];
+                const hasProjectImages = Boolean(project.coverImageUrl || (Array.isArray(project.galleryImageUrls) && project.galleryImageUrls.some(Boolean)));
+                const liveSiteLabel = String(project.liveUrl || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
 
-              {/* Featured */}
-              <div className="project-card featured reveal">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <span className="project-type">✈️ Client Project</span>
-                  <h3>Romance Travel Group</h3>
-                  <p>A travel business website enhanced for Romance Travel Group to redesign and improve their blog pages for better desktop and mobile experience.</p>
-                  <a href="https://www.romancetravelgroup.com/" target="_blank" rel="noreferrer" className="project-link">
-                    Visit Live Site →
-                  </a>
-                </div>
-                <div className="project-features">
-                  <h4>Key Features</h4>
-                  {['Professional layout design', 'Desktop & mobile friendly', 'SEO-friendly structure', 'Improved blog pages'].map((f, i) => (
-                    <div className="feature-item" key={i}>
-                      <div className="feature-dot" />
-                      {f}
+                return (
+                  <article className={`project-card live-project-card reveal ${project.featured ? 'is-featured' : ''}`} key={project.id}>
+                    <div className="live-project-card-media">
+                      {hasProjectImages ? (
+                        <LiveProjectImageCarousel
+                          title={project.title}
+                          coverImageUrl={project.coverImageUrl}
+                          galleryImageUrls={project.galleryImageUrls}
+                        />
+                      ) : (
+                        <div className="live-project-card-placeholder" aria-label={`${project.title} image preview unavailable`}>
+                          <span className="live-project-placeholder-mark">MDS</span>
+                          <span className="live-project-placeholder-caption">PROJECT PREVIEW</span>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* ARM */}
-              <div className="project-card reveal reveal-d1">
-                <span className="project-type">🏢 Client Project</span>
-                <h3>ARM Solution Enterprises</h3>
-                <p>A corporate business website developed to establish online presence and showcase services, company profile, and contact information.</p>
-                <div className="project-features">
-                  <h4>Key Features</h4>
-                  {['Corporate design', 'Company profile', 'Service showcase', 'Contact forms', 'SEO-friendly'].map((f, i) => (
-                    <div className="feature-item" key={i}><div className="feature-dot" />{f}</div>
-                  ))}
-                </div>
-                <a href="https://armsolutionenterprises.com/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
-              </div>
+                    <div className="live-project-card-content">
+                      <div className="live-project-card-meta">
+                        <span className="project-type">{project.projectType || 'Project'}</span>
+                        <span className="live-project-kind">{project.projectKind || 'MDS Project'}</span>
+                        {project.featured && <span className="live-project-featured-label"><span aria-hidden="true">✦</span> Featured</span>}
+                      </div>
 
-              {/* 3drPrototyping */}
-              <div className="project-card reveal reveal-d2">
-                <span className="project-type">🛒 Personal Project</span>
-                <h3>3drPrototyping</h3>
-                <p>An online store for our own 3D-printed products, with guest checkout and order tracking.</p>
-                <div className="project-features">
-                  <h4>Key Features</h4>
-                  {['Guest checkout', 'Order tracking with status history', 'Email order updates', 'Admin order management', 'Mobile-friendly design'].map((f, i) => (
-                    <div className="feature-item" key={i}><div className="feature-dot" />{f}</div>
-                  ))}
-                </div>
-                <a href="https://www.3drprototyping.com/" target="_blank" rel="noreferrer" className="project-link">Visit Live Site →</a>
-              </div>
+                      <div className="live-project-card-heading">
+                        <h3>{project.title}</h3>
+                        <p className="live-project-card-summary">{project.summary || 'Explore this project delivered by MDS Software Development Services.'}</p>
+                      </div>
 
+                      {features.length > 0 && (
+                        <div className="live-project-card-highlights">
+                          <div className="live-project-card-section-label">Project highlights</div>
+                          <div className="live-project-highlight-list">
+                            {features.slice(0, 4).map((feature, index) => (
+                              <span className="live-project-highlight" key={`${feature}-${index}`}>
+                                <span className="live-project-highlight-check" aria-hidden="true">✓</span>{feature}
+                              </span>
+                            ))}
+                            {features.length > 4 && <span className="live-project-highlight-more">+{features.length - 4} more</span>}
+                          </div>
+                        </div>
+                      )}
+
+                      {technologies.length > 0 && (
+                        <div className="live-project-card-technologies">
+                          <div className="live-project-card-section-label">Built with</div>
+                          <div className="live-project-tech">{technologies.slice(0, 5).map((technology, index) => <span key={`${technology}-${index}`}>{technology}</span>)}{technologies.length > 5 && <span>+{technologies.length - 5}</span>}</div>
+                        </div>
+                      )}
+
+                      <div className="live-project-card-footer">
+                        <div className="live-project-card-domain" title={liveSiteLabel}>{liveSiteLabel || 'MDS project'}</div>
+                        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="live-project-visit-link" aria-label={`Visit ${project.title} live website`}>
+                          <span>Visit live site</span><span className="live-project-visit-arrow" aria-hidden="true">↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+
+              {!liveProjectsError && liveProjects.length === 0 && (
+                <div className="case-study-public-state" role="status">
+                  No live projects have been published yet. Please check back soon.
+                </div>
+              )}
             </div>
+            {liveProjectsError && <p className="case-study-public-state" role="alert">{liveProjectsError} Unpublished project listings are not displayed.</p>}
           </div>
         </div>
 
@@ -536,11 +920,13 @@ function Projects() {
         </div>
 
         {/* FOOTER */}
+                </main>
+
         <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">
-              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved.
+              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved. · <Link to="/privacy-policy">Privacy Policy</Link>
             </div>
           </div>
         </footer>

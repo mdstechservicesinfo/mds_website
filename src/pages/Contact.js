@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
+import { Link } from 'react-router-dom';
+import CustomerPrivacyNotice from '../components/CustomerPrivacyNotice';
+import { PRIVACY_NOTICE_VERSION } from '../config/privacy';
 import { db } from '../firebase/config';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Helmet } from 'react-helmet-async';
@@ -44,6 +47,7 @@ function Contact() {
   const [errors, setErrors] = useState({ name: '', email: '', subject: '', message: '' });
   const [touched, setTouched] = useState({ name: false, email: false, subject: false, message: false });
   const [status, setStatus] = useState('');
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -93,6 +97,11 @@ function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading || !validateAll()) return;
+    if (!privacyAcknowledged) {
+      setStatus('privacy');
+      document.getElementById('contact-privacy-ack')?.focus();
+      return;
+    }
 
     setLoading(true);
     setStatus('');
@@ -117,6 +126,9 @@ function Contact() {
     try {
       await addDoc(collection(db, 'contacts'), {
         ...submittedForm,
+        privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
+        privacyNoticeAcknowledged: true,
+        privacyNoticeAcknowledgedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
       });
       firestoreSaved = true;
@@ -187,6 +199,7 @@ function Contact() {
       setForm({ name: '', email: '', subject: '', message: '' });
       setErrors({ name: '', email: '', subject: '', message: '' });
       setTouched({ name: false, email: false, subject: false, message: false });
+      setPrivacyAcknowledged(false);
     } else {
       setStatus('error');
     }
@@ -213,8 +226,7 @@ function Contact() {
     <PageTransition>
       <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+          
           :root {
             --blue: #c9c9c9;
             --cyan: #858585;
@@ -388,7 +400,7 @@ function Contact() {
             transition: transform 0.3s ease;
           }
           .contact-detail:hover .contact-detail-icon { transform: scale(1.1) rotate(-5deg); }
-          .contact-detail-text h4 {
+          .contact-detail-text h3 {
             font-family: 'DM Mono', monospace;
             font-size: 11px;
             color: #d3d3d3;
@@ -721,6 +733,8 @@ function Contact() {
           <link rel="canonical" href="https://mdstechservices-ph.online/contact" />
         </Helmet>
 
+        <main id="main-content" tabIndex="-1">
+
         <section className="page-hero">
           <div className="page-hero-glow" />
           <span className="section-tag" style={{ animation: 'fadeUp 0.5s ease both' }}>{'// contact us'}</span>
@@ -750,7 +764,7 @@ function Contact() {
               <div className={`contact-detail reveal reveal-d${Math.min(i + 1, 5)}`} key={i}>
                 <div className="contact-detail-icon">{d.icon}</div>
                 <div className="contact-detail-text">
-                  <h4>{d.label}</h4>
+                  <h3>{d.label}</h3>
                   <p>{d.value}</p>
                 </div>
               </div>
@@ -883,6 +897,15 @@ function Contact() {
               </div>
             </div>
 
+            <CustomerPrivacyNotice
+              id="contact-privacy-ack"
+              checked={privacyAcknowledged}
+              onChange={(checked) => { setPrivacyAcknowledged(checked); if (status === 'privacy') setStatus(''); }}
+              error={status === 'privacy'}
+            >
+              I have read the <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> and understand that MDS will use the contact details and message I provide to review and respond to this inquiry.
+            </CustomerPrivacyNotice>
+
             <button className="btn-submit" type="submit" disabled={loading} aria-busy={loading}>
               {loading ? 'Sending...' : 'Send Message →'}
             </button>
@@ -902,11 +925,13 @@ function Contact() {
           </form>
         </div>
 
+                </main>
+
         <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">
-              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved.
+              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved. · <Link to="/privacy-policy">Privacy Policy</Link>
             </div>
           </div>
         </footer>

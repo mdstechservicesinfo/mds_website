@@ -23,44 +23,57 @@ function MobileEffect() {
     };
 
     function initColumns() {
-      const count = Math.floor(window.innerWidth / 28);
-      columns.current = Array.from({ length: count }, (_, i) => ({
-        x:       i * 28 + Math.random() * 14,
-        y:       Math.random() * -window.innerHeight,
-        speed:   0.4 + Math.random() * 0.5,
-        chars:   Array.from({ length: 20 }, () => rand(CHARS)),
-        mutate:  Array.from({ length: 20 }, () => Math.random() * 30 | 0),
-        length:  8 + Math.floor(Math.random() * 12),
-        opacity: 0.04 + Math.random() * 0.06,
-      }));
+      const count = Math.ceil(window.innerWidth / 42);
+      columns.current = Array.from({ length: count }, (_, i) => {
+        const length = 7 + Math.floor(Math.random() * 7);
+        return {
+          x: i * 42 + Math.random() * 14,
+          y: Math.random() * -window.innerHeight,
+          speed: 0.4 + Math.random() * 0.5,
+          chars: Array.from({ length }, () => rand(CHARS)),
+          mutate: Array.from({ length }, () => Math.random() * 30 | 0),
+          length,
+          opacity: 0.04 + Math.random() * 0.06,
+        };
+      });
     }
 
     resize();
     window.addEventListener('resize', resize);
 
-    const tick = () => {
+    let lastFrameTime = 0;
+    const frameInterval = 1000 / 20;
+
+    const tick = (timestamp) => {
+      if (timestamp - lastFrameTime < frameInterval) {
+        raf.current = requestAnimationFrame(tick);
+        return;
+      }
+      lastFrameTime = timestamp;
       const W = canvas.width;
       const H = canvas.height;
 
       ctx.clearRect(0, 0, W, H);
-      ctx.textAlign    = 'center';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
+      ctx.font = `${FONT_SIZE}px "DM Mono", monospace`;
 
       columns.current.forEach(col => {
         col.y += col.speed;
         if (col.y > H + col.length * FONT_SIZE) {
-          col.y     = -col.length * FONT_SIZE;
+          col.y = -col.length * FONT_SIZE;
           col.speed = 0.4 + Math.random() * 0.5;
-          col.chars = Array.from({ length: 20 }, () => rand(CHARS));
+          col.chars = Array.from({ length: col.length }, () => rand(CHARS));
         }
 
-        col.mutate = col.mutate.map((m, ci) => {
-          if (m <= 0) {
+        for (let ci = 0; ci < col.length; ci++) {
+          if (col.mutate[ci] <= 0) {
             col.chars[ci] = rand(CHARS);
-            return Math.random() * 40 | 0;
+            col.mutate[ci] = Math.random() * 40 | 0;
+          } else {
+            col.mutate[ci] -= 1;
           }
-          return m - 1;
-        });
+        }
 
         for (let ci = 0; ci < col.length; ci++) {
           const cy = col.y + ci * FONT_SIZE;
@@ -78,18 +91,32 @@ function MobileEffect() {
             ctx.fillStyle = `rgba(132,132,132,${Math.min(alpha, 0.22)})`;
           }
 
-          ctx.font = `${FONT_SIZE}px "DM Mono", monospace`;
           ctx.fillText(col.chars[ci] || rand(CHARS), col.x, cy);
         }
       });
 
       raf.current = requestAnimationFrame(tick);
     };
-    raf.current = requestAnimationFrame(tick);
+    const startAnimation = () => {
+      if (!document.hidden && raf.current === null) {
+        lastFrameTime = 0;
+        raf.current = requestAnimationFrame(tick);
+      }
+    };
+    const stopAnimation = () => {
+      if (raf.current !== null) {
+        cancelAnimationFrame(raf.current);
+        raf.current = null;
+      }
+    };
+    const onVisibilityChange = () => (document.hidden ? stopAnimation() : startAnimation());
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    startAnimation();
 
     return () => {
       window.removeEventListener('resize', resize);
-      cancelAnimationFrame(raf.current);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      stopAnimation();
     };
   }, []);
 
@@ -329,19 +356,17 @@ function DesktopCursor() {
 //  ROOT EXPORT — SSR-safe device detection
 // ─────────────────────────────────────────────
 function CustomCursor() {
-  // null = not yet determined (SSR / before first paint)
-  const [isTouch, setIsTouch] = useState(null);
+  const [device, setDevice] = useState(null);
 
   useEffect(() => {
-    // Runs only on the client, after hydration — no SSR mismatch
-    setIsTouch(window.matchMedia('(pointer: coarse)').matches);
+    setDevice({
+      isTouch: window.matchMedia('(pointer: coarse)').matches,
+      reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
   }, []);
 
-  // Render nothing until we know which device type we're on
-  if (isTouch === null) return null;
-
-  // Touch devices get matrix rain only
-  return isTouch ? <MobileEffect /> : <DesktopCursor />;
+  if (device === null || device.reduceMotion) return null;
+  return device.isTouch ? <MobileEffect /> : <DesktopCursor />;
 }
 
 export default CustomCursor;

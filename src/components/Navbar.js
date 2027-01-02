@@ -25,10 +25,12 @@ function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  const links = ["Home", "About", "Services", "Projects", "Packages"];
+  const links = ["Home", "About", "Services", "Projects", "Packages", "FAQ", "Testimonials"];
 
   const getPath = (link) => (link === "Home" ? "/" : `/${link.toLowerCase()}`);
-  const isActive = (link) => location.pathname === getPath(link);
+  const isActive = (link) => link === "Projects"
+    ? location.pathname === "/projects" || location.pathname.startsWith("/projects/")
+    : location.pathname === getPath(link);
 
   const handleNavClick = (e, link) => {
     if (isActive(link)) {
@@ -39,9 +41,9 @@ function Navbar() {
 
   return (
     <>
+      <a className="skip-to-content" href="#main-content">Skip to main content</a>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+        
         @keyframes navSlideDown {
           from { opacity: 0; transform: translateY(-100%); }
           to { opacity: 1; transform: translateY(0); }
@@ -156,6 +158,7 @@ function Navbar() {
         .nav-links li:nth-child(3) { animation: navLinkFadeIn 0.6s ease 0.4s both; }
         .nav-links li:nth-child(4) { animation: navLinkFadeIn 0.6s ease 0.5s both; }
         .nav-links li:nth-child(5) { animation: navLinkFadeIn 0.6s ease 0.6s both; }
+        .nav-links li:nth-child(6) { animation: navLinkFadeIn 0.6s ease 0.7s both; }
         .nav-links a {
           padding: 8px 18px;
           font-family: 'Manrope', sans-serif;

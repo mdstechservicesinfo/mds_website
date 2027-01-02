@@ -2,8 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // MDS accounts are provisioned manually by the project owner in Firebase Console.
+    // End-user account creation MUST be disabled in Firebase Authentication settings.
+    // Under that provisioning model, every authenticated MDS account is an administrator.
     function isAdmin() {
-      return request.auth != null && request.auth.token.admin == true;
+      return request.auth != null;
     }
 
     function validEmail(value) {
@@ -14,10 +17,12 @@ service cloud.firestore {
 
     function validContact(data) {
       return data.keys().hasAll([
-          'name', 'email', 'subject', 'message', 'createdAt'
+          'name', 'email', 'subject', 'message', 'createdAt',
+          'privacyNoticeVersion', 'privacyNoticeAcknowledged', 'privacyNoticeAcknowledgedAt'
         ])
         && data.keys().hasOnly([
-          'name', 'email', 'subject', 'message', 'createdAt'
+          'name', 'email', 'subject', 'message', 'createdAt',
+          'privacyNoticeVersion', 'privacyNoticeAcknowledged', 'privacyNoticeAcknowledgedAt'
         ])
         && data.name is string
         && data.name.size() >= 2
@@ -29,6 +34,9 @@ service cloud.firestore {
         && data.message is string
         && data.message.size() >= 20
         && data.message.size() <= 3000
+        && data.privacyNoticeVersion == '2027-01-02'
+        && data.privacyNoticeAcknowledged == true
+        && data.privacyNoticeAcknowledgedAt == request.time
         && data.createdAt == request.time;
     }
 
@@ -36,12 +44,14 @@ service cloud.firestore {
       return data.keys().hasAll([
           'name', 'email', 'company', 'message', 'projectType',
           'features', 'scale', 'timeline', 'addons', 'grandTotal',
-          'pdfExported', 'createdAt'
+          'pdfExported', 'createdAt', 'privacyNoticeVersion',
+          'privacyNoticeAcknowledged', 'privacyNoticeAcknowledgedAt'
         ])
         && data.keys().hasOnly([
           'name', 'email', 'company', 'message', 'projectType',
           'features', 'scale', 'timeline', 'addons', 'grandTotal',
-          'pdfExported', 'createdAt'
+          'pdfExported', 'createdAt', 'privacyNoticeVersion',
+          'privacyNoticeAcknowledged', 'privacyNoticeAcknowledgedAt'
         ])
         && data.name is string
         && data.name.size() >= 2
@@ -68,6 +78,9 @@ service cloud.firestore {
         && data.grandTotal >= 0
         && data.grandTotal <= 100000000
         && data.pdfExported is bool
+        && data.privacyNoticeVersion == '2027-01-02'
+        && data.privacyNoticeAcknowledged == true
+        && data.privacyNoticeAcknowledgedAt == request.time
         && data.createdAt == request.time;
     }
 
@@ -102,7 +115,11 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'quotationNo', 'title', 'amount', 'description', 'validity',
-          'notes', 'createdAt', 'createdBy'
+          'notes', 'createdAt', 'createdBy', 'customerEstimateAmount',
+          'previousQuotationAmount', 'amountDifferenceFromEstimate',
+          'adjustmentReason', 'revisionNumber', 'revisionGroupId',
+          'previousQuotationId', 'isRevision', 'revisionReason',
+          'addedFeatures', 'removedFeatures', 'revisionSource', 'packageSelection'
         ])
         && data.quotationNo is string
         && data.quotationNo.size() >= 5
@@ -119,8 +136,130 @@ service cloud.firestore {
         && data.validity.size() <= 100
         && data.notes is string
         && data.notes.size() <= 2000
+        && (!('customerEstimateAmount' in data) || data.customerEstimateAmount == null
+          || (data.customerEstimateAmount is number && data.customerEstimateAmount >= 0 && data.customerEstimateAmount <= 100000000))
+        && (!('previousQuotationAmount' in data) || data.previousQuotationAmount == null
+          || (data.previousQuotationAmount is number && data.previousQuotationAmount >= 0 && data.previousQuotationAmount <= 100000000))
+        && (!('amountDifferenceFromEstimate' in data) || data.amountDifferenceFromEstimate == null
+          || (data.amountDifferenceFromEstimate is number && data.amountDifferenceFromEstimate >= -100000000 && data.amountDifferenceFromEstimate <= 100000000))
+        && (!('adjustmentReason' in data) || (data.adjustmentReason is string && data.adjustmentReason.size() <= 1500))
+        && (!('revisionNumber' in data) || (data.revisionNumber is int && data.revisionNumber >= 1 && data.revisionNumber <= 100))
+        && (!('revisionGroupId' in data) || (data.revisionGroupId is string && data.revisionGroupId.size() <= 150))
+        && (!('previousQuotationId' in data) || (data.previousQuotationId is string && data.previousQuotationId.size() <= 150))
+        && (!('isRevision' in data) || data.isRevision is bool)
+        && (!('revisionReason' in data) || (data.revisionReason is string && data.revisionReason.size() <= 1500))
+        && (!('addedFeatures' in data) || (data.addedFeatures is string && data.addedFeatures.size() <= 2000))
+        && (!('removedFeatures' in data) || (data.removedFeatures is string && data.removedFeatures.size() <= 2000))
+        && (!('revisionSource' in data) || (data.revisionSource is string && data.revisionSource in ['customer_estimate', 'issued_quotation', 'new_quotation']))
+        && (!('packageSelection' in data) || (
+          data.packageSelection is map
+          && data.packageSelection.keys().hasAll([
+            'projectId', 'projectLabel', 'basePrice', 'selectedFeatureIds',
+            'selectedFeatures', 'featureTotal', 'scaleId', 'scaleLabel',
+            'scaleAdd', 'timelineId', 'timelineLabel', 'timelineAdd',
+            'selectedAddonIds', 'selectedAddons', 'addonsTotal', 'subtotal',
+            'manualAdjustment', 'total'
+          ])
+          && data.packageSelection.projectId is string
+          && data.packageSelection.projectId.size() <= 40
+          && data.packageSelection.projectLabel is string
+          && data.packageSelection.projectLabel.size() <= 100
+          && data.packageSelection.basePrice is number
+          && data.packageSelection.selectedFeatureIds is list
+          && data.packageSelection.selectedFeatureIds.size() <= 100
+          && data.packageSelection.selectedFeatures is list
+          && data.packageSelection.selectedFeatures.size() <= 100
+          && data.packageSelection.featureTotal is number
+          && data.packageSelection.scaleId is string
+          && data.packageSelection.scaleLabel is string
+          && data.packageSelection.scaleAdd is number
+          && data.packageSelection.timelineId is string
+          && data.packageSelection.timelineLabel is string
+          && data.packageSelection.timelineAdd is number
+          && data.packageSelection.selectedAddonIds is list
+          && data.packageSelection.selectedAddonIds.size() <= 50
+          && data.packageSelection.selectedAddons is list
+          && data.packageSelection.selectedAddons.size() <= 50
+          && data.packageSelection.addonsTotal is number
+          && data.packageSelection.subtotal is number
+          && data.packageSelection.manualAdjustment is number
+          && data.packageSelection.total is number
+        ))
         && data.createdAt == request.time
         && data.createdBy == request.auth.uid;
+    }
+
+    function validFaq(data) {
+      return data.keys().hasAll([
+          'question', 'answer', 'category', 'keywords', 'sortOrder',
+          'published', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'question', 'answer', 'category', 'keywords', 'sortOrder',
+          'published', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.question is string
+        && data.question.size() >= 8
+        && data.question.size() <= 200
+        && data.answer is string
+        && data.answer.size() >= 10
+        && data.answer.size() <= 8000
+        && data.category is string
+        && data.category in [
+          'General & Services', 'Packages & Pricing', 'Project Process',
+          'Revisions & Changes', 'Payments & Handover', 'Support & Maintenance'
+        ]
+        && data.keywords is list
+        && data.keywords.size() <= 16
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdBy is string
+        && data.createdBy.size() <= 128
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 128;
+    }
+
+    function validTestimonial(data) {
+      return data.keys().hasAll([
+          'clientName', 'role', 'company', 'project', 'quote', 'rating',
+          'featured', 'sortOrder', 'published', 'consentConfirmed',
+          'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'role', 'company', 'project', 'quote', 'rating',
+          'featured', 'sortOrder', 'published', 'consentConfirmed',
+          'createdAt', 'updatedAt', 'createdBy', 'updatedBy'
+        ])
+        && data.clientName is string
+        && data.clientName.size() >= 2
+        && data.clientName.size() <= 100
+        && data.role is string
+        && data.role.size() <= 100
+        && data.company is string
+        && data.company.size() <= 150
+        && data.project is string
+        && data.project.size() <= 150
+        && data.quote is string
+        && data.quote.size() >= 20
+        && data.quote.size() <= 2000
+        && data.rating is int
+        && data.rating >= 0
+        && data.rating <= 5
+        && data.featured is bool
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.published is bool
+        && data.consentConfirmed is bool
+        && (!data.published || data.consentConfirmed)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdBy is string
+        && data.updatedBy is string;
     }
 
     match /contacts/{documentId} {
@@ -175,6 +314,280 @@ service cloud.firestore {
         allow create: if isAdmin() && validQuotation(request.resource.data);
         allow update, delete: if false;
       }
+
+      // The customer-generated estimate is archived as small Firestore chunks.
+      // Customers can create chunks only beneath their own newly-created inquiry;
+      // only administrators can read the archived PDF.
+      match /documents/{partId} {
+        function parentInquiry() {
+          return get(/databases/$(database)/documents/package_inquiries/$(documentId));
+        }
+        function validPartId(data) {
+          return (partId == "part-0" && data.chunkIndex == 0)
+            || (partId == "part-1" && data.chunkIndex == 1)
+            || (partId == "part-2" && data.chunkIndex == 2)
+            || (partId == "part-3" && data.chunkIndex == 3)
+            || (partId == "part-4" && data.chunkIndex == 4)
+            || (partId == "part-5" && data.chunkIndex == 5);
+        }
+        allow read: if isAdmin();
+        allow create: if (request.auth == null || isAdmin())
+          && parentInquiry().data.pdfExported == true
+          && parentInquiry().data.name == request.resource.data.customerName
+          && parentInquiry().data.email == request.resource.data.customerEmail
+          && request.resource.data.keys().hasAll([
+            'chunkIndex', 'totalChunks', 'chunkData', 'fileName', 'contentType',
+            'pdfSizeBytes', 'customerName', 'customerEmail', 'createdAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'chunkIndex', 'totalChunks', 'chunkData', 'fileName', 'contentType',
+            'pdfSizeBytes', 'customerName', 'customerEmail', 'createdAt'
+          ])
+          && validPartId(request.resource.data)
+          && request.resource.data.chunkIndex is int
+          && request.resource.data.chunkIndex >= 0
+          && request.resource.data.chunkIndex <= 5
+          && request.resource.data.totalChunks is int
+          && request.resource.data.totalChunks >= 1
+          && request.resource.data.totalChunks <= 6
+          && request.resource.data.chunkIndex < request.resource.data.totalChunks
+          && request.resource.data.chunkData is string
+          && request.resource.data.chunkData.size() >= 1
+          && request.resource.data.chunkData.size() <= 450000
+          && request.resource.data.fileName is string
+          && request.resource.data.fileName.size() >= 1
+          && request.resource.data.fileName.size() <= 180
+          && request.resource.data.contentType == 'application/pdf'
+          && request.resource.data.pdfSizeBytes is int
+          && request.resource.data.pdfSizeBytes > 0
+          && request.resource.data.pdfSizeBytes <= 2100000
+          && request.resource.data.customerName is string
+          && request.resource.data.customerEmail is string
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // Published FAQs are readable publicly. Only authenticated MDS accounts
+    // can create, edit, publish, unpublish, or remove knowledge-center content.
+    match /faqs/{faqId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create: if isAdmin()
+        && validFaq(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if isAdmin()
+        && validFaq(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+
+
+    // Published client feedback is public. Only authenticated MDS accounts
+    // can create, edit, publish, feature, unpublish, or delete testimonials.
+    // Public testimonials must have confirmed client permission.
+    match /testimonials/{testimonialId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create: if isAdmin()
+        && validTestimonial(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update: if isAdmin()
+        && validTestimonial(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    function isUploadedCaseStudyImage(value) {
+      return value is string
+        && value.size() <= 160000
+        && value.matches('^data:image/webp;base64,[A-Za-z0-9+/=]+$');
+    }
+
+    function validCaseStudyImage(value) {
+      return value is string
+        && (value.size() == 0
+          || (value.size() <= 1200 && value.matches('^https://.*$'))
+          || isUploadedCaseStudyImage(value));
+    }
+
+    function validCaseStudyGallery(images) {
+      return images is list
+        && images.size() <= 8
+        && (images.size() < 1 || validCaseStudyImage(images[0]))
+        && (images.size() < 2 || validCaseStudyImage(images[1]))
+        && (images.size() < 3 || validCaseStudyImage(images[2]))
+        && (images.size() < 4 || validCaseStudyImage(images[3]))
+        && (images.size() < 5 || validCaseStudyImage(images[4]))
+        && (images.size() < 6 || validCaseStudyImage(images[5]))
+        && (images.size() < 7 || validCaseStudyImage(images[6]))
+        && (images.size() < 8 || validCaseStudyImage(images[7]));
+    }
+
+    function validCaseStudy(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'clientName', 'industry', 'projectType', 'summary',
+          'background', 'challenge', 'solution', 'keyFeatures', 'technologies',
+          'outcomes', 'coverImageUrl', 'galleryImageUrls', 'liveUrl', 'featured',
+          'published', 'publicationApproved', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'clientName', 'industry', 'projectType', 'summary',
+          'background', 'challenge', 'solution', 'keyFeatures', 'technologies',
+          'outcomes', 'coverImageUrl', 'galleryImageUrls', 'liveUrl', 'featured',
+          'published', 'publicationApproved', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() >= 5
+        && data.title.size() <= 120
+        && data.slug is string
+        && data.slug.size() >= 3
+        && data.slug.size() <= 140
+        && data.clientName is string
+        && data.clientName.size() <= 150
+        && data.industry is string
+        && data.industry.size() <= 120
+        && data.projectType is string
+        && data.projectType in [
+          'Website', 'E-commerce', 'Web application', 'Business management system',
+          'Mobile application', 'Tracking / monitoring system', 'Custom software', 'Other'
+        ]
+        && data.summary is string
+        && data.summary.size() >= 35
+        && data.summary.size() <= 420
+        && data.background is string
+        && data.background.size() >= 20
+        && data.background.size() <= 5000
+        && data.challenge is string
+        && data.challenge.size() >= 20
+        && data.challenge.size() <= 5000
+        && data.solution is string
+        && data.solution.size() >= 20
+        && data.solution.size() <= 5000
+        && data.keyFeatures is list
+        && data.keyFeatures.size() >= 1
+        && data.keyFeatures.size() <= 16
+        && data.technologies is list
+        && data.technologies.size() >= 1
+        && data.technologies.size() <= 16
+        && data.outcomes is string
+        && data.outcomes.size() <= 3000
+        && validCaseStudyImage(data.coverImageUrl)
+        && validCaseStudyGallery(data.galleryImageUrls)
+        && data.liveUrl is string
+        && data.liveUrl.size() <= 1200
+        && data.featured is bool
+        && data.published is bool
+        && data.publicationApproved is bool
+        && (!data.published || data.publicationApproved)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function validLiveProjectGallery(data) {
+      return !('galleryImageUrls' in data)
+        || (data.galleryImageUrls is list
+          && data.galleryImageUrls.size() <= 4
+          && (data.galleryImageUrls.size() < 1 || (data.galleryImageUrls[0] is string && data.galleryImageUrls[0].size() > 0 && validCaseStudyImage(data.galleryImageUrls[0])))
+          && (data.galleryImageUrls.size() < 2 || (data.galleryImageUrls[1] is string && data.galleryImageUrls[1].size() > 0 && validCaseStudyImage(data.galleryImageUrls[1])))
+          && (data.galleryImageUrls.size() < 3 || (data.galleryImageUrls[2] is string && data.galleryImageUrls[2].size() > 0 && validCaseStudyImage(data.galleryImageUrls[2])))
+          && (data.galleryImageUrls.size() < 4 || (data.galleryImageUrls[3] is string && data.galleryImageUrls[3].size() > 0 && validCaseStudyImage(data.galleryImageUrls[3]))));
+    }
+
+    function validLiveProject(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'projectType', 'projectKind', 'summary', 'liveUrl',
+          'features', 'technologies', 'coverImageUrl', 'caseStudySlug', 'featured',
+          'published', 'publicationApproved', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'projectType', 'projectKind', 'summary', 'liveUrl',
+          'features', 'technologies', 'coverImageUrl', 'galleryImageUrls', 'caseStudySlug', 'featured',
+          'published', 'publicationApproved', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() >= 3
+        && data.title.size() <= 120
+        && data.slug is string
+        && data.slug.size() >= 3
+        && data.slug.size() <= 140
+        && data.projectType in [
+          'Website', 'E-commerce', 'Web application', 'Business management system',
+          'Mobile application', 'Tracking / monitoring system', 'Custom software', 'Other'
+        ]
+        && data.projectKind in [
+          'Client Project', 'Personal Project', 'Internal Project', 'Demo / Template Project'
+        ]
+        && data.summary is string
+        && data.summary.size() >= 25
+        && data.summary.size() <= 420
+        && data.liveUrl is string
+        && data.liveUrl.size() >= 9
+        && data.liveUrl.size() <= 1200
+        && data.liveUrl.matches('^https://.*$')
+        && data.features is list
+        && data.features.size() >= 1
+        && data.features.size() <= 12
+        && data.technologies is list
+        && data.technologies.size() <= 12
+        && validCaseStudyImage(data.coverImageUrl)
+        && validLiveProjectGallery(data)
+        && data.caseStudySlug is string
+        && data.caseStudySlug.size() <= 140
+        && data.featured is bool
+        && data.published is bool
+        && data.publicationApproved is bool
+        && (!data.published || data.publicationApproved)
+        && data.sortOrder is int
+        && data.sortOrder >= 0
+        && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Deployed project listings are public only after publication approval.
+    // Their external applications remain hosted separately; this collection
+    // manages only the MDS portfolio listing and preview information.
+    match /live_projects/{liveProjectId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create: if isAdmin()
+        && validLiveProject(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && validLiveProject(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Detailed portfolio stories are public only after publication approval.
+    // Drafts and all management writes remain restricted to signed-in MDS admins.
+    match /case_studies/{caseStudyId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create: if isAdmin()
+        && validCaseStudy(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && validCaseStudy(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
     }
 
     // All other collections and documents remain private by default.

@@ -4,15 +4,34 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Navbar from "../components/Navbar";
+import CustomerPrivacyNotice from "../components/CustomerPrivacyNotice";
+import { PRIVACY_NOTICE_VERSION } from "../config/privacy";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { db } from "../firebase/config";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, doc, writeBatch } from "firebase/firestore";
 import PageTransition from "../components/PageTransition";
 import { EMAILJS_TEMPLATE_IDS } from "../config/emailjs";
 import { isEmailTemplateConfigured, sendMdsEmail } from "../utils/emailjsClient";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import generatePackageQuotePDF from "../utils/packageQuotePdf";
 
+const PDF_ARCHIVE_CHUNK_CHARS = 450000;
+const PDF_ARCHIVE_MAX_CHUNKS = 6;
+const PDF_ARCHIVE_MAX_BASE64_CHARS = PDF_ARCHIVE_CHUNK_CHARS * PDF_ARCHIVE_MAX_CHUNKS;
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const comma = result.indexOf(",");
+      if (comma < 0) reject(new Error("Could not encode the quotation PDF."));
+      else resolve(result.slice(comma + 1));
+    };
+    reader.onerror = () => reject(reader.error || new Error("Could not read the quotation PDF."));
+    reader.readAsDataURL(blob);
+  });
+}
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function php(n) {
@@ -51,14 +70,14 @@ function isValidEmail(email) {
 // ─── MUTEX GROUPS ─────────────────────────────────────────────────────────────
 // Features within the same array are mutually exclusive (radio-button behaviour).
 // Selecting one automatically deselects the others in the same group.
-const MUTEX_GROUPS = {
+export const MUTEX_GROUPS = {
   website: [
     ["pages10", "pagesUnlim"], // page-tier upgrades — only one allowed
   ],
 };
 
 // ─── PROJECT TYPES ────────────────────────────────────────────────────────────
-const PROJECT_TYPES = [
+export const PROJECT_TYPES = [
   {
     id: "website",
     icon: "🌐",
@@ -179,7 +198,7 @@ const PROJECT_TYPES = [
 ];
 
 // ─── FEATURES ─────────────────────────────────────────────────────────────────
-const FEATURES = {
+export const FEATURES = {
   website: [
     {
       id: "pages5",
@@ -1695,7 +1714,7 @@ const FEATURES = {
 };
 
 // ─── SCALE ────────────────────────────────────────────────────────────────────
-const SCALES = [
+export const SCALES = [
   { id: "small", label: "Small", sub: "1–9 users", add: 0, color: "#bdbdbd" },
   {
     id: "medium",
@@ -1745,7 +1764,7 @@ const SCALE_POINTS = [
 ];
 
 // ─── TIMELINE ─────────────────────────────────────────────────────────────────
-const TIMELINES = [
+export const TIMELINES = [
   {
     id: "flexible",
     label: "Flexible",
@@ -1792,7 +1811,7 @@ const TIMELINE_POINTS = [
 ];
 
 // ─── ADDONS ───────────────────────────────────────────────────────────────────
-const ADDONS = [
+export const ADDONS = [
   {
     id: "hosting",
     label: "VPS / Cloud Hosting Setup",
@@ -1845,382 +1864,6 @@ const ADDONS = [
 
 const STEPS = ["Project Type", "Features", "Scale & Add-ons", "Your Quote"];
 
-// ─── PDF HELPERS ──────────────────────────────────────────────────────────────
-async function loadLogoDataUrl(src) {
-  try {
-    const res = await fetch(src);
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
-  }
-}
-
-// ─── PDF EXPORT ───────────────────────────────────────────────────────────────
-async function generatePDF({
-  project,
-  features,
-  selectedFeatures,
-  scale,
-  timeline,
-  selectedAddons,
-  ADDONS,
-  basePrice,
-  featuresTotal,
-  scaleAdd,
-  timelineAdd,
-  addonsTotal,
-  grandTotal,
-}) {
-  const logoDataUrl = await loadLogoDataUrl("/PDF_Logo.png");
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
-  const ML = 18,
-    MR = 18;
-  const CW = pageW - ML - MR;
-  let y = 0;
-
-  const BLUE = [112, 112, 112];
-  const DARK = [26, 26, 26];
-  const GRAY = [96, 96, 96];
-  const LGRAY = [244, 244, 244];
-  const BORDER = [218, 218, 218];
-  const WHITE = [255, 255, 255];
-  const GREEN = [112, 112, 112];
-  const TEAL = [76, 76, 76];
-
-  const checkPage = (needed) => {
-    if (y + needed > pageH - 18) {
-      doc.addPage();
-      y = 20;
-    }
-  };
-
-  const sectionTitle = (label) => {
-    checkPage(16);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    doc.setTextColor(...BLUE);
-    doc.text(label.toUpperCase(), ML, y + 4);
-    doc.setDrawColor(...BLUE);
-    doc.setLineWidth(0.4);
-    doc.line(ML, y + 6, pageW - MR, y + 6);
-    y += 11;
-  };
-
-  const tableDefaults = {
-    margin: { left: ML, right: MR },
-    styles: {
-      font: "helvetica",
-      fontSize: 8.5,
-      cellPadding: { top: 3.5, bottom: 3.5, left: 5, right: 5 },
-      textColor: DARK,
-      lineColor: BORDER,
-      lineWidth: 0.2,
-      overflow: "linebreak",
-    },
-    headStyles: {
-      fillColor: BLUE,
-      textColor: WHITE,
-      fontStyle: "bold",
-      fontSize: 8,
-    },
-    alternateRowStyles: { fillColor: LGRAY },
-  };
-
-  const HDR_H = 65;
-  doc.setFillColor(248, 248, 248);
-  doc.rect(0, 0, pageW, HDR_H, "F");
-
-  if (logoDataUrl) {
-    const logoW = 120;
-    const logoH = logoW / 2;
-    const logoY = 0;
-    doc.addImage(logoDataUrl, "JPEG", -21, logoY, logoW, logoH);
-  } else {
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.setTextColor(...BLUE);
-    doc.text("MDS", ML, 22);
-    doc.setFontSize(8);
-    doc.setTextColor(...GRAY);
-    doc.text("Software Development Services", ML, 29);
-  }
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(20);
-  doc.setTextColor(...DARK);
-  doc.text("PROJECT QUOTE", pageW - MR, 17, { align: "right" });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...GRAY);
-  const dateStr = new Date().toLocaleDateString("en-PH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-  const refNum = `MDS-${Date.now().toString().slice(-8)}`;
-  doc.text(`Date: ${dateStr}`, pageW - MR, 25, { align: "right" });
-  doc.text(`Ref: ${refNum}`, pageW - MR, 31, { align: "right" });
-  doc.text("mdstechservices.info@gmail.com", pageW - MR, 37, {
-    align: "right",
-  });
-  doc.text("mdstechservices-ph.online", pageW - MR, 43, { align: "right" });
-
-  doc.setFillColor(...BLUE);
-  doc.rect(0, HDR_H, pageW, 1.5, "F");
-  y = HDR_H + 10;
-
-  doc.setFillColor(240, 240, 240);
-  doc.roundedRect(ML, y, CW, 28, 3, 3, "F");
-  doc.setDrawColor(...BLUE);
-  doc.setLineWidth(0.4);
-  doc.roundedRect(ML, y, CW, 28, 3, 3, "S");
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...BLUE);
-  doc.text("ESTIMATED PROJECT TOTAL", pageW / 2, y + 7, { align: "center" });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
-  doc.setTextColor(...DARK);
-  doc.text(php(grandTotal), pageW / 2, y + 18, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...GRAY);
-  doc.text(
-    "Final scope and payment milestones are confirmed in the approved proposal and service agreement.",
-    pageW / 2,
-    y + 24.5,
-    { align: "center", maxWidth: CW - 12 },
-  );
-  y += 36;
-
-  sectionTitle("Project Overview");
-  autoTable(doc, {
-    ...tableDefaults,
-    startY: y,
-    head: [["Field", "Detail", "Cost"]],
-    body: [
-      ["Project Type", stripEmoji(project.label), php(project.base)],
-      [
-        "User Scale",
-        `${scale.label} — ${scale.sub}`,
-        scale.add === 0 ? "Included" : `+ ${php(scale.add)}`,
-      ],
-      [
-        "Timeline",
-        `${timeline.label} (${timeline.weeks}) — ${timeline.sub}`,
-        timeline.add === 0 ? "Included" : `+ ${php(timeline.add)}`,
-      ],
-    ],
-    columnStyles: {
-      0: { cellWidth: 38, fontStyle: "bold", textColor: GRAY, fontSize: 7.5 },
-      1: { cellWidth: "auto" },
-      2: { cellWidth: 42, halign: "right", fontStyle: "bold" },
-    },
-    didParseCell(data) {
-      if (data.section === "body" && data.column.index === 2)
-        data.cell.styles.textColor =
-          data.cell.raw === "Included" ? GREEN : BLUE;
-    },
-  });
-  y = doc.lastAutoTable.finalY + 10;
-
-  if (project.includes?.length > 0) {
-    sectionTitle(`Base Package - Included in ${php(basePrice)}`);
-    autoTable(doc, {
-      ...tableDefaults,
-      startY: y,
-      head: [["Included in base price"]],
-      body: project.includes.map((item) => [item]),
-      headStyles: {
-        fillColor: TEAL,
-        textColor: WHITE,
-        fontStyle: "bold",
-        fontSize: 8,
-      },
-      alternateRowStyles: { fillColor: [240, 253, 250] },
-    });
-    y = doc.lastAutoTable.finalY + 10;
-  }
-
-  const featureRows = features
-    .filter((f) => selectedFeatures.includes(f.id) && f.cost > 0)
-    .map((f) => [
-      stripEmoji(f.group),
-      stripEmoji(f.label),
-      f.desc || "-",
-      `+ ${php(f.cost)}`,
-    ]);
-  if (featureRows.length > 0) {
-    checkPage(80);
-    sectionTitle("Selected Features");
-    autoTable(doc, {
-      ...tableDefaults,
-      startY: y,
-      head: [["Category", "Feature", "Description", "Cost"]],
-      body: featureRows,
-      columnStyles: {
-        0: { cellWidth: 30, fontStyle: "bold", textColor: GRAY, fontSize: 7 },
-        1: { cellWidth: 42, fontStyle: "bold" },
-        2: { cellWidth: "auto", textColor: GRAY },
-        3: {
-          cellWidth: 30,
-          halign: "right",
-          fontStyle: "bold",
-          textColor: BLUE,
-        },
-      },
-    });
-    y = doc.lastAutoTable.finalY + 10;
-  }
-
-  const addonRows = ADDONS.filter((a) => selectedAddons.includes(a.id)).map(
-    (a) => [stripEmoji(a.label), a.desc || "-", `+ ${php(a.cost)}`],
-  );
-  if (addonRows.length > 0) {
-    sectionTitle("Optional Add-ons");
-    autoTable(doc, {
-      ...tableDefaults,
-      startY: y,
-      head: [["Add-On", "Description", "Cost"]],
-      body: addonRows,
-      columnStyles: {
-        0: { cellWidth: 52, fontStyle: "bold" },
-        1: { cellWidth: "auto", textColor: GRAY },
-        2: {
-          cellWidth: 30,
-          halign: "right",
-          fontStyle: "bold",
-          textColor: BLUE,
-        },
-      },
-    });
-    y = doc.lastAutoTable.finalY + 10;
-  }
-
-  checkPage(80);
-  sectionTitle("Price Breakdown");
-  autoTable(doc, {
-    ...tableDefaults,
-    startY: y,
-    head: [["Component", "Amount"]],
-    body: [
-      ["Base Package", php(basePrice)],
-      [
-        "Selected Features",
-        featuresTotal > 0 ? `+ ${php(featuresTotal)}` : "PHP 0",
-      ],
-      ["User Scale", scaleAdd > 0 ? `+ ${php(scaleAdd)}` : "Included"],
-      ["Timeline", timelineAdd > 0 ? `+ ${php(timelineAdd)}` : "Included"],
-      ["Add-ons", addonsTotal > 0 ? `+ ${php(addonsTotal)}` : "None"],
-    ],
-    columnStyles: {
-      0: { cellWidth: "auto" },
-      1: { cellWidth: 52, halign: "right", fontStyle: "bold" },
-    },
-    didParseCell(data) {
-      if (data.section === "body" && data.column.index === 1) {
-        const v = data.cell.raw;
-        if (v === "Included" || v === "None")
-          data.cell.styles.textColor = GREEN;
-        else if (v.startsWith("+")) data.cell.styles.textColor = BLUE;
-      }
-    },
-  });
-  y = doc.lastAutoTable.finalY;
-
-  autoTable(doc, {
-    startY: y,
-    margin: { left: ML, right: MR },
-    body: [["ESTIMATED TOTAL", php(grandTotal)]],
-    styles: {
-      font: "helvetica",
-      fontStyle: "bold",
-      fontSize: 12,
-      cellPadding: { top: 5, bottom: 5, left: 5, right: 5 },
-      fillColor: DARK,
-      textColor: WHITE,
-    },
-    columnStyles: {
-      0: { cellWidth: "auto" },
-      1: { cellWidth: 52, halign: "right", textColor: [235, 235, 235] },
-    },
-  });
-  y = doc.lastAutoTable.finalY + 10;
-
-  checkPage(30);
-  doc.setFillColor(242, 242, 242);
-  doc.setDrawColor(...BORDER);
-  doc.roundedRect(ML, y, CW, 22, 2, 2, "FD");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.setTextColor(...BLUE);
-  doc.text("PAYMENT TERMS", ML + 5, y + 7);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(...GRAY);
-  doc.text(
-    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
-    ML + 5,
-    y + 14,
-    { maxWidth: CW - 10 },
-  );
-  y += 29;
-
-  sectionTitle("Terms & Notes");
-  const notes = [
-    "This is an indicative estimate based on your selections, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
-    "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
-    "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
-    "Source code and project files are turned over in accordance with the payment and handover terms in the signed agreement.",
-    "Changes to scope or features after project kick-off may require additional costing.",
-    "Any quotation validity period is stated in the formal proposal.",
-  ];
-  notes.forEach((note, i) => {
-    const lines = doc.splitTextToSize(`${i + 1}.  ${note}`, CW - 4);
-    const rowH = lines.length * 4.8 + 3;
-    checkPage(rowH);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(...GRAY);
-    doc.text(lines, ML + 2, y + 3.5);
-    y += rowH;
-  });
-
-  const totalPages = doc.internal.getNumberOfPages();
-  for (let p = 1; p <= totalPages; p++) {
-    doc.setPage(p);
-    doc.setDrawColor(...BORDER);
-    doc.setLineWidth(0.3);
-    doc.line(ML, pageH - 12, pageW - MR, pageH - 12);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...GRAY);
-    doc.text(
-      "MDS Software Development Services  -  mdstechservices.info@gmail.com  -  mdstechservices-ph.online",
-      ML,
-      pageH - 7,
-    );
-    doc.setTextColor(...BLUE);
-    doc.setFont("helvetica", "bold");
-    doc.text(`Page ${p} of ${totalPages}`, pageW - MR, pageH - 7, {
-      align: "right",
-    });
-  }
-
-  const safeLabel = stripEmoji(project.label).replace(/[^a-zA-Z0-9]/g, "_");
-  doc.save(`MDS_Quote_${safeLabel}_${Date.now()}.pdf`);
-}
-
 // ─── COMPONENT ────────────────────────────────────────────────────────────────
 export default function Packages() {
   const [step, setStep] = useState(0);
@@ -2237,9 +1880,11 @@ export default function Packages() {
     message: "",
   });
   const [status, setStatus] = useState("");
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [loading, setLoading] = useState(false);
   const [quoteIncludesOpen, setQuoteIncludesOpen] = useState(false);
   const [pdfExported, setPdfExported] = useState(false);
+  const [generatedQuotePdf, setGeneratedQuotePdf] = useState(null);
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const [pdfError, setPdfError] = useState(false);
   const [scaleExplainerOpen, setScaleExplainerOpen] = useState(false);
@@ -2269,7 +1914,10 @@ export default function Packages() {
   }, [step]);
 
   useEffect(() => {
-    if (step < 3) setPdfExported(false);
+    if (step < 3) {
+      setPdfExported(false);
+      setGeneratedQuotePdf(null);
+    }
   }, [step]);
 
   useEffect(() => {
@@ -2292,7 +1940,7 @@ export default function Packages() {
   }, [expandedCard]);
 
   useEffect(() => {
-    if (["success", "saved_email_warning", "email_only"].includes(status) && stepperRef.current) {
+    if (["success", "saved_email_warning", "saved_pdf_warning", "email_only"].includes(status) && stepperRef.current) {
       stepperRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [status]);
@@ -2308,6 +1956,23 @@ export default function Packages() {
   const timelineAdd = timeline.add;
   const grandTotal =
     basePrice + featuresTotal + scaleAdd + timelineAdd + addonsTotal;
+
+  const quotePdfSignature = JSON.stringify({
+    projectId,
+    selectedFeatures: [...selectedFeatures].sort(),
+    scaleId,
+    timelineId,
+    selectedAddons: [...selectedAddons].sort(),
+    grandTotal,
+    customerName: form.name.trim(),
+    customerEmail: form.email.trim(),
+    customerCompany: form.company.trim(),
+  });
+
+  useEffect(() => {
+    setPdfExported(false);
+    setGeneratedQuotePdf(null);
+  }, [quotePdfSignature]);
 
   // ── FIX: toggleFeature now respects MUTEX_GROUPS so that mutually-exclusive
   //         features (e.g. website page tiers) behave like radio buttons —
@@ -2339,30 +2004,64 @@ export default function Packages() {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedCompany = form.company.trim();
+
+    if (!privacyAcknowledged) {
+      setStatus("privacy");
+      document.getElementById("packages-privacy-ack")?.focus();
+      return;
+    }
+    if (trimmedName.length < 2) {
+      setStatus("missing");
+      document.getElementById("quote-full-name")?.focus();
+      return;
+    }
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setStatus("invalidemail");
+      document.getElementById("quote-email")?.focus();
+      return;
+    }
+    if (trimmedName.length > 100 || trimmedEmail.length > 254 || trimmedCompany.length > 150) {
+      setStatus("tooLong");
+      return;
+    }
+
     setPdfGenerating(true);
     setPdfError(false);
-    generatePDF({
-      project,
-      features,
-      selectedFeatures,
-      scale,
-      timeline,
-      selectedAddons,
-      ADDONS,
-      basePrice,
-      featuresTotal,
-      scaleAdd,
-      timelineAdd,
-      addonsTotal,
-      grandTotal,
-    })
-      .then(() => setPdfExported(true))
-      .catch((e) => {
-        console.error("PDF error:", e);
-        setPdfError(true);
-      })
-      .finally(() => setPdfGenerating(false));
+    setStatus("");
+    try {
+      const result = await generatePackageQuotePDF({
+        project,
+        features,
+        selectedFeatures,
+        scale,
+        timeline,
+        selectedAddons,
+        ADDONS,
+        basePrice,
+        featuresTotal,
+        scaleAdd,
+        timelineAdd,
+        addonsTotal,
+        grandTotal,
+        customer: { name: trimmedName, email: trimmedEmail, company: trimmedCompany },
+      });
+      if (!(result?.blob instanceof Blob) || !result.fileName || !result.reference) {
+        throw new Error("The PDF generator did not return an archivable PDF file.");
+      }
+      setGeneratedQuotePdf({ ...result, signature: quotePdfSignature });
+      setPdfExported(true);
+    } catch (error) {
+      console.error("PDF error:", error);
+      setPdfError(true);
+      setPdfExported(false);
+      setGeneratedQuotePdf(null);
+    } finally {
+      setPdfGenerating(false);
+    }
   };
 
   // ─── SUBMIT ───────────────────────────────────────────────────────────────
@@ -2374,6 +2073,11 @@ export default function Packages() {
     const trimmedMessage = form.message.trim();
 
     if (loading) return;
+    if (!privacyAcknowledged) {
+      setStatus("privacy");
+      document.getElementById("packages-privacy-ack")?.focus();
+      return;
+    }
     if (trimmedName.length < 2) {
       setStatus("missing");
       return;
@@ -2401,225 +2105,6 @@ export default function Packages() {
       timeStyle: "short",
     });
 
-    const featureRows = features
-      .filter((f) => selectedFeatures.includes(f.id) && f.cost > 0)
-      .map(
-        (f, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#555;font-weight:600;">${stripEmoji(f.group)}</td>
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(f.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${f.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(f.cost)}</td>
-    </tr>`,
-      )
-      .join("");
-
-    const addonRows = ADDONS.filter((a) => selectedAddons.includes(a.id))
-      .map(
-        (a, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#e7e7e7"};">
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;font-weight:600;">${stripEmoji(a.label)}</td>
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#444;line-height:1.5;">${a.desc || ""}</td>
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#c9c9c9;text-align:right;font-weight:700;white-space:nowrap;">+ ${php(a.cost)}</td>
-    </tr>`,
-      )
-      .join("");
-
-    const baseIncludesRows = (project?.includes || [])
-      .map(
-        (item, i) => `
-    <tr style="background:${i % 2 === 0 ? "#ffffff" : "#f0fdf8"};">
-      <td style="padding:9px 12px;border:1px solid #c7c7c7;font-size:12px;color:#121212;">${item}</td>
-    </tr>`,
-      )
-      .join("");
-
-    const msg = `
-<div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;background:#f4f6fb;padding:0;">
-
-  <!-- HEADER -->
-  <div style="background:#ffffff;padding:28px 36px 20px;border-bottom:3px solid #4b5563;">
-    <table style="width:100%;border-collapse:collapse;">
-      <tr>
-        <td style="vertical-align:top;">
-          <div style="font-size:13px;font-weight:700;color:#121212;">MDS Software Development Services</div>
-          <div style="font-size:11px;color:#888;margin-top:3px;">mdstechservices.info@gmail.com</div>
-          <div style="font-size:11px;color:#888;">mdstechservices-ph.online</div>
-        </td>
-        <td style="text-align:right;vertical-align:top;">
-          <div style="font-size:26px;font-weight:900;color:#121212;letter-spacing:-0.5px;">PROJECT QUOTE</div>
-          <div style="font-size:11px;color:#888;margin-top:4px;">Date: ${new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}</div>
-          <div style="font-size:11px;color:#888;">Ref: MDS-${Date.now().toString().slice(-8)}</div>
-        </td>
-      </tr>
-    </table>
-  </div>
-
-  <!-- ESTIMATED TOTAL BANNER -->
-  <div style="background:#ffffff;padding:28px 36px;">
-    <div style="border:1.5px solid #4b5563;border-radius:8px;padding:22px;text-align:center;background:#f3f3f3;">
-      <div style="font-size:11px;color:#4b5563;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Estimated Project Total</div>
-      <div style="font-size:36px;font-weight:900;color:#121212;letter-spacing:-1px;">${php(grandTotal)}</div>
-      <div style="font-size:12px;color:#666;margin-top:8px;">
-        Final project scope and payment milestones are confirmed in the approved proposal and service agreement.
-      </div>
-    </div>
-  </div>
-
-  <!-- PROJECT OVERVIEW -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Project Overview</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <tr>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Field</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Detail</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Cost</th>
-      </tr>
-      <tr style="background:#e7e7e7;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Project Type</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${stripEmoji(project?.label)}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#4b5563;text-align:right;font-weight:700;">${php(basePrice)}</td>
-      </tr>
-      <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${scale.label} — ${scale.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scale.add === 0 ? "#6b7280" : "#4b5563"};">${scale.add === 0 ? "Included" : "+ " + php(scale.add)}</td>
-      </tr>
-      <tr style="background:#e7e7e7;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#555;font-weight:600;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">${timeline.label} (${timeline.weeks}) — ${timeline.sub}</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timeline.add === 0 ? "#6b7280" : "#4b5563"};">${timeline.add === 0 ? "Included" : "+ " + php(timeline.add)}</td>
-      </tr>
-    </table>
-  </div>
-
-  ${
-    baseIncludesRows
-      ? `
-  <!-- BASE PACKAGE -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Base Package — Included in ${php(basePrice)}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <tr>
-        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #6b7280;">Included in Base Price</th>
-      </tr>
-      ${baseIncludesRows}
-    </table>
-  </div>`
-      : ""
-  }
-
-  ${
-    featureRows
-      ? `
-  <!-- SELECTED FEATURES -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Selected Features</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <tr>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:16%;">Category</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;width:20%;">Feature</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Description</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;width:14%;">Cost</th>
-      </tr>
-      ${featureRows}
-    </table>
-  </div>`
-      : ""
-  }
-
-  ${
-    addonRows
-      ? `
-  <!-- ADD-ONS -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #6b7280;">Optional Add-Ons</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <tr>
-        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;width:28%;">Add-On</th>
-        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #777777;">Description</th>
-        <th style="background:#6b7280;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #777777;width:14%;">Cost</th>
-      </tr>
-      ${addonRows}
-    </table>
-  </div>`
-      : ""
-  }
-
-  <!-- PRICE BREAKDOWN -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Price Breakdown</div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <tr>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:left;font-weight:700;border:1px solid #a8a8a8;">Component</th>
-        <th style="background:#4b5563;color:#fff;padding:9px 12px;text-align:right;font-weight:700;border:1px solid #a8a8a8;">Amount</th>
-      </tr>
-      <tr style="background:#e7e7e7;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Base Package</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#121212;">${php(basePrice)}</td>
-      </tr>
-      <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Selected Features</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:#4b5563;">${featuresTotal > 0 ? "+ " + php(featuresTotal) : "PHP 0"}</td>
-      </tr>
-      <tr style="background:#e7e7e7;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">User Scale</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${scaleAdd > 0 ? "#4b5563" : "#6b7280"};">${scaleAdd > 0 ? "+ " + php(scaleAdd) : "Included"}</td>
-      </tr>
-      <tr style="background:#ffffff;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Timeline</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${timelineAdd > 0 ? "#4b5563" : "#6b7280"};">${timelineAdd > 0 ? "+ " + php(timelineAdd) : "Included"}</td>
-      </tr>
-      <tr style="background:#e7e7e7;">
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;color:#121212;">Add-Ons</td>
-        <td style="padding:9px 12px;border:1px solid #c7c7c7;text-align:right;font-weight:700;color:${addonsTotal > 0 ? "#4b5563" : "#999"};">${addonsTotal > 0 ? "+ " + php(addonsTotal) : "None"}</td>
-      </tr>
-      <tr>
-        <td style="padding:13px 12px;background:#121212;color:#ffffff;font-size:14px;font-weight:800;">ESTIMATED TOTAL</td>
-        <td style="padding:13px 12px;background:#121212;color:#e2e2e2;font-size:14px;font-weight:800;text-align:right;">${php(grandTotal)}</td>
-      </tr>
-    </table>
-  </div>
-
-  <!-- SCOPE & PAYMENT TERMS -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="border:1px solid #d0d0d0;border-radius:8px;padding:16px;background:#f3f3f3;">
-      <div style="font-size:10px;color:#555;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-weight:700;">Scope &amp; Payment Terms</div>
-      <div style="font-size:12px;color:#555;line-height:1.6;">Final project scope, schedule, payment milestones, and due dates will be stated in the approved proposal and service agreement.</div>
-    </div>
-  </div>
-
-  <!-- TERMS -->
-  <div style="background:#ffffff;padding:0 36px 24px;">
-    <div style="font-size:12px;font-weight:800;color:#4b5563;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #4b5563;">Terms &amp; Notes</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
-      ${[
-        "This is an indicative estimate based on the selections provided, not a binding offer. Final scope, schedule, and pricing are confirmed after MDS reviews the project requirements.",
-        "Domain registration, hosting, third-party licenses, and subscriptions are excluded unless expressly included in the approved proposal.",
-        "Payment milestones and due dates are stated in the approved project proposal and service agreement.",
-        "Source code and project-file handover follow the terms stated in the approved project proposal and service agreement.",
-        "Changes to scope or features after project kick-off may require additional costing.",
-        "Any quotation validity period is stated in the formal proposal.",
-      ]
-        .map(
-          (note, i) => `
-      <tr>
-        <td width="28" valign="top" style="padding:0 8px 8px 0;font-size:12px;font-weight:700;color:#4b5563;line-height:1.6;">${i + 1}.</td>
-        <td valign="top" style="padding:0 0 8px;font-size:12px;color:#555555;line-height:1.6;">${note}</td>
-      </tr>`,
-        )
-        .join("")}
-    </table>
-  </div>
-
-  <!-- FOOTER -->
-  <div style="background:#121212;border-radius:0 0 8px 8px;padding:16px 36px;text-align:center;">
-    <div style="font-size:12px;color:rgba(255,255,255,0.5);">MDS Software Development Services</div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.35);margin-top:3px;">mdstechservices.info@gmail.com &nbsp;·&nbsp; mdstechservices-ph.online</div>
-  </div>
-
-</div>`;
-
     const featureList = features
       .filter((f) => selectedFeatures.includes(f.id))
       .map((f) => f.label)
@@ -2628,13 +2113,18 @@ export default function Packages() {
       .map((a) => a.label)
       .join(", ");
 
-    // Save the lead before sending the email notification. This ensures that
-    // an EmailJS outage does not discard a quotation request.
+    // Save the customer lead first. The PDF archive is a separate private
+    // subcollection write so an archive failure never discards the inquiry.
+    const currentPdfIsValid = Boolean(
+      pdfExported && generatedQuotePdf?.blob && generatedQuotePdf.signature === quotePdfSignature
+    );
     let firestoreSaved = false;
     let emailSent = false;
+    let pdfArchiveSaved = false;
+    let packageInquiryRef = null;
 
     try {
-      await addDoc(collection(db, "package_inquiries"), {
+      packageInquiryRef = await addDoc(collection(db, "package_inquiries"), {
         name: trimmedName,
         email: trimmedEmail,
         company: trimmedCompany,
@@ -2645,12 +2135,49 @@ export default function Packages() {
         timeline: `${timeline.label} (${timeline.weeks})`,
         addons: addonList,
         grandTotal,
-        pdfExported,
+        pdfExported: currentPdfIsValid,
+        privacyNoticeVersion: PRIVACY_NOTICE_VERSION,
+        privacyNoticeAcknowledged: true,
+        privacyNoticeAcknowledgedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
       });
       firestoreSaved = true;
     } catch (firestoreError) {
       console.error("Firestore package inquiry save failed:", firestoreError);
+    }
+
+    if (firestoreSaved && currentPdfIsValid && packageInquiryRef) {
+      try {
+        const encodedPdf = await blobToBase64(generatedQuotePdf.blob);
+        if (!encodedPdf || encodedPdf.length > PDF_ARCHIVE_MAX_BASE64_CHARS) {
+          throw new Error("This PDF is larger than the private archive limit.");
+        }
+        const chunks = [];
+        for (let offset = 0; offset < encodedPdf.length; offset += PDF_ARCHIVE_CHUNK_CHARS) {
+          chunks.push(encodedPdf.slice(offset, offset + PDF_ARCHIVE_CHUNK_CHARS));
+        }
+        if (!chunks.length || chunks.length > PDF_ARCHIVE_MAX_CHUNKS) {
+          throw new Error("The PDF could not be split into supported archive parts.");
+        }
+        const archiveBatch = writeBatch(db);
+        chunks.forEach((chunkData, chunkIndex) => {
+          archiveBatch.set(doc(packageInquiryRef, "documents", `part-${chunkIndex}`), {
+            chunkIndex,
+            totalChunks: chunks.length,
+            chunkData,
+            fileName: generatedQuotePdf.fileName,
+            contentType: "application/pdf",
+            pdfSizeBytes: generatedQuotePdf.blob.size,
+            customerName: trimmedName,
+            customerEmail: trimmedEmail,
+            createdAt: serverTimestamp(),
+          });
+        });
+        await archiveBatch.commit();
+        pdfArchiveSaved = true;
+      } catch (archiveError) {
+        console.error("Private customer PDF archive failed:", archiveError);
+      }
     }
 
     try {
@@ -2672,7 +2199,8 @@ export default function Packages() {
             `Timeline: ${timeline.label} (${timeline.weeks})`,
             `Add-ons: ${addonList || "None"}`,
             `Estimated package total: ${php(grandTotal)}`,
-            `PDF exported by customer: ${pdfExported ? "Yes" : "No"}`,
+            `PDF exported by customer: ${currentPdfIsValid ? "Yes" : "No"}`,
+            `Private PDF copy in Admin Dashboard: ${currentPdfIsValid ? (pdfArchiveSaved ? "Saved" : "Archive failed - customer PDF was downloaded, but no admin copy was stored") : "Not requested by customer"}`,
             `Customer message: ${trimmedMessage || "No additional notes provided."}`,
           ].join("\n"),
           time,
@@ -2723,9 +2251,9 @@ export default function Packages() {
     }
 
     if (firestoreSaved && emailSent) {
-      setStatus("success");
+      setStatus(currentPdfIsValid && !pdfArchiveSaved ? "saved_pdf_warning" : "success");
     } else if (firestoreSaved) {
-      setStatus("saved_email_warning");
+      setStatus(currentPdfIsValid && !pdfArchiveSaved ? "saved_pdf_warning" : "saved_email_warning");
     } else if (emailSent) {
       setStatus("email_only");
     } else {
@@ -2735,6 +2263,9 @@ export default function Packages() {
     }
 
     setForm({ name: "", email: "", company: "", message: "" });
+    setPrivacyAcknowledged(false);
+    setPdfExported(false);
+    setGeneratedQuotePdf(null);
     setLoading(false);
   };
 
@@ -2749,8 +2280,7 @@ export default function Packages() {
         }}
       >
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-          *, *::before, *::after { box-sizing:border-box; }
+                    *, *::before, *::after { box-sizing:border-box; }
           :root { --bg:#080808; --bg2:#101010; --border:rgba(255,255,255,0.07); --muted:rgba(255,255,255,0.45); --blue:#c9c9c9; --cyan:#858585; }
 
           @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
@@ -2790,9 +2320,13 @@ export default function Packages() {
           .step-hint{font-family:'Manrope',sans-serif;font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5}
 
           .project-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-          .project-card{padding:20px 16px 16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;cursor:pointer;transition:all .25s ease;text-align:center;position:relative;overflow:visible}
+          .project-card{padding:20px 16px 16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:14px;cursor:default;transition:all .25s ease;text-align:center;position:relative;overflow:visible}
           .project-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(210,210,210,.15),rgba(132,132,132,.08));opacity:0;transition:opacity .25s;border-radius:14px}
           .project-card:hover:not(.disabled){border-color:rgba(210,210,210,.3);transform:translateY(-3px)}
+          .project-card-select{all:unset;display:block;box-sizing:border-box;position:relative;z-index:1;width:100%;text-align:center;color:inherit;cursor:pointer}
+          .project-card-select:focus-visible{outline:2px solid #d3d3d3;outline-offset:4px;border-radius:6px}
+          .project-card-select:disabled{cursor:not-allowed}
+          .project-includes-actions{position:relative;z-index:2}
           .project-card:hover:not(.disabled)::before{opacity:1}
           .project-card.selected{border-color:rgba(210,210,210,.5);background:rgba(210,210,210,.1);transform:translateY(-3px);box-shadow:0 12px 32px rgba(210,210,210,.2)}
           .project-card.selected::before{opacity:1}
@@ -3030,6 +2564,8 @@ export default function Packages() {
           />
         </Helmet>
 
+        <main id="main-content" tabIndex="-1">
+
         {/* HERO */}
         <section className="pkg-hero">
           <div className="pkg-glow" />
@@ -3108,80 +2644,53 @@ export default function Packages() {
                   <div
                     key={p.id}
                     className={`project-card ${projectId === p.id ? "selected" : ""} ${p.disabled ? "disabled" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={projectId === p.id}
-                    aria-disabled={p.disabled}
-                    aria-label={`${p.disabled ? "Custom consultation required for" : "Select"} ${p.label}`}
-                    onClick={() => {
-                      if (!p.disabled) {
-                        setProjectId(p.id);
-                        setExpandedCard(null);
-                      }
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === " " && p.disabled) {
-                        event.preventDefault();
-                        return;
-                      }
-                      if (!p.disabled && (event.key === "Enter" || event.key === " ")) {
-                        event.preventDefault();
-                        setProjectId(p.id);
-                        setExpandedCard(null);
-                      }
-                    }}
                     style={{ position: "relative" }}
                   >
-                    {!p.disabled && <div className="project-check">✓</div>}
-                    <span className="project-icon">{p.icon}</span>
-                    <div className="project-label">{p.label}</div>
-                    <div className="project-desc">{p.desc}</div>
+                    <button
+                      type="button"
+                      className="project-card-select"
+                      disabled={p.disabled}
+                      aria-pressed={!p.disabled && projectId === p.id}
+                      aria-label={`${p.disabled ? "Custom consultation required for" : "Select"} ${p.label}`}
+                      onClick={() => {
+                        setProjectId(p.id);
+                        setExpandedCard(null);
+                      }}
+                    >
+                      {!p.disabled && <span className="project-check" aria-hidden="true">✓</span>}
+                      <span className="project-icon" aria-hidden="true">{p.icon}</span>
+                      <span className="project-label">{p.label}</span>
+                      <span className="project-desc">{p.desc}</span>
+                      {!p.disabled && <span className="project-base">Base: {php(p.base)}</span>}
+                    </button>
                     {p.disabled ? (
                       <div className="disabled-badge">Custom Consultation</div>
                     ) : (
-                      <>
-                        <div className="project-base">Base: {php(p.base)}</div>
-                        <div
-                          ref={expandedCard === p.id ? cardPanelRef : null}
-                          style={{ position: "relative" }}
+                      <div
+                        ref={expandedCard === p.id ? cardPanelRef : null}
+                        className="project-includes-actions"
+                      >
+                        <button
+                          type="button"
+                          className="card-includes-toggle"
+                          aria-expanded={expandedCard === p.id}
+                          aria-controls={`includes-${p.id}`}
+                          onClick={() => setExpandedCard(expandedCard === p.id ? null : p.id)}
                         >
-                          <div
-                            className="card-includes-toggle"
-                            role="button"
-                            tabIndex={0}
-                            aria-expanded={expandedCard === p.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setExpandedCard(
-                                expandedCard === p.id ? null : p.id,
-                              );
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                setExpandedCard(expandedCard === p.id ? null : p.id);
-                              }
-                            }}
-                          >
-                            {expandedCard === p.id ? "▴" : "▾"} What's Included
+                          {expandedCard === p.id ? "▴" : "▾"} What's Included
+                        </button>
+                        {expandedCard === p.id && (
+                          <div id={`includes-${p.id}`} className="card-includes-panel">
+                            <div className="cip-title">Base Includes</div>
+                            {p.includes.map((item, i) => (
+                              <div key={i} className="cip-item">
+                                <div className="cip-dot" aria-hidden="true" />
+                                {item}
+                              </div>
+                            ))}
                           </div>
-                          {expandedCard === p.id && (
-                            <div
-                              className="card-includes-panel"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="cip-title">Base Includes</div>
-                              {p.includes.map((item, i) => (
-                                <div key={i} className="cip-item">
-                                  <div className="cip-dot" />
-                                  {item}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}
@@ -3509,7 +3018,7 @@ export default function Packages() {
         {step === 3 && (
           <div className="step-card" key="s3">
             <div className="step-card-inner">
-              {["success", "saved_email_warning", "email_only"].includes(status) ? (
+              {["success", "saved_email_warning", "saved_pdf_warning", "email_only"].includes(status) ? (
                 <div
                   style={{
                     textAlign: "center",
@@ -3545,6 +3054,11 @@ export default function Packages() {
                     {status === "saved_email_warning" && (
                       <>Your quotation request has been recorded. Our email notification could not be sent automatically, but your request is safe and you do not need to submit it again.</>
                     )}
+                    {status === "saved_pdf_warning" && (
+                      <div className="msg-missing" role="status">
+                        Your quotation request was received, but the private PDF copy could not be archived. MDS received your inquiry and may ask you to export the PDF again.
+                      </div>
+                    )}
                     {status === "email_only" && (
                       <>Your quotation request was emailed to MDS, but the website could not save its database copy. MDS has received your request; please do not submit it again.</>
                     )}
@@ -3575,41 +3089,6 @@ export default function Packages() {
                   <div className="step-heading">Your Project Estimate</div>
                   <div className="step-hint">
                     This estimate is based on your current selections. Final scope, schedule, and pricing will be confirmed after a requirements review.
-                  </div>
-
-                  <div className="pdf-export-banner">
-                    <div className="pdf-banner-icon">📄</div>
-                    <div style={{ flex: 1 }}>
-                      <div className="pdf-banner-text-title">
-                        {pdfExported
-                          ? "Quote PDF Downloaded!"
-                          : "Export Your Detailed Quote PDF"}
-                      </div>
-                      <div className="pdf-banner-text-sub">
-                        {pdfExported
-                          ? "Your PDF includes a full breakdown with descriptions for every selected feature. You can re-export anytime."
-                          : "Export to PDF to see a detailed description for each feature you selected — what it does and why it matters for your project."}
-                      </div>
-                    </div>
-                    <div className="pdf-banner-right">
-                      {pdfExported ? (
-                        <button
-                          className="btn-export-pdf-success"
-                          onClick={handleExportPDF}
-                          disabled={pdfGenerating}
-                        >
-                          {pdfGenerating ? "Generating..." : "↓ Download Again"}
-                        </button>
-                      ) : (
-                        <button
-                          className="btn-export-pdf"
-                          onClick={handleExportPDF}
-                          disabled={pdfGenerating}
-                        >
-                          {pdfGenerating ? "Generating..." : "📥 Export PDF"}
-                        </button>
-                      )}
-                    </div>
                   </div>
 
                   {project?.includes?.length > 0 && (
@@ -3737,9 +3216,11 @@ export default function Packages() {
                         type="text"
                         placeholder="Juan dela Cruz"
                         value={form.name}
-                        onChange={(e) =>
-                          setForm({ ...form, name: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setForm({ ...form, name: e.target.value });
+                          setPdfExported(false);
+                          setGeneratedQuotePdf(null);
+                        }}
                       />
                     </div>
                     <div className="form-group">
@@ -3757,9 +3238,11 @@ export default function Packages() {
                         type="email"
                         placeholder="juan@email.com"
                         value={form.email}
-                        onChange={(e) =>
-                          setForm({ ...form, email: e.target.value })
-                        }
+                        onChange={(e) => {
+                          setForm({ ...form, email: e.target.value });
+                          setPdfExported(false);
+                          setGeneratedQuotePdf(null);
+                        }}
                       />
                     </div>
                   </div>
@@ -3774,9 +3257,11 @@ export default function Packages() {
                       maxLength={150}
                       placeholder="Optional"
                       value={form.company}
-                      onChange={(e) =>
-                        setForm({ ...form, company: e.target.value })
-                      }
+                      onChange={(e) => {
+                        setForm({ ...form, company: e.target.value });
+                        setPdfExported(false);
+                        setGeneratedQuotePdf(null);
+                      }}
                     />
                   </div>
                   <div className="form-group">
@@ -3793,6 +3278,51 @@ export default function Packages() {
                       }
                     />
                   </div>
+                  <CustomerPrivacyNotice
+                    id="packages-privacy-ack"
+                    checked={privacyAcknowledged}
+                    onChange={(checked) => { setPrivacyAcknowledged(checked); if (status === "privacy") setStatus(""); }}
+                    error={status === "privacy"}
+                  >
+                    I have read the <Link to="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> and understand that MDS will use my contact details and project selections to prepare and respond to this quotation request. If I submit a generated PDF, a private copy will be stored with my inquiry for MDS to review.
+                  </CustomerPrivacyNotice>
+
+                  <div className="pdf-export-banner">
+                    <div className="pdf-banner-icon">📄</div>
+                    <div style={{ flex: 1 }}>
+                      <div className="pdf-banner-text-title">
+                        {pdfExported
+                          ? "Quote PDF Downloaded!"
+                          : "Export Your Detailed Quote PDF"}
+                      </div>
+                      <div className="pdf-banner-text-sub">
+                        {pdfExported
+                          ? "Your PDF has been downloaded. Submit your quotation request to send a private copy to MDS for the admin dashboard."
+                          : "Enter your name and email above to generate the PDF. When you submit this quotation request, MDS will retain a private copy in the admin dashboard."}
+                      </div>
+                    </div>
+                    <div className="pdf-banner-right">
+                      {pdfExported ? (
+                        <button
+                          type="button"
+                          className="btn-export-pdf-success"
+                          onClick={handleExportPDF}
+                          disabled={pdfGenerating}
+                        >
+                          {pdfGenerating ? "Generating..." : "↓ Download Again"}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-export-pdf"
+                          onClick={handleExportPDF}
+                          disabled={pdfGenerating}
+                        >
+                          {pdfGenerating ? "Generating..." : "📥 Export PDF"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <button
                     className="btn-submit"
                     type="submit"
@@ -3801,6 +3331,9 @@ export default function Packages() {
                   >
                     {loading ? "Sending..." : "Submit My Quote →"}
                   </button>
+                  {status === "privacy" && (
+                    <div className="msg-missing" role="alert">Please review the Privacy Policy and acknowledge the notice before generating or submitting your quotation.</div>
+                  )}
                   {status === "error" && (
                     <div className="msg-error" role="alert">
                       Something went wrong while sending your request. Please try again or email MDS directly.
@@ -3866,6 +3399,8 @@ export default function Packages() {
           </div>
         </div>
 
+                </main>
+
         <footer
           style={{
             background: "#080808",
@@ -3881,7 +3416,7 @@ export default function Packages() {
               <a href="mailto:mdstechservices.info@gmail.com">
                 mdstechservices.info@gmail.com
               </a>{" "}
-              · © {new Date().getFullYear()} All rights reserved.
+              · © {new Date().getFullYear()} All rights reserved. · <Link to="/privacy-policy">Privacy Policy</Link>
             </div>
           </div>
         </footer>

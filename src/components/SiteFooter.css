@@ -1,0 +1,67 @@
+.mds-site-footer {
+  width: 100%;
+  background: #080808;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.mds-site-footer-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mds-site-footer-brand {
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.5;
+}
+
+.mds-site-footer-right {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  color: var(--muted, rgba(255,255,255,0.45));
+  line-height: 1.7;
+}
+
+.mds-site-footer-right a {
+  color: #d3d3d3;
+  text-decoration: none;
+}
+
+.mds-site-footer-right a:hover,
+.mds-site-footer-right a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .mds-site-footer-inner {
+    padding: 24px 20px;
+    justify-content: center;
+    text-align: center;
+  }
+  .mds-site-footer-right {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mds-site-footer-separator {
+    display: none;
+  }
+  .mds-site-footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+}

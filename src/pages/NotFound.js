@@ -134,8 +134,7 @@ function NotFound() {
         </Helmet>
 
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+          
           :root {
             --blue: #c9c9c9;
             --cyan: #858585;
@@ -433,7 +432,7 @@ function NotFound() {
         <div className="nf-vignette" />
 
         <div className="nf-wrap">
-          <main className="nf-page">
+          <main id="main-content" tabIndex="-1" className="nf-page">
             <div className="nf-content">
               <div className="nf-eyebrow">
                 <span className="nf-eyebrow-dot" />

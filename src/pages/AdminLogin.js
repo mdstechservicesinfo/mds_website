@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut, getIdTokenResult } from "firebase/auth";
-import { auth } from "../firebase/config";
+import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../firebase/auth";
 import "./Admin.css";
 
 function AdminLogin() {
@@ -15,21 +15,10 @@ function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setChecking(false);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        navigate("/secretlogin/dashboard", { replace: true });
         return;
-      }
-      try {
-        const token = await getIdTokenResult(user);
-        if (token.claims.admin === true) {
-          navigate("/secretlogin/dashboard", { replace: true });
-          return;
-        }
-        await signOut(auth);
-        setError("This account is not authorized to access the administration dashboard.");
-      } catch (authError) {
-        setError("We could not verify administrator access. Please sign in again.");
       }
       setChecking(false);
     });
@@ -41,14 +30,7 @@ function AdminLogin() {
     setError("");
     setBusy(true);
     try {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const token = await getIdTokenResult(credential.user, true);
-      if (token.claims.admin !== true) {
-        await signOut(auth);
-        setPassword("");
-        setError("Access denied. This account has not been granted the administrator role.");
-        return;
-      }
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       navigate("/secretlogin/dashboard", { replace: true });
     } catch (authError) {
       const code = authError?.code || "";
@@ -67,7 +49,7 @@ function AdminLogin() {
   };
 
   return (
-    <main className="admin-auth-page">
+    <main id="main-content" tabIndex="-1" className="admin-auth-page">
       <Helmet>
         <title>Administrator Sign In | MDS</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -101,7 +83,7 @@ function AdminLogin() {
             </button>
           </form>
         )}
-        <div className="admin-auth-foot"><span className="admin-lock-dot" /> Administrator accounts are provisioned by MDS only.</div>
+        <div className="admin-auth-foot"><span className="admin-lock-dot" /> Accounts are created by the MDS project owner in Firebase Console. Public registration is disabled.</div>
       </section>
       <div className="admin-auth-bottom"><span>© {new Date().getFullYear()} MDS Software Development Services</span><Link to="/">Return to website</Link></div>
     </main>

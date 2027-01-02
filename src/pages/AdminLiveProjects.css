@@ -1,0 +1,65 @@
+.admin-live-manager{display:flex;flex-direction:column;gap:20px}
+.admin-live-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-live-heading-actions>*{text-decoration:none}
+.admin-live-info-note{display:flex;flex-direction:column;gap:5px;padding:15px 17px;border:1px solid rgba(150,170,190,.2);border-left:3px solid #9ca3af;border-radius:4px;background:rgba(150,170,190,.055);color:#b9c0c8;font-size:13px;line-height:1.65}
+.admin-live-info-note strong{color:#e2e5e9;font-size:14px}
+.admin-live-manager-grid{display:grid;grid-template-columns:minmax(320px,1.05fr) minmax(0,.95fr);gap:17px;align-items:start}
+.admin-live-form{display:flex;flex-direction:column;gap:13px}
+.admin-live-form label{display:flex;flex-direction:column;gap:7px;color:#c6c6c6;font-size:14px;font-weight:600}
+.admin-live-form label>span{display:inline;color:#888;font-size:12px;font-weight:400}
+.admin-live-form input,.admin-live-form textarea,.admin-live-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:#111;color:#eee;font:14px 'Manrope',sans-serif;outline:none}
+.admin-live-form textarea{resize:vertical;min-height:90px;line-height:1.65}
+.admin-live-form input:focus,.admin-live-form textarea:focus,.admin-live-form select:focus{border-color:#aaa;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+.admin-live-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-live-form .admin-case-toggle{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:11px!important;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:#121212}
+.admin-live-form .admin-case-toggle input{flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:2px 0 0;accent-color:#d1d1d1}
+.admin-live-form .admin-case-toggle span{display:flex;flex-direction:column;gap:4px}
+.admin-live-form .admin-case-toggle strong{font-size:14px;color:#ddd}
+.admin-live-form .admin-case-toggle small{font-size:12px;color:#999;font-weight:400;line-height:1.5}
+@media(max-width:1050px){.admin-live-manager-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.admin-live-form-row{grid-template-columns:1fr}.admin-live-manager .admin-page-heading{display:flex;flex-direction:column;gap:10px}.admin-live-heading-actions{width:100%}.admin-live-heading-actions>*{flex:1 1 auto}.admin-live-manager .admin-case-record-actions>*{flex:1 1 auto}}
+
+
+/* Live Project image uploader: retain complete screenshots and all remove controls. */
+.admin-project-image-upload-section { display:flex; flex-direction:column; gap:10px; padding:14px; border:1px solid rgba(255,255,255,.1); border-radius:6px; background:rgba(255,255,255,.025); }
+.admin-project-image-upload-heading { display:flex; flex-direction:column; gap:5px; }
+.admin-project-image-upload-heading strong { color:#eee; font-size:14px; }
+.admin-project-image-upload-heading span { color:#aaa; font-size:12px; line-height:1.55; }
+.admin-project-image-file-input,.admin-project-file-input { width:100%; min-height:42px; color:#cfcfcf; font:13px 'Manrope',sans-serif; }
+.admin-project-image-group { display:flex; flex-direction:column; gap:9px; padding:12px; border:1px solid rgba(255,255,255,.075); border-radius:5px; background:rgba(255,255,255,.015); }
+.admin-project-image-label-row { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#e4e4e4; font-size:13px; }
+.admin-project-image-label-row span { color:#999; font-size:12px; font-weight:400; }
+.admin-project-image-preview { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:12px; padding:10px; border:1px solid rgba(255,255,255,.1); border-radius:5px; background:#0d0d0d; }
+.admin-project-image-preview img { display:block; width:100%; max-width:520px; max-height:360px; height:auto; object-fit:contain; object-position:top center; background:#151515; border:1px solid rgba(255,255,255,.08); border-radius:4px; }
+.admin-project-image-preview>div { display:flex; flex-direction:column; gap:8px; align-items:flex-start; color:#aaa; font-size:12px; }
+.admin-project-image-hint { color:#929292; font-size:12px; line-height:1.55; }
+.admin-project-image-empty { padding:12px; border:1px dashed rgba(255,255,255,.16); border-radius:4px; color:#8f8f8f; font-size:12px; }
+.admin-project-gallery-preview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.admin-project-gallery-preview { min-width:0; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.1); border-radius:5px; background:#0d0d0d; }
+.admin-project-gallery-preview img { display:block; width:100%; max-height:300px; height:auto; object-fit:contain; object-position:top center; background:#151515; border-radius:3px; }
+.admin-project-gallery-preview-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#aaa; font-size:12px; }
+.admin-image-remove-button { border:1px solid rgba(220,120,120,.35); border-radius:4px; padding:7px 10px; background:rgba(150,45,45,.12); color:#efb4b4; font:600 12px 'Manrope',sans-serif; cursor:pointer; }
+.admin-image-remove-button:hover:not(:disabled) { background:rgba(150,45,45,.22); border-color:rgba(220,120,120,.6); }
+.admin-image-remove-button:disabled { opacity:.5; cursor:not-allowed; }
+.admin-project-image-message { color:#c8c8c8; font-size:12px; line-height:1.5; }
+.admin-project-image-message.success { color:#a9c9b0; }
+@media(max-width:760px){ .admin-project-image-preview { grid-template-columns:1fr; } .admin-project-image-preview img { max-width:100%; } .admin-project-gallery-preview-grid { grid-template-columns:1fr; } .admin-project-gallery-preview img { max-height:none; } }
+
+/* Click-to-preview controls for stored project screenshots. */
+.admin-project-image-open {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:6px;
+  width:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#a9a9a9;
+  text-align:left;
+  cursor:zoom-in;
+}
+.admin-project-image-open img { transition:filter .2s ease,transform .2s ease; }
+.admin-project-image-open:hover img { filter:brightness(1.08); }
+.admin-project-image-open span { color:#888; font-size:11px; }
+.admin-project-image-open:focus-visible { outline:2px solid #ddd; outline-offset:4px; border-radius:4px; }

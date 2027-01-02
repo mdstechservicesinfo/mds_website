@@ -22,8 +22,7 @@ function About() {
     <PageTransition>
       <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+          
           :root {
             --blue: #c9c9c9;
             --cyan: #858585;
@@ -279,6 +278,8 @@ function About() {
           <link rel="canonical" href="https://mdstechservices-ph.online/about" />
         </Helmet>
 
+        <main id="main-content" tabIndex="-1">
+
         <section className="page-hero">
           <div className="page-hero-glow" />
           <span className="section-tag" style={{ animation: 'fadeUp 0.5s ease both' }}>{'// about us'}</span>
@@ -376,11 +377,13 @@ function About() {
           <Link to="/contact" className="btn-main reveal reveal-d2">Get In Touch →</Link>
         </div>
 
+                </main>
+
         <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">
-              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved.
+              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved. · <Link to="/privacy-policy">Privacy Policy</Link>
             </div>
           </div>
         </footer>
