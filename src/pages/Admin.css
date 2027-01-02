@@ -317,3 +317,152 @@
   .admin-quote-form label { font-size: 14px; }
   .admin-inquiry-info p { font-size: 14px; }
 }
+
+/* Phase 3 — quotation comparison and revision history */
+.admin-quote-form-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.admin-quote-form-heading strong { color: #f1f1ef; font-size: 16px; }
+.admin-quote-form-heading span { color: #b0b0b0; font-size: 13px; line-height: 1.55; }
+.admin-quote-comparison-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 5px;
+  background: rgba(255,255,255,.045);
+}
+.admin-quote-comparison-card > div { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.admin-quote-comparison-card small { color: #aaa; font-size: 11px; letter-spacing: .06em; }
+.admin-quote-comparison-card strong { color: #f4f4f1; font-size: 17px; overflow-wrap: anywhere; }
+.admin-quote-comparison-card p { grid-column: 1 / -1; margin: 0; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.1); font-size: 13px; line-height: 1.5; }
+.admin-quote-comparison-card p.is-adjusted { color: #f0c27a; }
+.admin-quote-comparison-card p.is-matched { color: #a8d2b1; }
+.admin-quote-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid rgba(224,173,93,.38);
+  border-left: 3px solid #d7a653;
+  background: rgba(155,103,28,.12);
+  border-radius: 4px;
+}
+.admin-quote-warning strong { color: #f0c27a; font-size: 14px; }
+.admin-quote-warning span { color: #d1c2a7; font-size: 13px; line-height: 1.55; }
+.admin-required-label { color: #f0c27a; font-size: 12px; font-weight: 700; }
+.admin-quote-row { align-items: flex-start; flex-wrap: wrap; }
+.admin-quote-row-main { flex: 1 1 100%; min-width: 0; }
+.admin-quote-row-main strong { white-space: normal; overflow-wrap: anywhere; }
+.admin-quote-row-main small { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+.admin-quote-row > b { margin-right: auto; align-self: center; }
+@media (max-width: 760px) {
+  .admin-quote-comparison-card { grid-template-columns: 1fr; }
+  .admin-quote-comparison-card p { grid-column: 1; }
+  .admin-quote-row { gap: 8px; }
+  .admin-quote-row > button { flex: 1 1 auto; }
+}
+
+/* Make the revision action obvious within the latest saved quotation row. */
+.admin-quote-row > .admin-revision-button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid rgba(214, 179, 108, .75);
+  border-radius: 4px;
+  background: rgba(214, 179, 108, .13);
+  color: #f1d59e;
+  font: 700 13px 'Manrope', sans-serif;
+  white-space: nowrap;
+}
+.admin-quote-row > .admin-revision-button:hover {
+  border-color: #e8c987;
+  background: rgba(214, 179, 108, .22);
+  color: #fff2d4;
+}
+.admin-quote-row > .admin-revision-button:focus-visible {
+  outline: 2px solid #f1d59e;
+  outline-offset: 3px;
+}
+
+/* Original package selections shown when revising a customer-submitted estimate. */
+.admin-customer-original-selections {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 14px 16px;
+  margin: 0 0 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-left: 3px solid #aeb8c2;
+  border-radius: 4px;
+  background: rgba(255,255,255,.035);
+  color: #d8dadd;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.admin-customer-original-selections > strong { color: #fff; font-size: 15px; margin-bottom: 2px; }
+.admin-customer-original-selections span { color: #c4c9ce; }
+.admin-customer-original-selections b { color: #f0f1f2; }
+
+/* Phase 3 — structured, project-specific quotation revision selectors */
+.admin-package-revision-configurator {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
+}
+.admin-package-revision-heading { display: grid; gap: 5px; }
+.admin-package-revision-heading strong { color: #f7f8f9; font-size: 15px; }
+.admin-package-revision-heading span { color: #b9c0c6; font-size: 13px; line-height: 1.55; }
+.admin-package-config-field, .admin-package-select-grid { display: grid; gap: 8px; }
+.admin-package-select-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-package-select-grid label, .admin-package-adjustment-field { display: grid; gap: 7px; color: #e8ebee; font-size: 14px; font-weight: 700; }
+.admin-package-select-grid select, .admin-package-adjustment-field input,
+.admin-package-config-field input {
+  width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid rgba(255,255,255,.2);
+  border-radius: 5px; background: #20262c; color: #f5f6f7; font: 500 14px 'Manrope', sans-serif;
+}
+.admin-package-option-dropdown { border: 1px solid rgba(255,255,255,.17); border-radius: 6px; background: rgba(0,0,0,.12); overflow: hidden; }
+.admin-package-option-dropdown > summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px;
+  padding: 12px 14px; cursor: pointer; color: #f4f5f6; font-size: 14px; font-weight: 800; list-style: none;
+}
+.admin-package-option-dropdown > summary::-webkit-details-marker { display: none; }
+.admin-package-option-dropdown > summary::after { content: '▾'; color: #c9d0d6; margin-left: auto; }
+.admin-package-option-dropdown[open] > summary::after { content: '▴'; }
+.admin-package-option-dropdown > summary span { color: #b8c4ce; font-size: 12px; font-weight: 600; }
+.admin-package-option-group { display: grid; gap: 0; padding: 0 12px 10px; }
+.admin-package-option-group > strong { padding: 11px 2px 7px; color: #bfc9d1; font-size: 12px; letter-spacing: .045em; text-transform: uppercase; }
+.admin-package-option {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: start; gap: 10px;
+  padding: 11px 4px; border-top: 1px solid rgba(255,255,255,.08); cursor: pointer;
+}
+.admin-package-option > input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: #d6b36c; }
+.admin-package-option > input:disabled { opacity: .8; cursor: not-allowed; }
+.admin-package-option-copy { display: grid; gap: 3px; min-width: 0; }
+.admin-package-option-copy b { color: #f1f3f5; font-size: 13px; line-height: 1.4; }
+.admin-package-option-copy small { color: #aeb7bf; font-size: 12px; line-height: 1.45; font-weight: 400; }
+.admin-package-option > strong { color: #d9e0e5; font-size: 12px; white-space: nowrap; }
+.admin-package-adjustment-field small { color: #aeb7bf; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.admin-package-pricing-breakdown { display: grid; gap: 8px; padding: 13px; border-radius: 6px; background: rgba(0,0,0,.17); }
+.admin-package-pricing-breakdown > div { display: flex; justify-content: space-between; gap: 12px; color: #c6cdd3; font-size: 13px; }
+.admin-package-pricing-breakdown b { color: #f0f2f3; white-space: nowrap; }
+.admin-package-pricing-breakdown .admin-package-total { margin-top: 4px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.16); align-items: center; color: #fff; font-size: 14px; font-weight: 800; }
+.admin-package-pricing-breakdown .admin-package-total strong { color: #f0d79d; font-size: 20px; white-space: nowrap; }
+.admin-package-selection-diff { padding: 12px 13px; border-left: 3px solid #aeb8c2; background: rgba(255,255,255,.045); }
+.admin-package-selection-diff > strong { color: #f2f4f5; font-size: 13px; }
+.admin-package-selection-diff p { margin: 7px 0 0; color: #c4cbd1; font-size: 12px; line-height: 1.5; }
+.admin-package-selection-diff p b { color: #f0f2f4; }
+@media (max-width: 650px) {
+  .admin-package-select-grid { grid-template-columns: 1fr; }
+  .admin-package-option { grid-template-columns: 18px minmax(0, 1fr); }
+  .admin-package-option > strong { grid-column: 2; }
+  .admin-package-pricing-breakdown .admin-package-total strong { font-size: 18px; }
+}

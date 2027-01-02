@@ -1,0 +1,35 @@
+.admin-faq-manager{display:flex;flex-direction:column;gap:22px}
+.admin-faq-preview-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.admin-faq-seed-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:25px 28px;border:1px solid rgba(220,220,220,.17);border-radius:5px;background:linear-gradient(110deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}
+.admin-faq-seed-card h2{margin:10px 0 7px;color:#eee;font-size:19px}
+.admin-faq-seed-card p{max-width:680px;margin:0;color:#a3a3a3;font-size:13px;line-height:1.7}
+.admin-faq-manager-grid{display:grid;grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr);gap:18px;align-items:start}
+.admin-faq-form{display:flex;flex-direction:column;gap:15px}
+.admin-faq-form label{display:flex;flex-direction:column;gap:7px;color:#c6c6c6;font-size:13px;font-weight:600}
+.admin-faq-form input,.admin-faq-form textarea,.admin-faq-form select,.admin-faq-toolbar input,.admin-faq-toolbar select{width:100%;min-height:43px;padding:10px 12px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:#111;color:#eee;font:14px 'Manrope',sans-serif;outline:none}
+.admin-faq-form textarea{resize:vertical;min-height:165px;line-height:1.65}
+.admin-faq-form input:focus,.admin-faq-form textarea:focus,.admin-faq-form select:focus,.admin-faq-toolbar input:focus,.admin-faq-toolbar select:focus{border-color:#aaa;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+.admin-faq-form-row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px}
+.admin-faq-label-hint{display:inline;color:#888;font-size:11px;font-weight:400}
+.admin-faq-publish-toggle{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:11px!important;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:#121212}
+.admin-faq-publish-toggle input{width:18px;height:18px;min-height:18px;margin:1px 0 0;accent-color:#d1d1d1}
+.admin-faq-publish-toggle span{display:flex;flex-direction:column;gap:4px}
+.admin-faq-publish-toggle strong{font-size:13px;color:#ddd}
+.admin-faq-publish-toggle small{font-size:11px;color:#999;font-weight:400}
+.admin-faq-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-faq-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px;margin:14px 0}
+.admin-faq-record-list{display:flex;flex-direction:column;gap:9px;max-height:1000px;overflow:auto;padding-right:3px}
+.admin-faq-record{padding:15px 16px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(255,255,255,.018)}
+.admin-faq-record.editing{border-color:rgba(220,220,220,.42);background:rgba(255,255,255,.04)}
+.admin-faq-record-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#999;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
+.admin-faq-record-top em{font-style:normal;font-size:9px;color:#d4d4d4}
+.admin-faq-record-top em.unpublished{color:#d6ad83}
+.admin-faq-record h3{margin:10px 0 7px;color:#eee;font-size:14px;line-height:1.5}
+.admin-faq-record p{margin:0;color:#a3a3a3;font-size:12px;line-height:1.7;white-space:pre-wrap}
+.admin-faq-record-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.admin-faq-record-actions button{min-height:32px;padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:3px;background:transparent;color:#ddd;font:11px 'Manrope',sans-serif;cursor:pointer}
+.admin-faq-record-actions button:hover{background:rgba(255,255,255,.08);border-color:#aaa}
+.admin-faq-record-actions button.danger{color:#e0a3a3;border-color:rgba(220,130,130,.22)}
+.admin-faq-record-actions button.danger:hover{background:rgba(180,60,60,.1)}
+@media(max-width:1050px){.admin-faq-manager-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.admin-faq-seed-card{align-items:flex-start;flex-direction:column;padding:19px}.admin-faq-form-row{grid-template-columns:1fr}.admin-faq-toolbar{grid-template-columns:1fr}.admin-faq-manager .admin-page-heading{display:flex;flex-direction:column;gap:10px}.admin-faq-manager .admin-page-heading>.admin-faq-preview-link{margin:0}}

@@ -1,0 +1,38 @@
+.admin-testimonials-manager{display:flex;flex-direction:column;gap:20px}
+.admin-testimonial-preview-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.admin-testimonial-policy-note{display:flex;flex-direction:column;gap:5px;padding:15px 17px;border:1px solid rgba(210,190,140,.24);border-left:3px solid #b9a477;border-radius:4px;background:rgba(170,140,80,.07);color:#bdb7a8;font-size:13px;line-height:1.65}
+.admin-testimonial-policy-note strong{color:#e4d6b2;font-size:14px}
+.admin-testimonials-grid{display:grid;grid-template-columns:minmax(300px,.88fr) minmax(0,1.12fr);gap:17px;align-items:start}
+.admin-testimonial-form{display:flex;flex-direction:column;gap:14px}
+.admin-testimonial-form label{display:flex;flex-direction:column;gap:7px;color:#c6c6c6;font-size:14px;font-weight:600}
+.admin-testimonial-form label>span{display:inline;color:#888;font-size:12px;font-weight:400}
+.admin-testimonial-form input,.admin-testimonial-form textarea,.admin-testimonial-form select,.admin-testimonial-toolbar input,.admin-testimonial-toolbar select{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:#111;color:#eee;font:14px 'Manrope',sans-serif;outline:none}
+.admin-testimonial-form textarea{min-height:150px;resize:vertical;line-height:1.7}
+.admin-testimonial-form input:focus,.admin-testimonial-form textarea:focus,.admin-testimonial-form select:focus,.admin-testimonial-toolbar input:focus,.admin-testimonial-toolbar select:focus{border-color:#aaa;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+.admin-testimonial-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-testimonial-check{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:11px!important;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:#121212}
+.admin-testimonial-check input{flex:0 0 18px;width:18px;min-height:18px;height:18px;margin:2px 0 0;accent-color:#d1d1d1}
+.admin-testimonial-check span{display:flex;flex-direction:column;gap:4px}
+.admin-testimonial-check strong{font-size:14px;color:#ddd}
+.admin-testimonial-check small{font-size:12px;color:#999;font-weight:400;line-height:1.5}
+.admin-testimonial-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-testimonial-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:8px;margin:12px 0}
+.admin-testimonial-record-list{display:flex;flex-direction:column;gap:10px;max-height:1200px;overflow:auto;padding-right:3px}
+.admin-testimonial-record{padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(255,255,255,.018)}
+.admin-testimonial-record-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.admin-testimonial-record-head strong,.admin-testimonial-record-head small{display:block}
+.admin-testimonial-record-head strong{color:#eee;font-size:15px}
+.admin-testimonial-record-head small{margin-top:4px;color:#999;font-size:12px;line-height:1.5}
+.admin-testimonial-status{flex:0 0 auto;padding:4px 8px;border-radius:3px;font-size:11px;font-weight:700}
+.admin-testimonial-status.published{background:rgba(80,150,110,.14);color:#9bd0ad}
+.admin-testimonial-status.draft{background:rgba(180,150,90,.14);color:#d8c18d}
+.admin-testimonial-record-quote{margin:13px 0;color:#c5c5c5;font-size:13px;line-height:1.75;white-space:pre-line}
+.admin-testimonial-record-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.admin-testimonial-record-meta span{padding:4px 7px;border:1px solid rgba(255,255,255,.08);border-radius:3px;color:#929292;font-size:10px}
+.admin-testimonial-record-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-testimonial-record-actions .admin-outline-button,.admin-testimonial-record-actions .admin-danger-button{min-height:34px;padding:0 10px;font-size:11px}
+.admin-danger-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border:1px solid rgba(190,105,105,.35);border-radius:4px;background:transparent;color:#d89d9d;font:600 12px 'Manrope',sans-serif;cursor:pointer}
+.admin-danger-button:hover{background:rgba(190,105,105,.1);border-color:rgba(210,120,120,.55)}
+.admin-danger-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:1050px){.admin-testimonials-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.admin-testimonial-form-row,.admin-testimonial-toolbar{grid-template-columns:1fr}.admin-testimonials-manager .admin-page-heading{display:flex;flex-direction:column;gap:10px}.admin-testimonials-manager .admin-testimonial-preview-link{margin:0}.admin-testimonial-record-actions>*{flex:1 1 auto}}

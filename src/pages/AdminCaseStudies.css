@@ -1,0 +1,54 @@
+.admin-case-manager{display:flex;flex-direction:column;gap:20px}
+.admin-case-preview-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.admin-case-policy-note{display:flex;flex-direction:column;gap:5px;padding:15px 17px;border:1px solid rgba(210,190,140,.24);border-left:3px solid #b9a477;border-radius:4px;background:rgba(170,140,80,.07);color:#bdb7a8;font-size:13px;line-height:1.65}
+.admin-case-policy-note strong{color:#e4d6b2;font-size:14px}
+.admin-case-manager-grid{display:grid;grid-template-columns:minmax(320px,1.05fr) minmax(0,.95fr);gap:17px;align-items:start}
+.admin-case-form{display:flex;flex-direction:column;gap:13px}
+.admin-case-form label{display:flex;flex-direction:column;gap:7px;color:#c6c6c6;font-size:14px;font-weight:600}
+.admin-case-form label>span{display:inline;color:#888;font-size:12px;font-weight:400}
+.admin-case-form label>small{color:#999;font-size:11px;font-weight:400}
+.admin-case-form input,.admin-case-form textarea,.admin-case-form select,.admin-case-toolbar input,.admin-case-toolbar select{width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:#111;color:#eee;font:14px 'Manrope',sans-serif;outline:none}
+.admin-case-form textarea{resize:vertical;min-height:90px;line-height:1.65}
+.admin-case-form input:focus,.admin-case-form textarea:focus,.admin-case-form select:focus,.admin-case-toolbar input:focus,.admin-case-toolbar select:focus{border-color:#aaa;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
+.admin-case-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-case-toggle{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:11px!important;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:#121212}
+.admin-case-toggle input{flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:2px 0 0;accent-color:#d1d1d1}
+.admin-case-toggle span{display:flex;flex-direction:column;gap:4px}
+.admin-case-toggle strong{font-size:14px;color:#ddd}
+.admin-case-toggle small{font-size:12px;color:#999;font-weight:400;line-height:1.5}
+.admin-case-form-actions{display:flex;gap:9px;flex-wrap:wrap}
+.admin-case-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 165px;gap:8px;margin:13px 0}
+.admin-case-record-list{display:flex;flex-direction:column;gap:10px;max-height:1500px;overflow:auto;padding-right:3px}
+.admin-case-record{padding:15px;border:1px solid rgba(255,255,255,.09);border-radius:4px;background:rgba(255,255,255,.018)}
+.admin-case-record.editing{border-color:rgba(220,220,220,.42);background:rgba(255,255,255,.04)}
+.admin-case-record-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#999;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.04em}
+.admin-case-record-top em{font-style:normal;font-size:10px;color:#d4d4d4}
+.admin-case-record-top em.draft{color:#d6ad83}
+.admin-case-record h3{margin:10px 0 7px;color:#eee;font-size:16px;line-height:1.45}
+.admin-case-record p{margin:0;color:#a3a3a3;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.admin-case-record-meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.admin-case-record-meta span{padding:4px 7px;border:1px solid rgba(255,255,255,.08);border-radius:3px;color:#aaa;font-size:11px}
+.admin-case-record-actions{display:flex;flex-wrap:wrap;gap:7px}
+.admin-case-record-actions button,.admin-case-record-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:3px;background:transparent;color:#ddd;font:12px 'Manrope',sans-serif;text-decoration:none;cursor:pointer}
+.admin-case-record-actions button:hover,.admin-case-record-actions a:hover{background:rgba(255,255,255,.08);border-color:#aaa}
+.admin-case-record-actions button.danger{color:#e0a3a3;border-color:rgba(220,130,130,.22)}
+.admin-case-record-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:1050px){.admin-case-manager-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.admin-case-form-row,.admin-case-toolbar{grid-template-columns:1fr}.admin-case-manager .admin-page-heading{display:flex;flex-direction:column;gap:10px}.admin-case-manager .admin-case-preview-link{margin:0}.admin-case-record-actions>*{flex:1 1 auto}}
+
+.admin-case-image-upload-section{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:5px;background:rgba(255,255,255,.018)}
+.admin-case-image-upload-heading{display:flex;flex-direction:column;gap:4px}
+.admin-case-image-upload-heading strong{font-size:14px;color:#e4e4e4}
+.admin-case-image-upload-heading span,.admin-case-image-limit-note{font-size:12px;color:#999;line-height:1.55}
+.admin-case-form .admin-case-file-input{min-height:auto;padding:9px;background:#0d0d0d;border-style:dashed;color:#d5d5d5;cursor:pointer}
+.admin-case-image-preview{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:4px;background:#0b0b0b}
+.admin-case-image-preview img{width:150px;height:88px;object-fit:cover;border-radius:3px;background:#222}
+.admin-case-image-preview>div{display:flex;flex-direction:column;gap:7px;color:#bbb;font-size:12px}
+.admin-case-gallery-previews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.admin-case-gallery-preview{min-width:0;display:flex;flex-direction:column;gap:6px;padding:7px;border:1px solid rgba(255,255,255,.08);border-radius:4px;background:#0b0b0b}
+.admin-case-gallery-preview img{width:100%;height:90px;object-fit:cover;border-radius:2px;background:#222}
+.admin-case-gallery-preview button{border:0;background:transparent;color:#d4a0a0;font:12px 'Manrope',sans-serif;cursor:pointer;text-align:left}
+.admin-case-gallery-preview button:disabled{opacity:.45;cursor:not-allowed}
+.admin-case-image-message{padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:4px;color:#ddd;background:rgba(255,255,255,.04);font-size:12px;line-height:1.55}
+.admin-case-image-message.success{border-color:rgba(120,180,130,.22);color:#b7d8bd;background:rgba(80,140,90,.07)}
+@media(max-width:520px){.admin-case-gallery-previews{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -5,6 +5,22 @@
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080808" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Load Google Fonts without blocking the first render. The site uses
+         system fallbacks immediately, then swaps to the branded fonts when ready. -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+    />
+    <script src="%PUBLIC_URL%/load-fonts.js" defer></script>
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+      />
+    </noscript>
 
     <!-- Security: Force all HTTP resources to upgrade to HTTPS -->
     <!-- <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests"> -->
@@ -36,9 +52,8 @@
     <meta name="twitter:image" content="https://mdstechservices-ph.online/logo.png" />
 
     <!-- Canonical -->
-    <link rel="canonical" href="https://mdstechservices-ph.online/" />
 
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo512.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
     <!-- Prevent white flash on page transitions -->
@@ -48,6 +63,37 @@
         margin: 0;
         padding: 0;
         min-height: 100vh;
+      }
+      /* Critical homepage styles: available before the lazy Home route mounts. */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 160px 24px 100px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-content { position: relative; z-index: 1; max-width: 860px; }
+      .hero-title {
+        font-family: 'Manrope', Arial, sans-serif;
+        font-size: clamp(36px, 5vw, 72px);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -.055em;
+        color: #fff;
+        margin: 0 0 28px;
+      }
+      .hero-title .line2 {
+        background: linear-gradient(90deg, #c9c9c9, #858585, #eeeeee, #858585, #c9c9c9);
+        background-size: 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      @media (max-width: 768px) {
+        .hero { padding: 120px 20px 80px; }
       }
     </style>
   </head>

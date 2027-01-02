@@ -19,8 +19,7 @@ function Services() {
     <PageTransition>
       <div style={{ background: '#080808', minHeight: '100vh', color: '#fff', overflowX: 'hidden' }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
-
+          
           :root {
             --blue: #c9c9c9;
             --cyan: #858585;
@@ -392,6 +391,8 @@ function Services() {
           <link rel="canonical" href="https://mdstechservices-ph.online/services" />
         </Helmet>
 
+        <main id="main-content" tabIndex="-1">
+
         {/* PAGE HERO */}
         <section className="page-hero">
           <div className="page-hero-glow" />
@@ -488,11 +489,13 @@ function Services() {
         </div>
 
         {/* FOOTER */}
+                </main>
+
         <footer style={{ background: '#080808', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="footer">
             <div className="footer-brand">MDS Software Development Services</div>
             <div className="footer-right">
-              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved.
+              📧 <a href="mailto:mdstechservices.info@gmail.com">mdstechservices.info@gmail.com</a> · © {new Date().getFullYear()} All rights reserved. · <Link to="/privacy-policy">Privacy Policy</Link>
             </div>
           </div>
         </footer>
