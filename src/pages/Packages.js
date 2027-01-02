@@ -2382,6 +2382,7 @@ export default function Packages() {
           .total-bar-item span{color:#d3d3d3}
 
           .options-grid{display:grid;gap:8px}
+          .options-grid-scale{grid-template-columns:repeat(2,1fr)}
           .option-btn{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;cursor:pointer;transition:all .2s ease}
           .option-btn:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
           .option-btn.selected{border-color:rgba(210,210,210,.45);background:rgba(210,210,210,.08);box-shadow:0 0 18px rgba(210,210,210,.1)}
@@ -2499,7 +2500,9 @@ export default function Packages() {
           .section-tag{font-family:'DM Mono',monospace;font-size:10px;color:#d3d3d3;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:block}
 
           @media(max-width:900px){
-            .project-grid{grid-template-columns:repeat(2,1fr)}
+            .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .project-label,.project-desc,.project-base{display:block}
+            .project-desc{margin-top:4px;line-height:1.45}
             .features-grid,.addons-grid{grid-template-columns:1fr}
             .form-row{grid-template-columns:1fr}
             .sip-grid{grid-template-columns:repeat(2,1fr)}
@@ -2510,14 +2513,54 @@ export default function Packages() {
             .explainer-points{grid-template-columns:1fr}
           }
           @media(max-width:640px){
-            .pkg-hero{padding:120px 20px 40px}
+            .pkg-hero{padding:148px 20px 40px}
             .stepper-wrap,.step-card,.notes-wrap{padding-left:20px;padding-right:20px}
+            .stepper-wrap{scroll-margin-top:150px}
             .step-card-inner{padding:22px 16px}
-            .step-label{display:none}
+
+            /* Keep the four-step progress indicator understandable on phones. */
+            .step-label{display:block;white-space:normal;text-align:center;font-size:9px;line-height:1.25;max-width:78px}
+
+            /* Use readable, full-width project choices instead of cramped two-column cards. */
+            .project-grid{grid-template-columns:1fr;gap:10px}
+            .project-card{padding:14px 14px 10px}
+            .project-card-select{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;text-align:left}
+            .project-icon{grid-column:1;grid-row:1 / span 3;align-self:center;font-size:23px;margin:0}
+            .project-label{grid-column:2;grid-row:1;margin:0 24px 3px 0;font-size:14px;line-height:1.35}
+            .project-desc{grid-column:2;grid-row:2;margin:0;font-size:12px;line-height:1.45}
+            .project-base{grid-column:2;grid-row:3;margin-top:5px;font-size:10px}
+            .project-check{top:0;right:0}
+            .project-includes-actions{display:flex;justify-content:flex-end}
+            .disabled-badge{margin-left:46px}
+
+            /* Keep the included-items popover inside the phone viewport. */
+            .card-includes-panel{width:min(260px,calc(100vw - 56px));max-width:calc(100vw - 40px)}
+            .project-card:nth-child(odd) .card-includes-panel{left:0;right:auto;transform:none}
+            .project-card:nth-child(even) .card-includes-panel{left:auto;right:0;transform:none}
+
             .total-bar{padding:10px 20px}
             .total-bar-breakdown{display:none}
             .sip-grid{grid-template-columns:1fr}
-            .card-includes-panel{width:200px}
+
+            /* Stack scale choices and let option content shrink without clipping. */
+            .options-grid-scale{grid-template-columns:1fr !important}
+            .option-btn{padding:13px 14px;gap:10px;align-items:flex-start}
+            .opt-left{flex:1 1 auto;min-width:0}
+            .opt-left > div:last-child{min-width:0}
+            .opt-add{white-space:nowrap}
+
+            .btn-row{flex-wrap:wrap}
+            .btn-row > button{flex:1 1 130px}
+
+            /* Quote rows have a compact label line and a separate value/price line. */
+            .quote-box{padding:16px}
+            .q-row{display:grid;grid-template-columns:1fr;gap:4px}
+            .q-row > div{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-width:0;flex-wrap:wrap}
+            .q-val{text-align:left;min-width:0;overflow-wrap:anywhere;flex:1 1 120px}
+            .q-cost{white-space:nowrap;margin-left:auto}
+
+            .notes-inner{padding:18px 16px}
+            .pkg-footer{padding:22px 20px;flex-direction:column;align-items:flex-start}
           }
         `}</style>
 
@@ -2866,11 +2909,8 @@ export default function Packages() {
                 </div>
               )}
               <div
-                className="options-grid"
-                style={{
-                  gridTemplateColumns: "repeat(2,1fr)",
-                  marginBottom: 28,
-                }}
+                className="options-grid options-grid-scale"
+                style={{ marginBottom: 28 }}
               >
                 {SCALES.map((s) => (
                   <div
